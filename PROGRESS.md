@@ -11,8 +11,10 @@
 
 - **Phase:** 1 — Local inference laboratory
 - **Milestone:** 001 — Local Inference Infrastructure
-- **Block:** 1.1 machine inspection (Windows done) → awaiting approval on model strategy
-- **Next step:** user approves model/llama.cpp strategy → create repo skeleton + ADR-0001 → install llama.cpp → benchmark script
+- **Repo:** https://github.com/ianMuchesia/localmind (public)
+- **Block:** 1.4 — downloads in progress on Windows (Q8_0 via `ollama pull qwen2.5:3b-instruct-q8_0`; llama.cpp Windows CPU binaries)
+- **Next step:** finish downloads → write benchmark script + tests → first measured run
+- **Gotcha:** GitHub "latest" llama.cpp release (v1.1.0) has no binaries — pick the newest `bNNNN` release with `llama-*-bin-win-cpu-x64.zip` (Linux: `ubuntu-x64`)
 
 ## Status board
 
@@ -21,9 +23,9 @@
 | 0 | Plan captured (PLAN.md, CLAUDE.md, PROGRESS.md) | ✅ done | Windows | 2026-11-30 |
 | 1.1 | Machine inspection — Windows work | ✅ done | Windows | see below |
 | 1.1b | Machine inspection — Parrot OS home | ⏳ todo | Parrot | run the script below at home |
-| 1.2 | Repo skeleton + README/ARCHITECTURE/ROADMAP/.env.example + ADR-0001 | ⏳ todo | any | |
-| 1.3 | GitHub repo created + first push | ⏳ todo | any | `gh` not installed on Windows |
-| 1.4 | llama.cpp installed | ⏳ todo | | |
+| 1.2 | Repo skeleton + README/ARCHITECTURE/ROADMAP/.env.example + ADR-0001 | ✅ done | Windows | 2026-11-30 |
+| 1.3 | GitHub repo created + first push | ✅ done | Windows | `.gitattributes` forces LF for Linux |
+| 1.4 | llama.cpp installed + Q8_0 model pulled | 🟡 downloading | Windows | user approved both downloads |
 | 1.5 | Benchmark script (Ollama + llama.cpp → JSON/CSV) + tests | ⏳ todo | | |
 | 1.6 | First measured run + Q4_K_M vs Q8_0 | ⏳ todo | | |
 | 1.7 | Analysis doc: Ollama vs llama.cpp + interview Q&A | ⏳ todo | | |
@@ -55,10 +57,13 @@ echo "--- TOOLS"; python3 --version; docker --version; docker compose version; o
 ```
 
 ## Decisions log
-_(ADRs go in docs/decisions/ once the repo exists)_
+- [ADR-0001](docs/decisions/0001-phase1-inference-engines-and-model.md) — Ollama + llama.cpp on **byte-identical** GGUF (llama.cpp loads Ollama's blob files); Qwen2.5-3B-Instruct; Q4_K_M vs Q8_0.
+
+## Q&A the user has asked (interview material)
+- **Why download a second Qwen?** Same model, different precision. Have Q4_K_M (~4.5 bits/weight, 1.9 GB); need Q8_0 (~8.5 bits, ~3.3 GB) to measure what quantization costs/buys. Comparing two *different* models wouldn't isolate the quantization effect.
 
 ## Open questions
-- Is `gh` installable / is a GitHub account ready for the `localmind` repo? (public or private?)
+- (none)
 
 ## Results log
 _(measured results only — link to files in inference-lab/results/)_
