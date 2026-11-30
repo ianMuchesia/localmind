@@ -1,0 +1,36 @@
+# LOCALMIND
+
+**A self-hosted enterprise AI platform for document intelligence, knowledge retrieval, web research and autonomous task execution — built entirely on open-weight models and infrastructure we control.**
+
+No OpenAI API. No Anthropic API. No Gemini API. No managed vector databases. No cloud ML inference services.
+
+The scenario: a simulated East African fintech company (internet & mobile banking, payment integrations, incident reports, database procedures). An engineer asks LOCALMIND a question; it retrieves internal documentation, searches the web when appropriate, and delegates complex investigations to an agent — with real execution traces.
+
+## Status
+
+This is an engineering project built incrementally, with evidence. Each module states honestly whether it is **not started**, **in progress** or **measured/verified**.
+
+| Phase | Module | Status |
+|---|---|---|
+| 1 | [inference-lab/](inference-lab/) — Ollama, llama.cpp, GGUF benchmarks | 🟡 in progress |
+| 2 | [gpu-and-quantization-lab/](gpu-and-quantization-lab/) — CUDA, GPTQ/AWQ, batching | ⚪ not started |
+| 3 | [rag-engine/](rag-engine/) — embeddings, ChromaDB/FAISS, evaluation | ⚪ not started |
+| 4 | [agent-runtime/](agent-runtime/) — custom state machine, LangGraph, Hermes | ⚪ not started |
+| 5 | [search-engine/](search-engine/) — SearXNG | ⚪ not started |
+| 6 | [platform-gateway/](platform-gateway/) — LiteLLM, LibreChat, Traefik | ⚪ not started |
+| 7 | [infrastructure/](infrastructure/) — Docker, Kubernetes, Helm | ⚪ not started |
+| 8 | [observability-security/](observability-security/) — OpenTelemetry, failure engineering | ⚪ not started |
+
+## Documents
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) — system layers and boundaries
+- [ROADMAP.md](ROADMAP.md) — phases and milestones
+- [docs/decisions/](docs/decisions/) — Architecture Decision Records
+- [PROGRESS.md](PROGRESS.md) — live progress log
+
+## Principles
+
+- Every major decision has an ADR. Every benchmark has a reproducible procedure. Every failed experiment has a failure report.
+- Measured results are kept separate from theoretical expectations. No fabricated numbers.
+- Custom implementations come before frameworks, so the framework can be evaluated against something.
+- All data is synthetic. No real company code, documents or customer information.

@@ -1,0 +1,64 @@
+# LOCALMIND — Progress Tracker
+
+> **Resume protocol:** new chat, any machine → `git pull` → tell Claude "continue". Claude reads this file + PLAN.md + CLAUDE.md and picks up at **Next step**.
+> Claude updates this file at the end of every block.
+
+**Interview:** technical process starts **7 Dec 2026**. Schedule in [PLAN.md §9](PLAN.md#9-execution-schedule).
+
+---
+
+## Current position
+
+- **Phase:** 1 — Local inference laboratory
+- **Milestone:** 001 — Local Inference Infrastructure
+- **Block:** 1.1 machine inspection (Windows done) → awaiting approval on model strategy
+- **Next step:** user approves model/llama.cpp strategy → create repo skeleton + ADR-0001 → install llama.cpp → benchmark script
+
+## Status board
+
+| # | Block | Status | Machine | Notes |
+|---|---|---|---|---|
+| 0 | Plan captured (PLAN.md, CLAUDE.md, PROGRESS.md) | ✅ done | Windows | 2026-11-30 |
+| 1.1 | Machine inspection — Windows work | ✅ done | Windows | see below |
+| 1.1b | Machine inspection — Parrot OS home | ⏳ todo | Parrot | run the script below at home |
+| 1.2 | Repo skeleton + README/ARCHITECTURE/ROADMAP/.env.example + ADR-0001 | ⏳ todo | any | |
+| 1.3 | GitHub repo created + first push | ⏳ todo | any | `gh` not installed on Windows |
+| 1.4 | llama.cpp installed | ⏳ todo | | |
+| 1.5 | Benchmark script (Ollama + llama.cpp → JSON/CSV) + tests | ⏳ todo | | |
+| 1.6 | First measured run + Q4_K_M vs Q8_0 | ⏳ todo | | |
+| 1.7 | Analysis doc: Ollama vs llama.cpp + interview Q&A | ⏳ todo | | |
+
+## Machine facts (measured, not assumed)
+
+### Windows work machine — inspected 2026-11-30
+| Item | Value |
+|---|---|
+| CPU | Intel Core i7-8650U @ 1.90GHz — 4 cores / 8 threads (laptop, AVX2) |
+| RAM | 15.8 GB total, ~4.2 GB free at inspection time |
+| Disk | C: 46.6 GB free · E: 47.6 GB free |
+| GPU | Intel UHD 620 (integrated) — **no NVIDIA, no CUDA** |
+| Python | 3.13.7 |
+| Docker | Docker Desktop installed (Compose v2.34.0) — engine **stopped** at inspection |
+| WSL | only `docker-desktop` distro (stopped) — no Ubuntu |
+| Ollama | **0.40.18 installed**; models: `qwen2.5:3b` (1.9 GB), `nomic-embed-text` (274 MB) |
+| llama.cpp | not installed |
+| git | yes · `gh` CLI: no |
+
+### Parrot OS home machine — TODO
+Paste this at home and give Claude the output:
+```bash
+echo "--- CPU"; lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Flags' | cut -c1-200
+echo "--- RAM"; free -h
+echo "--- DISK"; df -h / $HOME
+echo "--- GPU"; lspci | grep -iE 'vga|3d|nvidia'; nvidia-smi 2>/dev/null || echo "no nvidia-smi"
+echo "--- TOOLS"; python3 --version; docker --version; docker compose version; ollama --version; ollama list; which llama-cli llama-server git gh
+```
+
+## Decisions log
+_(ADRs go in docs/decisions/ once the repo exists)_
+
+## Open questions
+- Is `gh` installable / is a GitHub account ready for the `localmind` repo? (public or private?)
+
+## Results log
+_(measured results only — link to files in inference-lab/results/)_
