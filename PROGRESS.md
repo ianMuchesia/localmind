@@ -12,7 +12,7 @@
 - **Phase:** 1 — Local inference laboratory
 - **Milestone:** 001 — Local Inference Infrastructure
 - **Repo:** https://github.com/ianMuchesia/localmind (public)
-- **Block:** 1.4 — Windows: llama.cpp b12864 installed ✅, Q8_0 download ~67% (3.3 GB total)
+- **Block:** 1.4 — Windows: llama.cpp b12864 ✅, Q4 ✅, Q8_0 ✅ (all ready for benchmarking on Windows)
 - **Where the user is going next:** HOME (Parrot OS) → follow "AT HOME" steps below
 - **Next step:** set up Parrot (inspect → Ollama → `qwen2.5:3b` + `qwen2.5:3b-instruct-q8_0` → llama.cpp b12864 ubuntu-x64) → write benchmark script + tests → first measured run
 - **Gotcha:** GitHub "latest" llama.cpp release (v1.1.0) has no binaries — pick the newest `bNNNN` release with `llama-*-bin-win-cpu-x64.zip` (Linux: `ubuntu-x64`)
@@ -26,7 +26,7 @@
 | 1.1b | Machine inspection — Parrot OS home | ⏳ todo | Parrot | run the script below at home |
 | 1.2 | Repo skeleton + README/ARCHITECTURE/ROADMAP/.env.example + ADR-0001 | ✅ done | Windows | 2026-11-30 |
 | 1.3 | GitHub repo created + first push | ✅ done | Windows | `.gitattributes` forces LF for Linux |
-| 1.4 | llama.cpp installed + Q8_0 model pulled | 🟡 downloading | Windows | user approved both downloads |
+| 1.4 | llama.cpp installed + Q8_0 model pulled | ✅ done (Windows) / ⏳ Parrot | Windows | user approved both downloads |
 | 1.5 | Benchmark script (Ollama + llama.cpp → JSON/CSV) + tests | ⏳ todo | | |
 | 1.6 | First measured run + Q4_K_M vs Q8_0 | ⏳ todo | | |
 | 1.7 | Analysis doc: Ollama vs llama.cpp + interview Q&A | ⏳ todo | | |
@@ -45,7 +45,8 @@
 | WSL | only `docker-desktop` distro (stopped) — no Ubuntu |
 | Ollama | **0.40.18 installed**; models: `qwen2.5:3b` (1.9 GB), `nomic-embed-text` (274 MB) |
 | llama.cpp | **b12864** prebuilt win-cpu-x64 in `inference-lab/llama-cpp/bin/` (git-ignored), sha256 `758FC7C4…61F0` |
-| Q4 file | Ollama blob `sha256-5ee4f07c…`, **1.80 GB**, header bytes `GGUF` → llama.cpp can load it directly |
+| Q4 file | `qwen2.5:3b` → blob `sha256-5ee4f07c…`, **1.80 GiB** (Ollama shows "1.9 GB"), header `GGUF` → llama.cpp can load it directly |
+| Q8 file | `qwen2.5:3b-instruct-q8_0` → blob `sha256-4420ccb0…`, **3.06 GiB** (Ollama shows "3.3 GB"), quantization Q8_0, 3.1B params |
 | git | yes · `gh` CLI: no |
 
 ### 🏠 AT HOME — do these steps in order (Parrot OS)
