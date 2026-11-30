@@ -12,8 +12,9 @@
 - **Phase:** 1 — Local inference laboratory
 - **Milestone:** 001 — Local Inference Infrastructure
 - **Repo:** https://github.com/ianMuchesia/localmind (public)
-- **Block:** 1.4 — downloads in progress on Windows (Q8_0 via `ollama pull qwen2.5:3b-instruct-q8_0`; llama.cpp Windows CPU binaries)
-- **Next step:** finish downloads → write benchmark script + tests → first measured run
+- **Block:** 1.4 — Windows: llama.cpp b12864 installed ✅, Q8_0 download ~67% (3.3 GB total)
+- **Where the user is going next:** HOME (Parrot OS) → follow "AT HOME" steps below
+- **Next step:** set up Parrot (inspect → Ollama → `qwen2.5:3b` + `qwen2.5:3b-instruct-q8_0` → llama.cpp b12864 ubuntu-x64) → write benchmark script + tests → first measured run
 - **Gotcha:** GitHub "latest" llama.cpp release (v1.1.0) has no binaries — pick the newest `bNNNN` release with `llama-*-bin-win-cpu-x64.zip` (Linux: `ubuntu-x64`)
 
 ## Status board
@@ -43,11 +44,24 @@
 | Docker | Docker Desktop installed (Compose v2.34.0) — engine **stopped** at inspection |
 | WSL | only `docker-desktop` distro (stopped) — no Ubuntu |
 | Ollama | **0.40.18 installed**; models: `qwen2.5:3b` (1.9 GB), `nomic-embed-text` (274 MB) |
-| llama.cpp | not installed |
+| llama.cpp | **b12864** prebuilt win-cpu-x64 in `inference-lab/llama-cpp/bin/` (git-ignored), sha256 `758FC7C4…61F0` |
+| Q4 file | Ollama blob `sha256-5ee4f07c…`, **1.80 GB**, header bytes `GGUF` → llama.cpp can load it directly |
 | git | yes · `gh` CLI: no |
 
-### Parrot OS home machine — TODO
-Paste this at home and give Claude the output:
+### 🏠 AT HOME — do these steps in order (Parrot OS)
+
+**Step 1 — get the project**
+```bash
+cd ~ && git clone https://github.com/ianMuchesia/localmind.git && cd localmind
+```
+
+**Step 2 — check the machine** (run the inspection script below, copy the output)
+
+**Step 3 — open Claude Code inside `~/localmind` and say "continue"**, then paste the output from Step 2.
+Claude will look at your RAM/GPU and then guide the installs (Ollama, the two Qwen models, llama.cpp).
+Do not install anything big before Claude has seen the machine facts.
+
+Inspection script:
 ```bash
 echo "--- CPU"; lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Flags' | cut -c1-200
 echo "--- RAM"; free -h
@@ -61,6 +75,12 @@ echo "--- TOOLS"; python3 --version; docker --version; docker compose version; o
 
 ## Q&A the user has asked (interview material)
 - **Why download a second Qwen?** Same model, different precision. Have Q4_K_M (~4.5 bits/weight, 1.9 GB); need Q8_0 (~8.5 bits, ~3.3 GB) to measure what quantization costs/buys. Comparing two *different* models wouldn't isolate the quantization effect.
+
+- **What is an ADR?** A short note recording one decision + why + what we rejected. So in the interview you can explain decisions instead of "Claude picked it".
+- **Q4 vs Q8 sizes?** Q4 = 1.9 GB (~4 bits per number), Q8 = 3.3 GB (~8 bits per number). Same model, two "photo qualities".
+
+## How the user likes explanations
+Simple English. Short. One idea at a time. Stop and let them ask.
 
 ## Open questions
 - (none)
