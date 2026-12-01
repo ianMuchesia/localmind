@@ -30,12 +30,14 @@ Hermes, Helm, Traefik, MetalLB, Longhorn, GPTQ, AWQ and multi-GPU get targeted e
 | 8 Observability & security | `observability-security/` | OpenTelemetry traces, deliberate failures, security tests |
 | Final | `DEMO.md` | Reproducible M-Pesa callback investigation demo with real traces |
 
-## Milestone 001 — Local Inference Infrastructure (current)
+## Milestone 001 — Local Inference Infrastructure ✅ (2026-12-01)
 
 - [x] Machine inspection (Windows work machine)
-- [ ] Machine inspection (Parrot OS home machine)
+- [x] Machine inspection (Parrot OS home machine)
 - [x] Repo skeleton, README, ARCHITECTURE, ROADMAP, .env.example, ADR-0001
-- [ ] llama.cpp installed
-- [ ] Benchmark script for Ollama + llama.cpp → JSON/CSV, with tests
-- [ ] Measured run: engine comparison + Q4_K_M vs Q8_0
-- [ ] Analysis: Ollama vs llama.cpp, quantization, interview Q&A
+- [x] llama.cpp installed (b12864, both machines)
+- [x] Benchmark script for Ollama + llama.cpp → JSON/CSV, with tests (38 unit tests)
+- [x] Measured run: engine comparison + Q4_K_M vs Q8_0
+- [x] Analysis: [Experiment 001](docs/experiments/001-ollama-vs-llamacpp-q4-vs-q8.md)
+
+## Milestone 002 — Quantization & GPU lab (next)

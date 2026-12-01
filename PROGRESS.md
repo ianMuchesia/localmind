@@ -12,10 +12,10 @@
 - **Phase:** 1 — Local inference laboratory
 - **Milestone:** 001 — Local Inference Infrastructure
 - **Repo:** https://github.com/ianMuchesia/localmind (public)
-- **Block:** 1.5 — benchmark code written (user pasted every file, each tested by hand); unit tests still to write
-- **Machine now:** leaving Parrot (home) → going to Windows (work)
-- **Next step (at work, Windows):** (1) talk through the results below until they're explainable; (2) pytest unit tests for `localbench` (pure functions, no engines); (3) `inference-lab/benchmarks/README.md`; (4) analysis doc `docs/experiments/001-ollama-vs-llamacpp-q4-vs-q8.md` + interview Q&A (1.7).
-- **Open question:** first benchmark request showed prefill 58 tok/s vs 92 tok/s by hand — single run, cause unknown; check in the full run.
+- **Block:** ✅ **Phase 1 / Milestone 001 COMPLETE** (2026-12-01, Windows)
+- **Next step:** Phase 2 — Quantization & GPU lab (Colab: CUDA, VRAM, GPU vs CPU on the same GGUF, batching; GPTQ/AWQ where compatible). Start by proposing the Colab plan; don't start before the user says go.
+- **Phase 1 lessons the user can explain:** Ollama vs llama.cpp, tokens, prefill vs decode, autoregressive loop, attention vs weights cost, memory-bound decode, quantization, GGUF (≠ safetensors), TTFT ≈ prompt/prefill speed, KV cache + memory estimate, fair benchmarking. All in [Experiment 001](docs/experiments/001-ollama-vs-llamacpp-q4-vs-q8.md) §9.
+- **Skipped on purpose:** Windows benchmark run (older CPU, no memory columns on Windows; not worth the time before the interview).
 - **Found 2026-12-01:** on BATTERY decode fell ~11 → ~7.4 tok/s on both engines (governor `powersave`). Benchmark now records power state; only compare plugged-in runs.
 - **Gotcha:** GitHub "latest" llama.cpp release (v1.1.0) has no binaries — pick the newest `bNNNN` release with `llama-*-bin-win-cpu-x64.zip` (Linux: `ubuntu-x64`)
 
@@ -29,9 +29,10 @@
 | 1.2 | Repo skeleton + README/ARCHITECTURE/ROADMAP/.env.example + ADR-0001 | ✅ done | Windows | 2026-11-30 |
 | 1.3 | GitHub repo created + first push | ✅ done | Windows | `.gitattributes` forces LF for Linux |
 | 1.4 | llama.cpp installed + Q8_0 model pulled | ✅ done (Windows + Parrot) | Windows | user approved both downloads |
-| 1.5 | Benchmark script (Ollama + llama.cpp → JSON/CSV) + tests | 🟡 code done, tests todo | Parrot | `inference-lab/benchmarks/localbench/` — run: `cd inference-lab/benchmarks && python3 -m localbench --help` |
+| 1.5 | Benchmark script (Ollama + llama.cpp → JSON/CSV) + tests | ✅ done | Parrot + Windows | code on Parrot; **38 unit tests pass** on Windows (pytest 8.4.2, Python 3.13.7) |
 | 1.6 | First measured run + Q4_K_M vs Q8_0 | ✅ done | Parrot | 2026-12-01, plugged in, 48 requests — see Results log |
-| 1.7 | Analysis doc: Ollama vs llama.cpp + interview Q&A | ⏳ todo | | |
+| 1.7 | Analysis doc: Ollama vs llama.cpp + interview Q&A | ✅ done | Windows | [docs/experiments/001](docs/experiments/001-ollama-vs-llamacpp-q4-vs-q8.md) + [benchmarks/README](inference-lab/benchmarks/README.md) |
+| 2.x | Phase 2 — GPU & quantization lab (Colab) | ⏳ next | Colab | |
 
 ## Machine facts (measured, not assumed)
 

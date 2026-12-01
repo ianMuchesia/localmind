@@ -1,6 +1,6 @@
 # inference-lab — Phase 1
 
-**Status:** 🟡 in progress (Milestone 001)
+**Status:** ✅ Milestone 001 complete — findings in [Experiment 001](../docs/experiments/001-ollama-vs-llamacpp-q4-vs-q8.md), tool in [benchmarks/](benchmarks/README.md)
 
 Goal: run the same open-weight model through two independent local inference engines and measure them with a reproducible benchmark that emits JSON + CSV.
 
