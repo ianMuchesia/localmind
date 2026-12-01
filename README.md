@@ -13,7 +13,7 @@ This is an engineering project built incrementally, with evidence. Each module s
 | Phase | Module | Status |
 |---|---|---|
 | 1 | [inference-lab/](inference-lab/) — Ollama, llama.cpp, GGUF benchmarks | ✅ measured — [Experiment 001](docs/experiments/001-ollama-vs-llamacpp-q4-vs-q8.md) |
-| 2 | [gpu-and-quantization-lab/](gpu-and-quantization-lab/) — CUDA, GPTQ/AWQ, batching | ⚪ not started |
+| 2 | [gpu-and-quantization-lab/](gpu-and-quantization-lab/) — CUDA, GPTQ/AWQ, batching | 🟡 in progress — [Experiment 002](docs/experiments/002-cpu-vs-gpu-ollama-t4.md) (CPU vs T4 GPU) |
 | 3 | [rag-engine/](rag-engine/) — embeddings, ChromaDB/FAISS, evaluation | ⚪ not started |
 | 4 | [agent-runtime/](agent-runtime/) — custom state machine, LangGraph, Hermes | ⚪ not started |
 | 5 | [search-engine/](search-engine/) — SearXNG | ⚪ not started |

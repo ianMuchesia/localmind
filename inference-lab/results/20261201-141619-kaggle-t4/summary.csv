@@ -1,0 +1,5 @@
+engine,quant,prompt_name,n_runs,median_ttft_ms,median_prefill_tps,median_decode_tps,median_client_decode_tps,median_total_ms,median_prompt_tokens,median_gen_tokens,max_cached_tokens,max_peak_rss_mib,median_rss_anon_mib,median_rss_file_mib
+ollama,Q4_K_M,short,5,56.73,1412.4,65.17,64.66,2021.3,66,128,5,2159.88,274.93,408.88
+ollama,Q4_K_M,long,5,256.42,2160.18,57.36,56.91,2491.5,507,128,5,2159.88,362.77,408.88
+ollama,Q8_0,short,5,55.57,1311.14,50.26,49.87,2602.4,67,128,5,3452.91,412.27,492.47
+ollama,Q8_0,long,5,242.77,2308.58,46.09,45.72,3013.6,508,128,5,3452.91,457.38,492.47
