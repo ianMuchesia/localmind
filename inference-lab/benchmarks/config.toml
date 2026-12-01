@@ -1,0 +1,48 @@
+# LOCALMIND Phase 1 benchmark configuration.
+# One variable at a time: every engine x model x prompt combination runs with these same settings.
+
+[run]
+runs = 5               # measured runs per combination (median is reported)
+warmup_runs = 1        # discarded runs first: absorb model load + cold page cache
+max_tokens = 128       # generation cap; the prompts ask for more than this so most runs hit the cap
+temperature = 0.0      # no sampling randomness
+seed = 42
+ctx_size = 4096        # KV cache size in tokens (same for both engines)
+threads = 4            # = physical cores on both machines (test 8 later as a separate experiment)
+batch_size = 512       # matches what Ollama passes to its bundled llama-server (-b 512 -ub 512)
+ubatch_size = 512
+timeout_s = 600        # per request
+llamacpp_port = 8080   # the benchmark starts and stops its own llama-server on this port
+
+# Both quantizations of the SAME model. llama.cpp loads Ollama's GGUF blob for each tag,
+# so both engines read byte-identical weights (ADR-0001).
+[[models]]
+ollama_tag = "qwen2.5:3b"
+quant = "Q4_K_M"
+
+[[models]]
+ollama_tag = "qwen2.5:3b-instruct-q8_0"
+quant = "Q8_0"
+
+[prompts]
+system = "You are a precise technical assistant for the engineering team of a mobile money and digital banking company."
+
+short = "Explain in about 150 words what a payment callback is in a mobile money integration and why callbacks sometimes fail."
+
+# ~450 tokens of synthetic context: shows how prefill cost grows with prompt length.
+long = """Read the following synthetic incident report and then answer the question.
+
+INCIDENT REPORT INC-2026-0412 (synthetic data)
+Service: Payments Gateway - mobile money collection channel
+Severity: SEV-2
+Duration: 09:12 to 11:47 EAT
+
+Summary: Between 09:12 and 11:47, approximately 3.8 percent of customer-initiated mobile money collections remained in PENDING status for longer than the 120 second service level objective. Customers were debited by the mobile network operator, but the bank's core ledger did not record the credit until a manual reconciliation job ran at 12:30.
+
+Timeline: At 09:05 the platform team deployed version 4.18.2 of the callback-receiver service. The release upgraded the HTTP client library and changed the TLS configuration of the ingress controller. At 09:12 the monitoring system began reporting an increase in callbacks returning HTTP 502 from the ingress layer. Retries from the operator were observed, but the operator's retry policy stops after three attempts with exponential back-off starting at 30 seconds. At 10:40 the on-call engineer noticed that only callbacks larger than 8 kilobytes were failing; these callbacks contain extended metadata for merchant payments. At 11:30 the ingress proxy buffer size was found to have been reduced from 16 kilobytes to 8 kilobytes by the new configuration template. At 11:47 the previous buffer size was restored and the failure rate returned to baseline.
+
+Contributing factors: the configuration template change was not covered by the release checklist; synthetic monitoring only sends small callback payloads; the reconciliation job runs hourly instead of every five minutes; alerting was based on the overall error rate, which stayed below the paging threshold because most callbacks were small.
+
+Open questions: whether any callbacks were permanently lost after the operator stopped retrying, and whether duplicate credits can occur when reconciliation and a late callback process the same transaction.
+
+Question: In about 150 words, explain the most likely root cause, why it was hard to detect, and the three most important follow-up actions."""

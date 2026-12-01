@@ -25,3 +25,6 @@ inference-lab/llama-cpp/bin/
 Thumbs.db
 .vscode/
 .idea/
+
+# Benchmark server logs contain local absolute paths (username) — keep out of the public repo
+inference-lab/results/**/logs/
