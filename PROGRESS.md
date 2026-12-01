@@ -13,7 +13,8 @@
 - **Milestone:** 001 — Local Inference Infrastructure
 - **Repo:** https://github.com/ianMuchesia/localmind (public)
 - **Block:** Phase 2 — 2.1 ✅ 2.2 ✅ (GPU platform = **Kaggle T4 x2**; Colab free GPU unreliable)
-- **Next step:** block 2.3 — llama.cpp CUDA build on Kaggle (target sm_75 only to cut build time), add `--n-gpu-layers` to localbench, offload 0 / half / all 36 layers → VRAM vs speed.
+- **Next step:** block 2.3 — localbench `--gpu-layers` ✅ (53 tests, Windows smoke run ngl=0 OK: decode 10.3 tok/s). Cells D (build llama.cpp b12864 CUDA sm_75) + E (`--gpu-layers 0,9,18,27,99`, Q4) given to user — waiting for output.
+- **Windows gotcha:** port 8080 is held by a company `AgentService` → do NOT kill it; use `$env:LLAMACPP_PORT="8091"` (localbench reads env vars, not `.env`).
 - **Phase 1 lessons the user can explain:** Ollama vs llama.cpp, tokens, prefill vs decode, autoregressive loop, attention vs weights cost, memory-bound decode, quantization, GGUF (≠ safetensors), TTFT ≈ prompt/prefill speed, KV cache + memory estimate, fair benchmarking. All in [Experiment 001](docs/experiments/001-ollama-vs-llamacpp-q4-vs-q8.md) §9.
 - **Skipped on purpose:** Windows benchmark run (older CPU, no memory columns on Windows; not worth the time before the interview).
 - **Found 2026-12-01:** on BATTERY decode fell ~11 → ~7.4 tok/s on both engines (governor `powersave`). Benchmark now records power state; only compare plugged-in runs.
