@@ -1,0 +1,9 @@
+engine,quant,prompt_name,n_runs,median_ttft_ms,median_prefill_tps,median_decode_tps,median_client_decode_tps,median_total_ms,median_prompt_tokens,median_gen_tokens,max_cached_tokens,max_peak_rss_mib,median_rss_anon_mib,median_rss_file_mib
+ollama,Q4_K_M,short,5,1001.39,63.34,10.93,10.84,12685.6,67,128,5,2095.41,2066.14,15.66
+ollama,Q4_K_M,long,5,7351.92,68.59,10.39,10.3,19725.4,506,128,6,2289.52,2229.25,15.66
+llamacpp,Q4_K_M,short,5,964.41,64.55,10.83,10.74,12690.1,66,128,5,3384.64,1516.92,1853.49
+llamacpp,Q4_K_M,long,5,7345.25,68.42,10.49,10.4,19558.8,507,128,5,3573.18,1672.95,1853.49
+ollama,Q8_0,short,5,1612.06,39.04,6.63,6.57,20896.7,68,128,5,3384.76,3355.76,15.41
+ollama,Q8_0,long,5,12905.12,39.05,6.44,6.39,32776.4,507,128,6,3575.52,3515.49,15.41
+llamacpp,Q8_0,short,5,1608.52,39.13,6.62,6.57,20936.6,66,128,5,3408.38,248.78,3145.95
+llamacpp,Q8_0,long,5,12653.81,39.7,6.47,6.42,32459.3,506,128,4,3591.55,400.61,3145.95

@@ -14,7 +14,7 @@
 - **Repo:** https://github.com/ianMuchesia/localmind (public)
 - **Block:** 1.5 — benchmark code written (user pasted every file, each tested by hand); unit tests still to write
 - **Machine now:** leaving Parrot (home) → going to Windows (work)
-- **Next step (at work, Windows):** write pytest unit tests for `localbench` (pure functions — no engines needed) → `inference-lab/benchmarks/README.md` (how to run). Then at home: full measured run **plugged in** (1.6) → analysis doc (1.7).
+- **Next step (at work, Windows):** (1) talk through the results below until they're explainable; (2) pytest unit tests for `localbench` (pure functions, no engines); (3) `inference-lab/benchmarks/README.md`; (4) analysis doc `docs/experiments/001-ollama-vs-llamacpp-q4-vs-q8.md` + interview Q&A (1.7).
 - **Open question:** first benchmark request showed prefill 58 tok/s vs 92 tok/s by hand — single run, cause unknown; check in the full run.
 - **Found 2026-12-01:** on BATTERY decode fell ~11 → ~7.4 tok/s on both engines (governor `powersave`). Benchmark now records power state; only compare plugged-in runs.
 - **Gotcha:** GitHub "latest" llama.cpp release (v1.1.0) has no binaries — pick the newest `bNNNN` release with `llama-*-bin-win-cpu-x64.zip` (Linux: `ubuntu-x64`)
@@ -30,7 +30,7 @@
 | 1.3 | GitHub repo created + first push | ✅ done | Windows | `.gitattributes` forces LF for Linux |
 | 1.4 | llama.cpp installed + Q8_0 model pulled | ✅ done (Windows + Parrot) | Windows | user approved both downloads |
 | 1.5 | Benchmark script (Ollama + llama.cpp → JSON/CSV) + tests | 🟡 code done, tests todo | Parrot | `inference-lab/benchmarks/localbench/` — run: `cd inference-lab/benchmarks && python3 -m localbench --help` |
-| 1.6 | First measured run + Q4_K_M vs Q8_0 | ⏳ todo | | |
+| 1.6 | First measured run + Q4_K_M vs Q8_0 | ✅ done | Parrot | 2026-12-01, plugged in, 48 requests — see Results log |
 | 1.7 | Analysis doc: Ollama vs llama.cpp + interview Q&A | ⏳ todo | | |
 
 ## Machine facts (measured, not assumed)
@@ -116,3 +116,21 @@ Simple English. Short. One idea at a time. Stop and let them ask. Don't rush or 
 
 ## Results log
 _(measured results only — link to files in inference-lab/results/)_
+
+### 2026-12-01 — Parrot, plugged in — [20261201-023443-parrot-home](inference-lab/results/20261201-023443-parrot-home/summary.csv)
+Qwen2.5-3B-Instruct · Ollama 0.40.16 vs llama.cpp b12864 · ctx 4096 · 4 threads · 128 max tokens · 1 warm-up + 5 runs (median) · cached tokens ≤ 6 (cache defeated) · AC power start and end
+
+| engine | quant | prompt (tokens) | TTFT ms | prefill tok/s | decode tok/s | anon / file MiB |
+|---|---|---|---|---|---|---|
+| ollama | Q4_K_M | short (67) | 1001 | 63.3 | 10.93 | 2066 / 16 |
+| llamacpp | Q4_K_M | short (66) | 964 | 64.6 | 10.83 | 1517 / 1853 |
+| ollama | Q4_K_M | long (506) | 7352 | 68.6 | 10.39 | 2229 / 16 |
+| llamacpp | Q4_K_M | long (507) | 7345 | 68.4 | 10.49 | 1673 / 1853 |
+| ollama | Q8_0 | short (68) | 1612 | 39.0 | 6.63 | 3356 / 15 |
+| llamacpp | Q8_0 | short (66) | 1609 | 39.1 | 6.62 | 249 / 3146 |
+| ollama | Q8_0 | long (507) | 12905 | 39.1 | 6.44 | 3515 / 15 |
+| llamacpp | Q8_0 | long (506) | 12654 | 39.7 | 6.47 | 401 / 3146 |
+
+Findings (measured): engines tie within ~1–4% → same core maths, differences are settings/memory. Q4→Q8 decode 10.9→6.6 = **1.65× slower** vs file-size ratio 1.70× → memory-bound prediction holds. TTFT grows ~linearly with prompt length (prefill tok/s roughly constant). Decode slightly slower with long prompt (bigger KV cache to read). llama.cpp repacks Q4_K (1265 MiB CPU_REPACK) but **not Q8_0** (anon only 249 MiB). Run-to-run spread mostly < 2%.
+Unexplained (hypotheses only): prefill also ~1.64× slower for Q8 (expected compute-bound, less sensitive to size); anon memory grows ~160 MiB with the long prompt (lazy page allocation of compute/KV buffers?).
+
