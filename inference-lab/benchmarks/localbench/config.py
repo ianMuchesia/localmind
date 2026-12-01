@@ -31,6 +31,9 @@ class RunSettings:
     ubatch_size: int
     timeout_s: float
     llamacpp_port: int
+    # llama.cpp only: how many of the model's layers go to the GPU (-ngl). None = don't pass the flag
+    # (llama.cpp's own default). 0 = all on CPU; a number >= the layer count (e.g. 99) = all on GPU.
+    n_gpu_layers: int | None = None
 
 
 @dataclass(frozen=True)

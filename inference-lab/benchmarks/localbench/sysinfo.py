@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import os
 import platform
+import shutil
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -137,6 +139,48 @@ def mem_available_gib() -> float | None:
 
 
 
+
+
+def _nvidia_smi(query: str) -> str | None:
+    """Run an nvidia-smi query; None when there is no NVIDIA driver (laptops, Windows without NVIDIA)."""
+    if shutil.which("nvidia-smi") is None:
+        return None
+    try:
+        out = subprocess.run(["nvidia-smi", f"--query-gpu={query}", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return out.stdout if out.returncode == 0 else None
+
+
+def parse_gpu_memory_used(text: str) -> float:
+    """nvidia-smi 'memory.used' output: one MiB value per GPU, one per line. Returns the sum.
+
+    nvidia-smi ignores CUDA_VISIBLE_DEVICES, so with one GPU hidden this sums the used GPU and an
+    idle one (~3 MiB) — close enough, and never misses memory on a GPU we didn't expect."""
+    return float(sum(float(line.strip()) for line in text.splitlines() if line.strip()))
+
+
+def gpu_memory_used_mib() -> float | None:
+    out = _nvidia_smi("memory.used")
+    return parse_gpu_memory_used(out) if out else None
+
+
+def parse_gpu_inventory(text: str) -> list[dict[str, object]]:
+    gpus = []
+    for line in text.splitlines():
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) == 4:
+            gpus.append({"index": int(parts[0]), "name": parts[1], "driver": parts[2],
+                         "memory_total_mib": float(parts[3])})
+    return gpus
+
+
+def gpu_snapshot() -> dict[str, object]:
+    """GPU facts recorded with every result (empty list = no NVIDIA GPU)."""
+    out = _nvidia_smi("index,name,driver_version,memory.total")
+    return {"gpus": parse_gpu_inventory(out) if out else [],
+            "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES")}
 
 
 def power_state() -> dict[str, object]:

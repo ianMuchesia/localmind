@@ -81,6 +81,17 @@ def build_messages(system_prompt: str, user_prompt: str, nonce: str) -> list[dic
 
 # ---------------------------------------------------------------- Ollama
 
+def blob_from_modelfile(modelfile: str) -> Path | None:
+    """The 'FROM <path>' line of `ollama show --modelfile`, if it points at a stored blob.
+    Works for Linux (/…/blobs/sha256-…) and Windows (C:\\…\\blobs\\sha256-…) paths."""
+    for line in modelfile.splitlines():
+        if line.startswith("FROM "):
+            path = line[5:].strip()
+            if "/blobs/" in path or "\\blobs\\" in path:
+                return Path(path)
+    return None
+
+
 class Ollama:
     name = "ollama"
 
@@ -94,10 +105,10 @@ class Ollama:
     def blob_path(self, tag: str) -> Path:
         """The GGUF file Ollama stored for a tag (its name is the file's sha256)."""
         info = _post_json(f"{self.base_url}/api/show", {"model": tag}, timeout=30)
-        for line in str(info.get("modelfile", "")).splitlines():
-            if line.startswith("FROM ") and "/blobs/" in line:
-                return Path(line[5:].strip())
-        raise EngineError(f"could not find GGUF blob for '{tag}' (is it pulled? `ollama pull {tag}`)")
+        blob = blob_from_modelfile(str(info.get("modelfile", "")))
+        if blob is None:
+            raise EngineError(f"could not find GGUF blob for '{tag}' (is it pulled? `ollama pull {tag}`)")
+        return blob
 
     def model_details(self, tag: str) -> dict:
         return dict(_post_json(f"{self.base_url}/api/show", {"model": tag}, timeout=30).get("details", {}))
@@ -160,6 +171,7 @@ class LlamaCppServer:
 
     def command(self) -> list[str]:
         s = self.s
+        gpu = [] if s.n_gpu_layers is None else ["--n-gpu-layers", str(s.n_gpu_layers)]
         return [
             str(self.binary),
             "--model", str(self.model),
@@ -171,6 +183,7 @@ class LlamaCppServer:
             "--batch-size", str(s.batch_size),
             "--ubatch-size", str(s.ubatch_size),
             "--log-verbosity", "4",  # prints the memory breakdown (model/context/compute) into the log
+            *gpu,
         ]
 
     def __enter__(self) -> LlamaCppServer:

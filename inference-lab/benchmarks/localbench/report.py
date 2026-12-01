@@ -37,11 +37,14 @@ class RunRecord:
     rss_file_mib: float | None
     peak_rss_mib: float | None
     output_text: str
+    gpu_layers: int | None = None  # llama.cpp -ngl for this run (None = not set / Ollama decides)
+    vram_used_mib: float | None = None  # nvidia-smi memory.used after the request (None = no NVIDIA GPU)
 
     @classmethod
     def build(
         cls, *, engine: str, model_tag: str, quant: str, prompt_name: str, run_index: int,
         warmup: bool, m: Measurement, mem: ProcessMemory | None,
+        gpu_layers: int | None = None, vram_mib: float | None = None,
     ) -> RunRecord:
         return cls(
             engine=engine, model_tag=model_tag, quant=quant, prompt_name=prompt_name,
@@ -55,6 +58,8 @@ class RunRecord:
             rss_file_mib=_r(mem.rss_file_mib) if mem else None,
             peak_rss_mib=_r(mem.peak_rss_mib) if mem else None,
             output_text=m.text,
+            gpu_layers=gpu_layers,
+            vram_used_mib=_r(vram_mib),
         )
 
 
@@ -68,29 +73,32 @@ def _median(values: Sequence[float | None]) -> float | None:
 
 
 SUMMARY_FIELDS = [
-    "engine", "quant", "prompt_name", "n_runs",
+    "engine", "quant", "gpu_layers", "prompt_name", "n_runs",
     "median_ttft_ms", "median_prefill_tps", "median_decode_tps", "median_client_decode_tps",
     "median_total_ms", "median_prompt_tokens", "median_gen_tokens",
     "max_cached_tokens", "max_peak_rss_mib", "median_rss_anon_mib", "median_rss_file_mib",
+    "max_vram_used_mib",
 ]
 
 
 def summarise(records: Sequence[RunRecord]) -> list[dict[str, object]]:
-    """Median per (engine, quant, prompt), warm-up runs excluded.
+    """Median per (engine, quant, gpu_layers, prompt), warm-up runs excluded.
 
     Median, not mean: one slow run (a background task, a page fault storm) moves the mean
     but barely moves the median.
     """
-    groups: dict[tuple[str, str, str], list[RunRecord]] = {}
+    groups: dict[tuple[str, str, int | None, str], list[RunRecord]] = {}
     for r in records:
         if not r.warmup:
-            groups.setdefault((r.engine, r.quant, r.prompt_name), []).append(r)
+            groups.setdefault((r.engine, r.quant, r.gpu_layers, r.prompt_name), []).append(r)
     rows = []
-    for (engine, quant, prompt), rs in groups.items():
+    for (engine, quant, gpu_layers, prompt), rs in groups.items():
         cached = [r.cached_tokens for r in rs if r.cached_tokens is not None]
         peaks = [r.peak_rss_mib for r in rs if r.peak_rss_mib is not None]
+        vram = [r.vram_used_mib for r in rs if r.vram_used_mib is not None]
         rows.append({
-            "engine": engine, "quant": quant, "prompt_name": prompt, "n_runs": len(rs),
+            "engine": engine, "quant": quant, "gpu_layers": gpu_layers, "prompt_name": prompt,
+            "n_runs": len(rs),
             "median_ttft_ms": _median([r.ttft_ms for r in rs]),
             "median_prefill_tps": _median([r.prefill_tps for r in rs]),
             "median_decode_tps": _median([r.decode_tps for r in rs]),
@@ -102,6 +110,7 @@ def summarise(records: Sequence[RunRecord]) -> list[dict[str, object]]:
             "max_peak_rss_mib": max(peaks) if peaks else None,
             "median_rss_anon_mib": _median([r.rss_anon_mib for r in rs]),
             "median_rss_file_mib": _median([r.rss_file_mib for r in rs]),
+            "max_vram_used_mib": max(vram) if vram else None,
         })
     return rows
 
@@ -136,9 +145,10 @@ def write_results(out_dir: Path, meta: dict, records: Sequence[RunRecord]) -> di
 
 
 def format_summary_table(summary: Sequence[dict[str, object]]) -> str:
-    cols = [("engine", 8), ("quant", 7), ("prompt_name", 6), ("n_runs", 2), ("median_ttft_ms", 9),
-            ("median_prefill_tps", 9), ("median_decode_tps", 8), ("max_peak_rss_mib", 9)]
-    heads = ["engine", "quant", "prompt", "n", "TTFT ms", "prefill/s", "decode/s", "peak MiB"]
+    cols = [("engine", 8), ("quant", 7), ("gpu_layers", 4), ("prompt_name", 6), ("n_runs", 2),
+            ("median_ttft_ms", 9), ("median_prefill_tps", 9), ("median_decode_tps", 8),
+            ("max_peak_rss_mib", 9), ("max_vram_used_mib", 9)]
+    heads = ["engine", "quant", "ngl", "prompt", "n", "TTFT ms", "prefill/s", "decode/s", "peak MiB", "VRAM MiB"]
     line = "  ".join(h.ljust(w) for h, (_, w) in zip(heads, cols))
     out = [line, "-" * len(line)]
     for row in summary:
