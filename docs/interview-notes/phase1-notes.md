@@ -236,7 +236,64 @@ So "how much RAM does it need?" really means: **must have ~1.5 GB**, **shows ~3.
 
 ---
 
-## 12. Things I can now explain
+## 12. Ollama is a manager around its own llama-server
+
+**Measured** (Ollama 0.40.16, from `/proc/<pid>/cmdline` while a model was loaded): Ollama starts a **bundled llama-server** for each model:
+
+```
+/usr/local/lib/ollama/llama-server --model …sha256-5ee4f07c… -c 4096 -np 1 -t 4 -b 512 -ub 512 --load-mode none …
+```
+
+- It's a **fork** of llama.cpp (`0.9.0-dev`, commit 6c01da627), not the same build as my upstream llama.cpp (b12864).
+- `--load-mode none` means **no mmap**: Ollama reads the whole model into its own memory.
+
+| | Anonymous | File-backed |
+|---|---|---|
+| My llama-server (mmap + AVX-512 repack) | ~1.5 GB | ~1.8 GB |
+| Ollama's llama-server (no mmap) | **~2.0 GB** | ~0.02 GB |
+
+The same file is loaded two different ways. So "Ollama vs llama.cpp" really means **two builds of the same engine with different settings**, plus Ollama's model management on top.
+
+---
+
+## 13. How to run a fair benchmark
+
+The rule: **change one thing at a time, and keep everything else the same.**
+
+| Rule | Why | How localbench does it |
+|---|---|---|
+| **Same conditions for every run** | Anything that changes during the run gets mixed into the result | Power state, hardware and versions recorded with every result |
+| **One engine in RAM at a time** | Decode is memory-bound, so two models compete for RAM bandwidth | Ollama unloaded (`keep_alive: 0`) before llama.cpp starts, and the reverse |
+| **Same settings on both engines** | Otherwise you're measuring settings, not engines | llama-server flags copied from Ollama's own runner: `-c 4096 -np 1 -t 4 -b 512 -ub 512` |
+| **Defeat the prefix cache** | Repeated prompts get faster and would cheat | Random ID at the very start of the system prompt. `max_cached_tokens` stays ~3–5, which proves it |
+| **Warm-up run, thrown away** | First request pays for model load + cold memory | 1 warm-up per combination, kept in runs.csv but excluded from the summary |
+| **Median of several runs, not one run** | One run can mislead (my first request: prefill 58 tok/s vs 92 by hand) | 5 runs, median reported |
+| **Median, not average** | One outlier drags the average | 425, 428, 430, 431, **807** → average 504, median **430** |
+
+### Why the charger must be plugged in
+
+On battery, a laptop lowers the CPU's power limit to save charge. Worse, the speed **keeps changing** with battery level, temperature and background load.
+
+**Measured** — same Q4 model, same code, decode speed on different runs today: **11.2, 11.1, 7.4, 9.3–10.3 tok/s**. That's about a 30% swing. The kernel showed the charger disconnected each time it was checked, so these were (probably all) on battery. Nobody recorded it at the time, which is why localbench now records it automatically.
+
+The benchmark runs Q4 first and Q8 later. On battery:
+```
+Q4 runs  → battery 92%
+Q8 runs  → battery 75%, throttling more
+```
+Then a slower Q8 could be **quantization** (what we want to measure) or **the battery draining** (noise), and you couldn't tell which.
+
+How to check on Linux:
+```bash
+cat /sys/class/power_supply/AC/online      # 1 = plugged in
+cat /sys/class/power_supply/BAT0/status    # Charging / Discharging
+```
+
+**Interview line:** "Before benchmarking I control the environment: power source, background load and thermal state, and I record it with the results. Laptops throttle on battery, and the throttling changes over time, so a long benchmark would measure the battery draining as well as the software. Production servers are never on battery anyway."
+
+---
+
+## 14. Things I can now explain
 
 - [ ] Why Q4 is ~1.9 GB and Q8 ~3.3 GB (weights × bytes, plus scales)
 - [ ] What GGUF is and why it suits mmap
@@ -245,3 +302,6 @@ So "how much RAM does it need?" really means: **must have ~1.5 GB**, **shows ~3.
 - [ ] KV cache size from the model's shape, and what GQA saves
 - [ ] Why the process uses more RAM than the file size (mmap + repack + KV + compute)
 - [ ] File-backed vs anonymous memory, and why no swap means OOM kill
+- [ ] What Ollama actually runs underneath (a bundled llama-server fork, no mmap)
+- [ ] How to make a benchmark fair: one variable, same settings, no cache, warm-up, median
+- [ ] Why the charger must be plugged in (throttling that changes over time)
