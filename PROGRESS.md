@@ -32,7 +32,12 @@
 | 1.5 | Benchmark script (Ollama + llama.cpp → JSON/CSV) + tests | ✅ done | Parrot + Windows | code on Parrot; **38 unit tests pass** on Windows (pytest 8.4.2, Python 3.13.7) |
 | 1.6 | First measured run + Q4_K_M vs Q8_0 | ✅ done | Parrot | 2026-12-01, plugged in, 48 requests — see Results log |
 | 1.7 | Analysis doc: Ollama vs llama.cpp + interview Q&A | ✅ done | Windows | [docs/experiments/001](docs/experiments/001-ollama-vs-llamacpp-q4-vs-q8.md) + [benchmarks/README](inference-lab/benchmarks/README.md) |
-| 2.x | Phase 2 — GPU & quantization lab (Colab) | ⏳ next | Colab | |
+| 2.1 | Colab GPU check (nvidia-smi, nvcc, torch, VRAM, compute cap.) | 🟡 cell given, waiting for output | Colab T4 | |
+| 2.2 | Ollama on GPU, same Q4/Q8 blobs (verify sha256) → localbench CPU vs GPU | ⏳ | Colab | needs `gpu_layers` awareness |
+| 2.3 | llama.cpp CUDA build; offload 0 / half / all layers → VRAM vs speed | ⏳ | Colab | localbench needs `--n-gpu-layers` option |
+| 2.4 | Batching: `--parallel N` concurrent requests → throughput vs latency | ⏳ | Colab | |
+| 2.5 | GPTQ + AWQ (official Qwen2.5-3B-Instruct-GPTQ-Int4 / -AWQ) via vLLM | ⏳ | Colab | different runtime → not byte-identical, say so |
+| 2.6 | Tensor parallelism — written explanation only (Colab = 1 GPU) | ⏳ | any | honest limitation |
 
 ## Machine facts (measured, not assumed)
 
