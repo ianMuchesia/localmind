@@ -13,7 +13,10 @@
 - **Milestone:** 001 — Local Inference Infrastructure
 - **Repo:** https://github.com/ianMuchesia/localmind (public)
 - **Block:** Phase 2 — 2.1 ✅ 2.2 ✅ (GPU platform = **Kaggle T4 x2**; Colab free GPU unreliable)
-- **Next step:** block 2.3 — localbench `--gpu-layers` ✅ (53 tests, Windows smoke run ngl=0 OK: decode 10.3 tok/s). Cells D (build llama.cpp b12864 CUDA sm_75) + E (`--gpu-layers 0,9,18,27,99`, Q4) given to user — waiting for output.
+- **Machine now:** leaving Windows (work) → going HOME (Parrot). Kaggle is used from the browser on either machine.
+- **Next step:** block 2.3 on Kaggle — follow [gpu-and-quantization-lab/cuda/kaggle-cells-2.3.md](gpu-and-quantization-lab/cuda/kaggle-cells-2.3.md): (if session reset: 2.2 Cell A + B) → **Cell D** (build llama.cpp b12864 CUDA; first try failed on `CUDA::cuda_driver` → fixed with `-DCUDA_cuda_driver_LIBRARY=/usr/local/nvidia/lib64/libcuda.so`; then session reset wiped files; final Cell D not yet run successfully) → **Cell E** (`--gpu-layers 0,9,18,27,99`) → download zip → write Experiment 003.
+- localbench `--gpu-layers` ✅ done (53 tests pass; Windows smoke run ngl=0: decode 10.3 tok/s). Parrot: run `git pull` then tests: `cd inference-lab/benchmarks && .venv/bin/python -m pytest -q` (create venv first if missing — see benchmarks README).
+- **Lessons covered today (for interview):** layers (36 = attention+FFN blocks; embedding/output outside), RoPE vs sinusoidal vs learned positions (RoPE = Su et al. RoFormer 2021, popularised by LLaMA), FP16 vs BF16 (range vs precision; BF16 = Brain Float, Google Brain), block quantization maths (scale per 32 weights → 8.5 bits for Q8_0), kernels, VRAM vs RAM, compute capability.
 - **Windows gotcha:** port 8080 is held by a company `AgentService` → do NOT kill it; use `$env:LLAMACPP_PORT="8091"` (localbench reads env vars, not `.env`).
 - **Phase 1 lessons the user can explain:** Ollama vs llama.cpp, tokens, prefill vs decode, autoregressive loop, attention vs weights cost, memory-bound decode, quantization, GGUF (≠ safetensors), TTFT ≈ prompt/prefill speed, KV cache + memory estimate, fair benchmarking. All in [Experiment 001](docs/experiments/001-ollama-vs-llamacpp-q4-vs-q8.md) §9.
 - **Skipped on purpose:** Windows benchmark run (older CPU, no memory columns on Windows; not worth the time before the interview).
