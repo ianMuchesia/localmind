@@ -1,6 +1,6 @@
 """Turn a streamed response into one normalised measurement.
 
-Both engines stream their answer in small pieces. We timestamp every piece ourselves
+Every engine streams their answer in small pieces. We timestamp every piece ourselves
 (client view) and also read the engine's own counters from the final piece (engine view).
 Parsing is pure functions over (timestamp, line) pairs, so it is unit-testable without a server.
 """
@@ -140,6 +140,57 @@ def parse_llamacpp_stream(lines: TimedLines) -> Measurement:
         prefill_ms=timings.get("prompt_ms"),
         gen_tokens=timings.get("predicted_n"),
         decode_ms=timings.get("predicted_ms"),
+        finish_reason=finish,
+        text="".join(text),
+    )
+
+
+def parse_openai_stream(lines: TimedLines) -> Measurement:
+    """Generic OpenAI-compatible SSE stream (vLLM). Request it with stream_options.include_usage.
+
+    Unlike llama.cpp, vLLM sends no engine timings: only token COUNTS (final 'usage' chunk).
+    So prefill_ms / decode_ms stay None and speed comes from our own clock:
+    TTFT for prefill, client_decode_tps for decode.
+    """
+    ttft_s: float | None = None
+    end_s = 0.0
+    text: list[str] = []
+    usage: dict | None = None
+    finish: str | None = None
+    for t, line in lines:
+        line = line.strip()
+        if not line.startswith("data:"):
+            continue
+        payload = line[len("data:"):].strip()
+        end_s = t
+        if payload == "[DONE]":
+            break
+        obj = json.loads(payload)
+        if "error" in obj:
+            raise StreamError(f"server error: {obj['error']}")
+        for choice in obj.get("choices") or []:
+            piece = (choice.get("delta") or {}).get("content") or ""
+            if piece:
+                text.append(piece)
+                if ttft_s is None:
+                    ttft_s = t
+            finish = choice.get("finish_reason") or finish
+        if obj.get("usage"):
+            usage = obj["usage"]
+    if usage is None:
+        raise StreamError("stream ended without 'usage' (send stream_options.include_usage=true)")
+
+    prompt = usage.get("prompt_tokens")
+    cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
+    return Measurement(
+        ttft_ms=None if ttft_s is None else ttft_s * 1000,
+        total_ms=end_s * 1000,
+        prompt_tokens=prompt,
+        cached_tokens=cached,
+        prefill_tokens=None if prompt is None else prompt - cached,
+        prefill_ms=None,  # not reported by the engine
+        gen_tokens=usage.get("completion_tokens"),
+        decode_ms=None,  # not reported by the engine -> use client_decode_tps
         finish_reason=finish,
         text="".join(text),
     )

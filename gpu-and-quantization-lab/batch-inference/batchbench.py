@@ -66,7 +66,8 @@ def _r(x: float | None, nd: int = 2) -> float | None:
 def summarise_round(slots: int, round_index: int, warmup: bool, wall_s: float,
                     ms: Sequence[Measurement], vram_mib: float | None) -> RoundResult:
     gen = sum(m.gen_tokens or 0 for m in ms)
-    dec = [m.decode_tps for m in ms if m.decode_tps is not None]
+    # engine-side decode speed when the engine reports it (llama.cpp), else our own clock (vLLM)
+    dec = [d for d in (m.decode_tps if m.decode_tps is not None else m.client_decode_tps for m in ms) if d is not None]
     ttft = [m.ttft_ms for m in ms if m.ttft_ms is not None]
     return RoundResult(
         slots=slots, round_index=round_index, warmup=warmup, wall_s=round(wall_s, 3),

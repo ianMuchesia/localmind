@@ -8,7 +8,8 @@ import json
 
 import pytest
 
-from localbench.metrics import Measurement, StreamError, parse_llamacpp_stream, parse_ollama_stream
+from localbench.metrics import (
+    Measurement, StreamError, parse_llamacpp_stream, parse_ollama_stream, parse_openai_stream)
 
 
 # ---------------------------------------------------------------- Ollama
@@ -159,3 +160,41 @@ def test_rates_are_none_instead_of_crashing(kw):
 def test_client_decode_rate_needs_two_tokens():
     assert _m(gen_tokens=1).client_decode_tps is None
     assert _m(ttft_ms=None).client_decode_tps is None
+
+
+# ---------------------------------------------------------------- OpenAI-compatible (vLLM)
+
+
+def _openai_stream(usage: bool = True) -> list[tuple[float, str]]:
+    chunks = [
+        (0.30, {"choices": [{"delta": {"role": "assistant", "content": ""}, "finish_reason": None}]}),
+        (0.40, {"choices": [{"delta": {"content": "A payment"}, "finish_reason": None}]}),
+        (1.40, {"choices": [{"delta": {"content": " callback"}, "finish_reason": "length"}]}),
+    ]
+    if usage:  # final chunk: empty choices + token counts
+        chunks.append((1.41, {"choices": [], "usage": {"prompt_tokens": 66, "completion_tokens": 11,
+                                                       "prompt_tokens_details": {"cached_tokens": 0}}}))
+    lines = [(t, "data: " + json.dumps(o)) for t, o in chunks]
+    return lines + [(1.42, ""), (1.42, "data: [DONE]")]
+
+
+def test_openai_counts_and_client_timing():
+    m = parse_openai_stream(_openai_stream())
+    assert m.ttft_ms == pytest.approx(400.0)  # role-only chunk is not the first token
+    assert m.prompt_tokens == 66 and m.prefill_tokens == 66 and m.cached_tokens == 0
+    assert m.gen_tokens == 11
+    assert m.decode_tps is None  # vLLM sends no engine timings
+    # 10 tokens after the first one, over 1.42 - 0.40 s
+    assert m.client_decode_tps == pytest.approx(10 / 1.02)
+    assert m.finish_reason == "length"
+    assert m.text == "A payment callback"
+
+
+def test_openai_without_usage_raises():
+    with pytest.raises(StreamError):
+        parse_openai_stream(_openai_stream(usage=False))
+
+
+def test_openai_error_object_raises():
+    with pytest.raises(StreamError):
+        parse_openai_stream([(0.1, 'data: {"error": {"message": "boom"}}')])
