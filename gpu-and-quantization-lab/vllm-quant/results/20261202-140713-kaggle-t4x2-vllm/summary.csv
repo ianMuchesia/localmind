@@ -1,0 +1,5 @@
+model,tp,prompt,n_runs,prompt_tokens,ttft_ms,prefill_tps_approx,decode_tps,gen_tokens,vram_used_mib
+gptq,1,short,5,67,38.6,1735.5,89.66,128,13068.0
+gptq,1,long,5,507,189.9,2670.3,84.01,128,13068.0
+gptq,2,short,5,67,40.3,1660.7,135.61,128,25594.0
+gptq,2,long,5,507,146.7,3457.1,128.71,128,25594.0
