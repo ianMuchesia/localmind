@@ -12,8 +12,12 @@ vLLM reports token COUNTS but not timings, so speed is measured on our clock:
   decode tok/s        tokens after the first / time after the first   (client_decode_tps)
   prefill tok/s ~     prompt tokens / TTFT   (approximate: TTFT also includes HTTP + scheduling)
 
+Block 2.6 adds --tp: tensor parallelism (each layer split across N GPUs, all-reduce after
+attention and after the FFN). --tp 1,2 runs every model on 1 GPU and then on 2 GPUs.
+
 Linux + NVIDIA only (vLLM). Run from the repo root:
   python gpu-and-quantization-lab/vllm-quant/vllmbench.py --models gptq,awq,fp16
+  CUDA_VISIBLE_DEVICES=0,1 python gpu-and-quantization-lab/vllm-quant/vllmbench.py --models gptq --tp 1,2
 """
 
 from __future__ import annotations
@@ -65,8 +69,8 @@ class VllmServer:
     """Context manager: start `vllm serve`, wait until healthy, stop it (whole process group)."""
 
     def __init__(self, repo: str, port: int, max_model_len: int, gpu_mem_util: float, seed: int,
-                 max_tokens: int, temperature: float, timeout_s: float, log_path: Path) -> None:
-        self.repo, self.port = repo, port
+                 max_tokens: int, temperature: float, timeout_s: float, log_path: Path, tp: int = 1) -> None:
+        self.repo, self.port, self.tp = repo, port, tp
         self.max_model_len, self.gpu_mem_util, self.seed = max_model_len, gpu_mem_util, seed
         self.max_tokens, self.temperature, self.timeout_s = max_tokens, temperature, timeout_s
         self.log_path = log_path
@@ -83,7 +87,8 @@ class VllmServer:
                 "--max-model-len", str(self.max_model_len),
                 "--gpu-memory-utilization", str(self.gpu_mem_util),
                 "--seed", str(self.seed),
-                "--no-enable-prefix-caching"]            # same as our nonce trick: no reuse between requests
+                "--no-enable-prefix-caching",            # same as our nonce trick: no reuse between requests
+                "--tensor-parallel-size", str(self.tp)]  # 1 = one GPU; 2 = every layer split over 2 GPUs
 
     def __enter__(self) -> VllmServer:
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -161,6 +166,7 @@ def hf_revision(repo: str) -> str | None:
 class Run:
     model: str
     repo: str
+    tp: int
     prompt_name: str
     run_index: int
     warmup: bool
@@ -177,28 +183,28 @@ class Run:
 
 
 def make_run(model: str, repo: str, prompt: str, i: int, warm: bool, m: Measurement,
-             vram: float | None) -> Run:
+             vram: float | None, tp: int = 1) -> Run:
     pre = None
     if m.prompt_tokens and m.ttft_ms:
         pre = round(m.prompt_tokens / (m.ttft_ms / 1000), 1)
     dec = m.client_decode_tps
-    return Run(model, repo, prompt, i, warm, None if m.ttft_ms is None else round(m.ttft_ms, 1),
+    return Run(model, repo, tp, prompt, i, warm, None if m.ttft_ms is None else round(m.ttft_ms, 1),
                round(m.total_ms, 1), m.prompt_tokens, m.cached_tokens, m.gen_tokens, pre,
                None if dec is None else round(dec, 2), m.finish_reason, vram, m.text)
 
 
 def summarise(runs: Sequence[Run]) -> list[dict[str, object]]:
-    """Median per (model, prompt) over measured (non-warm-up) runs."""
-    groups: dict[tuple[str, str], list[Run]] = {}
+    """Median per (model, tp, prompt) over measured (non-warm-up) runs."""
+    groups: dict[tuple[str, int, str], list[Run]] = {}
     for r in runs:
         if not r.warmup:
-            groups.setdefault((r.model, r.prompt_name), []).append(r)
+            groups.setdefault((r.model, r.tp, r.prompt_name), []).append(r)
     rows = []
-    for (model, prompt), rs in groups.items():
+    for (model, tp, prompt), rs in groups.items():
         def med(attr: str) -> float | None:
             vals = [getattr(r, attr) for r in rs if getattr(r, attr) is not None]
             return round(statistics.median(vals), 2) if vals else None
-        rows.append({"model": model, "prompt": prompt, "n_runs": len(rs),
+        rows.append({"model": model, "tp": tp, "prompt": prompt, "n_runs": len(rs),
                      "prompt_tokens": med("prompt_tokens"), "ttft_ms": med("ttft_ms"),
                      "prefill_tps_approx": med("prefill_tps_approx"), "decode_tps": med("decode_tps"),
                      "gen_tokens": med("gen_tokens"),
@@ -207,9 +213,9 @@ def summarise(runs: Sequence[Run]) -> list[dict[str, object]]:
 
 
 def format_table(rows: Sequence[dict[str, object]]) -> str:
-    cols = [("model", 6), ("prompt", 6), ("prompt_tokens", 7), ("ttft_ms", 8), ("prefill_tps_approx", 10),
+    cols = [("model", 6), ("tp", 3), ("prompt", 6), ("prompt_tokens", 7), ("ttft_ms", 8), ("prefill_tps_approx", 10),
             ("decode_tps", 8), ("gen_tokens", 6), ("vram_used_mib", 9)]
-    heads = ["model", "prompt", "p.tok", "TTFT ms", "prefill~", "decode", "gen", "VRAM MiB"]
+    heads = ["model", "tp", "prompt", "p.tok", "TTFT ms", "prefill~", "decode", "gen", "VRAM MiB"]
     line = "  ".join(h.ljust(w) for h, (_, w) in zip(heads, cols))
     out = [line, "-" * len(line)]
     for row in rows:
@@ -235,6 +241,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--models", default="gptq,awq,fp16", help=f"comma list of {', '.join(MODELS)}")
     p.add_argument("--prompts", default="short,long")
     p.add_argument("--slots", default="", help="optional batching test, e.g. 1,8,32 (short prompt)")
+    p.add_argument("--tp", default="1", help="tensor-parallel sizes to test, e.g. 1,2 (needs that many GPUs)")
     p.add_argument("--gpu-mem-util", type=float, default=0.9, help="vLLM reserves this share of VRAM")
     p.add_argument("--max-model-len", type=int, default=4096)
     p.add_argument("--port", type=int, default=8000)
@@ -246,6 +253,9 @@ def main(argv: list[str] | None = None) -> int:
         models = parse_list(args.models, list(MODELS))
         prompts = parse_list(args.prompts, list(cfg.prompts))
         slots = [int(s) for s in parse_list(args.slots)] if args.slots.strip() else []
+        tps = [int(t) for t in parse_list(args.tp)]
+        if any(t < 1 for t in tps):
+            raise ValueError("--tp needs positive integers")
     except (ConfigError, ValueError) as exc:
         log.error("%s", exc)
         return 2
@@ -273,13 +283,14 @@ def main(argv: list[str] | None = None) -> int:
     batch_rows: list[dict] = []
     code = 0
     try:
-        for name in models:
+        for name, tp in [(m, t) for m in models for t in tps]:
             repo = MODELS[name]
-            info: dict = {"repo": repo, "revision": hf_revision(repo)}
-            meta["models"][name] = info
-            log_path = out_dir / "logs" / f"vllm-{name}.log"
+            key = name if tps == [1] else f"{name}-tp{tp}"
+            info: dict = {"repo": repo, "tp": tp, "revision": hf_revision(repo)}
+            meta["models"][key] = info
+            log_path = out_dir / "logs" / f"vllm-{key}.log"
             srv = VllmServer(repo, args.port, args.max_model_len, args.gpu_mem_util, s.seed,
-                             s.max_tokens, s.temperature, s.timeout_s, log_path)
+                             s.max_tokens, s.temperature, s.timeout_s, log_path, tp=tp)
             cmd = srv.command()
             info["command"] = ["vllm", "serve"] + cmd[cmd.index(repo):]
             t0 = time.perf_counter()
@@ -290,10 +301,10 @@ def main(argv: list[str] | None = None) -> int:
                         for i in range(s.warmup_runs + s.runs):
                             warm = i < s.warmup_runs
                             msgs = build_messages(cfg.system_prompt, cfg.prompts[prompt], secrets.token_hex(4))
-                            r = make_run(name, repo, prompt, i, warm, srv.chat(msgs), gpu_memory_used_mib())
+                            r = make_run(name, repo, prompt, i, warm, srv.chat(msgs), gpu_memory_used_mib(), tp)
                             runs.append(r)
-                            log.info("%-4s %-5s run %d%s  ttft=%s ms  decode=%s tok/s  gen=%s",
-                                     name, prompt, i + 1, " (warm-up)" if warm else "", r.ttft_ms,
+                            log.info("%-4s tp=%d %-5s run %d%s  ttft=%s ms  decode=%s tok/s  gen=%s",
+                                     name, tp, prompt, i + 1, " (warm-up)" if warm else "", r.ttft_ms,
                                      r.decode_tps, r.gen_tokens)
                     rounds = []
                     for n in slots:
@@ -301,11 +312,11 @@ def main(argv: list[str] | None = None) -> int:
                             wall, ms = batchbench.run_round(srv, n, cfg.system_prompt, cfg.prompts["short"])
                             rr = batchbench.summarise_round(n, i, i == 0, wall, ms, gpu_memory_used_mib())
                             rounds.append(rr)
-                            log.info("%-4s slots=%-2d round %d%s  total=%.1f tok/s  user=%s tok/s  ttft max=%s ms",
-                                     name, n, i + 1, " (warm-up)" if i == 0 else "", rr.throughput_tps,
+                            log.info("%-4s tp=%d slots=%-2d round %d%s  total=%.1f tok/s  user=%s tok/s  ttft max=%s ms",
+                                     name, tp, n, i + 1, " (warm-up)" if i == 0 else "", rr.throughput_tps,
                                      rr.per_user_decode_tps_median, rr.ttft_ms_max)
                     for row in batchbench.summarise(rounds):
-                        batch_rows.append({"model": name, **row})
+                        batch_rows.append({"model": name, "tp": tp, **row})
             finally:
                 info["log_highlights"] = log_highlights(
                     log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else "")
@@ -339,7 +350,7 @@ def main(argv: list[str] | None = None) -> int:
                 w.writerows(batch_rows)
             print("\nbatching:")
             for row in batch_rows:
-                print(f"  {row['model']:<5} slots={row['slots']:<3} total={row['throughput_tps']} tok/s  "
+                print(f"  {row['model']:<5} tp={row['tp']} slots={row['slots']:<3} total={row['throughput_tps']} tok/s  "
                       f"user={row['per_user_decode_tps']} tok/s  ttft max={row['ttft_ms_max']} ms  "
                       f"VRAM={row['vram_used_mib']}")
         print(f"\nresults: {out_dir}")

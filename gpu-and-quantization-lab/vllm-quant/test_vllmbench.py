@@ -30,6 +30,21 @@ def test_command_forces_fp16_and_disables_prefix_cache():
     assert cmd[cmd.index("--dtype") + 1] == "float16"          # T4: no BF16
     assert "--no-enable-prefix-caching" in cmd
     assert cmd[cmd.index("--max-model-len") + 1] == "4096"
+    assert cmd[cmd.index("--tensor-parallel-size") + 1] == "1"   # default: one GPU
+
+
+def test_tensor_parallel_flag():
+    srv = VllmServer("Qwen/Qwen2.5-3B-Instruct-GPTQ-Int4", 8000, 4096, 0.9, 42, 128, 0.0, 600, Path("x.log"), tp=2)
+    cmd = srv.command()
+    assert cmd[cmd.index("--tensor-parallel-size") + 1] == "2"
+
+
+def test_summary_keeps_tp_sizes_apart():
+    runs = [make_run("gptq", "r", "short", 1, False, _m(ttft_ms=100.0), None, tp=1),
+            make_run("gptq", "r", "short", 1, False, _m(ttft_ms=300.0), None, tp=2)]
+    rows = {r["tp"]: r for r in summarise(runs)}
+    assert rows[1]["ttft_ms"] == pytest.approx(100.0)
+    assert rows[2]["ttft_ms"] == pytest.approx(300.0)
 
 
 def test_make_run_uses_client_clock():
