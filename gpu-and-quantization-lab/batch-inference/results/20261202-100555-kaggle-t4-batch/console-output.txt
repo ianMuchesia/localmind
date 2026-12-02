@@ -1,0 +1,44 @@
+# Console output of Kaggle Cell F (batchbench), copied from the notebook.
+# The original results.json / rounds.csv / summary.csv were lost when the Kaggle session ended
+# before the zip was downloaded. Everything below is exactly what the run printed.
+# Machine: Kaggle Tesla T4 (GPU 0 only), llama.cpp commit 2924a0e (CUDA build, sm_75), Qwen2.5-3B-Instruct Q4_K_M.
+
+10:05:55 INFO starting llama-server: /kaggle/working/llama.cpp/build/bin/llama-server --model /root/.ollama/models/blobs/sha256-5ee4f07cdb9beadbbb293e85803c569b01bd37ed059d2715faa7bb405f31caa6 --host 127.0.0.1 --port 8080 --ctx-size 4096 --parallel 1 --threads 4 --batch-size 512 --ubatch-size 512 --log-verbosity 4 --n-gpu-layers 99
+10:05:58 INFO slots=1  round 1 (warm-up)  wall=1.63s  total=78.7 tok/s  user median=84.06 tok/s  ttft max=102.93 ms
+10:06:00 INFO slots=1  round 2  wall=1.53s  total=83.6 tok/s  user median=86.03 tok/s  ttft max=42.07 ms
+10:06:01 INFO slots=1  round 3  wall=1.54s  total=83.3 tok/s  user median=85.84 tok/s  ttft max=43.31 ms
+10:06:03 INFO slots=1  round 4  wall=1.53s  total=83.5 tok/s  user median=85.94 tok/s  ttft max=42.87 ms
+10:06:03 INFO starting llama-server: ... --ctx-size 8192 --parallel 2 ... --n-gpu-layers 99
+10:06:06 INFO slots=2  round 1 (warm-up)  wall=1.89s  total=133.4 tok/s  user median=71.52 tok/s  ttft max=101.33 ms
+10:06:08 INFO slots=2  round 2  wall=1.87s  total=137.0 tok/s  user median=71.36 tok/s  ttft max=73.98 ms
+10:06:10 INFO slots=2  round 3  wall=1.89s  total=135.5 tok/s  user median=70.93 tok/s  ttft max=83.88 ms
+10:06:12 INFO slots=2  round 4  wall=1.89s  total=135.3 tok/s  user median=70.84 tok/s  ttft max=84.16 ms
+10:06:12 INFO starting llama-server: ... --ctx-size 16384 --parallel 4 ... --n-gpu-layers 99
+10:06:17 INFO slots=4  round 1 (warm-up)  wall=2.78s  total=183.9 tok/s  user median=48.84 tok/s  ttft max=207.13 ms
+10:06:19 INFO slots=4  round 2  wall=2.79s  total=183.3 tok/s  user median=48.7 tok/s  ttft max=163.29 ms
+10:06:22 INFO slots=4  round 3  wall=2.79s  total=183.8 tok/s  user median=48.66 tok/s  ttft max=152.58 ms
+10:06:25 INFO slots=4  round 4  wall=2.84s  total=180.1 tok/s  user median=47.66 tok/s  ttft max=154.78 ms
+10:06:25 INFO starting llama-server: ... --ctx-size 32768 --parallel 8 ... --n-gpu-layers 99
+10:06:32 INFO slots=8  round 1 (warm-up)  wall=4.82s  total=210.9 tok/s  user median=28.79 tok/s  ttft max=371.44 ms
+10:06:37 INFO slots=8  round 2  wall=4.74s  total=215.7 tok/s  user median=28.83 tok/s  ttft max=303.33 ms
+10:06:42 INFO slots=8  round 3  wall=4.83s  total=211.4 tok/s  user median=28.58 tok/s  ttft max=349.26 ms
+10:06:46 INFO slots=8  round 4  wall=4.87s  total=209.8 tok/s  user median=28.16 tok/s  ttft max=324.16 ms
+10:06:47 INFO starting llama-server: ... --ctx-size 65536 --parallel 16 ... --n-gpu-layers 99
+10:06:53 INFO slots=16 round 1 (warm-up)  wall=4.72s  total=433.2 tok/s  user median=30.23 tok/s  ttft max=731.85 ms
+10:06:58 INFO slots=16 round 2  wall=4.84s  total=421.8 tok/s  user median=30.33 tok/s  ttft max=758.37 ms
+10:07:03 INFO slots=16 round 3  wall=5.31s  total=380.1 tok/s  user median=28.1 tok/s  ttft max=750.35 ms
+10:07:08 INFO slots=16 round 4  wall=4.77s  total=429.0 tok/s  user median=30.88 tok/s  ttft max=761.28 ms
+10:07:08 INFO starting llama-server: ... --ctx-size 131072 --parallel 32 ... --n-gpu-layers 99
+10:07:18 INFO slots=32 round 1 (warm-up)  wall=8.24s  total=495.0 tok/s  user median=17.79 tok/s  ttft max=1489.2 ms
+10:07:27 INFO slots=32 round 2  wall=8.74s  total=466.1 tok/s  user median=17.11 tok/s  ttft max=1679.98 ms
+10:07:36 INFO slots=32 round 3  wall=8.87s  total=459.0 tok/s  user median=16.81 tok/s  ttft max=1705.81 ms
+10:07:45 INFO slots=32 round 4  wall=8.57s  total=477.1 tok/s  user median=17.7 tok/s  ttft max=1800.44 ms
+
+slots  total t/s   x vs 1st  user t/s    worst      TTFT ms    TTFT max   VRAM MiB
+-----------------------------------------------------------------------------------
+1      83.5        1.0       85.94       85.94      42.87      42.87      2193.0
+2      135.48      1.62      70.93       70.93      83.37      83.88      2339.0
+4      183.33      2.2       48.66       48.66      154.15     154.78     2627.0
+8      211.37      2.53      28.58       28.58      322.52     324.16     3207.0
+16     421.83      5.05      30.33       29.3       591.09     758.37     4361.0
+32     466.13      5.58      17.11       16.21      1175.67    1705.81    6665.0

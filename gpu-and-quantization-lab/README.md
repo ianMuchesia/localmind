@@ -2,4 +2,4 @@
 
 Phase 2 — CUDA, GGUF/GPTQ/AWQ, batch inference, tensor parallelism
 
-**Status:** 🟡 in progress — 2.1 GPU check ✅, 2.2 CPU vs GPU ✅ ([Experiment 002](../docs/experiments/002-cpu-vs-gpu-ollama-t4.md)). Platform: Kaggle T4 x2. See [ROADMAP.md](../ROADMAP.md) and [PROGRESS.md](../PROGRESS.md).
+**Status:** 🟡 in progress — 2.1 GPU check ✅, 2.2 CPU vs GPU ✅ ([Experiment 002](../docs/experiments/002-cpu-vs-gpu-ollama-t4.md)), 2.3 partial offload ✅ ([Experiment 003](../docs/experiments/003-partial-gpu-offload-ngl.md)), 2.4 batching ✅ ([Experiment 004](../docs/experiments/004-batching-t4.md), script in [batch-inference/](batch-inference/)). Platform: Kaggle T4 x2. See [ROADMAP.md](../ROADMAP.md) and [PROGRESS.md](../PROGRESS.md).

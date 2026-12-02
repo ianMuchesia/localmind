@@ -12,11 +12,10 @@
 - **Phase:** 1 — Local inference laboratory
 - **Milestone:** 001 — Local Inference Infrastructure
 - **Repo:** https://github.com/ianMuchesia/localmind (public)
-- **Block:** Phase 2 — 2.1 ✅ 2.2 ✅ (GPU platform = **Kaggle T4 x2**; Colab free GPU unreliable)
-- **2026-12-02 (Windows/work):** block 2.3 ✅ DONE — llama.cpp CUDA build OK (37.7 min), [Experiment 003](docs/experiments/003-partial-gpu-offload-ngl.md). Kaggle session with the build is ALIVE → use it for 2.4 (batching) next.
-- **Next step:** block 2.4 — batching on Kaggle with the existing llama.cpp build: `--parallel N` (1,2,4,8) + N concurrent requests → total throughput vs per-user speed. Needs a small concurrent-load script (localbench is single-request).
+- **Block:** Phase 2 — 2.1 ✅ 2.2 ✅ 2.3 ✅ 2.4 ✅ (GPU platform = **Kaggle T4 x2**; Colab free GPU unreliable)
+- **2026-12-02 (Windows/work):** block 2.3 ✅ ([Exp 003](docs/experiments/003-partial-gpu-offload-ngl.md)), block 2.4 ✅ ([Exp 004](docs/experiments/004-batching-t4.md)). 57 tests pass on Windows (user ran them). Kaggle session ENDED → llama.cpp build gone (rebuild = Cell D, ~38 min, only if needed).
+- **Next step:** block 2.5 — GPTQ + AWQ via vLLM on Kaggle T4 (official Qwen2.5-3B-Instruct-GPTQ-Int4 / -AWQ). Explain first: what GPTQ/AWQ are vs GGUF, why vLLM, T4 limits (no Marlin). In the next GPU cell, also log GPU clocks/power/throttle reasons (open question from Exp 004 F7).
 - **Learned today (interview):** batching / throughput vs latency / continuous batching; scale techniques (paged KV, prefix caching, prefill/decode disaggregation, speculative decoding, TP/PP/EP, FP8, routing — public techniques only, not company internals); speculative decoding (draft + verify in one pass); prefill = compute-bound, decode = memory-bound (user mixed them up once — re-check); KV cache saves recompute, NOT weight reads; Q not cached.
-- **Next step:** block 2.3 on Kaggle — follow [gpu-and-quantization-lab/cuda/kaggle-cells-2.3.md](gpu-and-quantization-lab/cuda/kaggle-cells-2.3.md): (if session reset: 2.2 Cell A + B) → **Cell D** (build llama.cpp b12864 CUDA; first try failed on `CUDA::cuda_driver` → fixed with `-DCUDA_cuda_driver_LIBRARY=/usr/local/nvidia/lib64/libcuda.so`; then session reset wiped files; final Cell D not yet run successfully) → **Cell E** (`--gpu-layers 0,9,18,27,99`) → download zip → write Experiment 003.
 - localbench `--gpu-layers` ✅ done (53 tests pass; Windows smoke run ngl=0: decode 10.3 tok/s). Parrot: run `git pull` then tests: `cd inference-lab/benchmarks && .venv/bin/python -m pytest -q` (create venv first if missing — see benchmarks README).
 - **Lessons covered today (for interview):** layers (36 = attention+FFN blocks; embedding/output outside), RoPE vs sinusoidal vs learned positions (RoPE = Su et al. RoFormer 2021, popularised by LLaMA), FP16 vs BF16 (range vs precision; BF16 = Brain Float, Google Brain), block quantization maths (scale per 32 weights → 8.5 bits for Q8_0), kernels, VRAM vs RAM, compute capability.
 - **Windows gotcha:** port 8080 is held by a company `AgentService` → do NOT kill it; use `$env:LLAMACPP_PORT="8091"` (localbench reads env vars, not `.env`).
@@ -41,9 +40,9 @@
 | 2.1 | GPU check (nvidia-smi, nvcc, torch, VRAM, compute cap.) | ✅ done 2026-12-01 | Colab/Kaggle T4 | Tesla T4, driver 580.82.07 (supports CUDA ≤13.0), nvcc 13.0.88, torch CUDA 13.0, 15360 MiB (torch sees 14.6 GiB), compute cap **7.5** (no BF16, no FlashAttn2/Marlin), host 2 vCPU Xeon 2.0GHz, 12 GiB RAM, no swap. First try: Colab gave CPU-only runtime (good "no driver" diagnosis lesson). Kaggle = 30 h/wk, option T4 x2 → real multi-GPU for 2.6 |
 | 2.2 | Ollama on GPU, same Q4/Q8 blobs (verify sha256) → localbench CPU vs GPU | ✅ done 2026-12-01 — [Experiment 002](docs/experiments/002-cpu-vs-gpu-ollama-t4.md), raw in `inference-lab/results/20261201-141619-kaggle-t4/`, cells in `gpu-and-quantization-lab/cuda/kaggle-cells-2.1-2.2.md` | **Kaggle T4** (GPU0 only via CUDA_VISIBLE_DEVICES=0; Ollama 0.40.16 pinned) | blobs SAME on 3 machines. Medians: Q4 short TTFT 57ms / prefill 1412 / decode 65.2; Q4 long 256ms / 2160 / 57.4; Q8 short 56ms / 1311 / 50.3; Q8 long 243ms / 2309 / 46.1. VRAM peak Q4 2191 / Q8 3491 MiB; util 97%; power peak 69.2 W of 70 W cap. Findings: decode 6× (Q4) / 7.6× (Q8) vs laptop; prefill ~31×; Q4→Q8 decode only 1.30× slower on GPU (1.65× CPU); Q8 prefill = Q4 prefill on GPU; decode drifts down run-to-run (hypothesis: 70 W power cap throttling); first Q8 request 14.8 s (warm-up, discarded). Kaggle gotchas: `!cmd &` not allowed → subprocess.Popen; no /content → /kaggle/working; session reset kills `ollama serve` (ConnectionRefused) |
 | 2.3 | llama.cpp CUDA build; offload 0 / half / all layers → VRAM vs speed | ✅ done 2026-12-02 | Kaggle T4 | decode 8.4 → 11.3 → 15.1 → 23.2 → 61.9 tok/s (ngl 0/9/18/27/99); VRAM 223 → 2193 MiB; "times add up" model within 5%; KV exactly 144 MiB; 37 layers = 36 + output head |
-| 2.4 | Batching: `--parallel N` concurrent requests → throughput vs latency | ⏳ | Colab | |
+| 2.4 | Batching: `--parallel N` concurrent requests → throughput vs latency | ✅ done 2026-12-02 — [Experiment 004](docs/experiments/004-batching-t4.md) | Kaggle T4 | 1→32 users: total 83→466 tok/s (5.6×), per user 86→17, TTFT max 43 ms→1.7 s, +144 MiB VRAM per user (= KV cache). Jump 8→16 (kernel-switch hypothesis). Unexplained 86 vs 62 tok/s single-user (clock hypothesis). CPU: 2 slots = 1.04×. Raw zip lost (session ended) → console output kept |
 | 2.5 | GPTQ + AWQ (official Qwen2.5-3B-Instruct-GPTQ-Int4 / -AWQ) via vLLM | ⏳ | Colab | different runtime → not byte-identical, say so |
-| 2.6 | Tensor parallelism — written explanation only (Colab = 1 GPU) | ⏳ | any | honest limitation |
+| 2.6 | Tensor parallelism — real 2-GPU test possible on Kaggle T4 x2 | ⏳ | Kaggle | |
 
 ## Machine facts (measured, not assumed)
 
@@ -121,6 +120,7 @@ echo "--- TOOLS"; python3 --version; docker --version; docker compose version; o
 - **Q4 vs Q8 sizes?** Q4 = 1.9 GB (~4 bits per number), Q8 = 3.3 GB (~8 bits per number). Same model, two "photo qualities".
 
 ## How the user likes explanations
+**RULE (user correction 2026-12-02): Claude writes and pushes code; the USER runs tests, benchmarks, smoke runs and Kaggle cells. Give paste-ready commands, don't run them yourself.**
 Simple English. Short. One idea at a time. Stop and let them ask. Don't rush or be robotic: mentor tone, analogies, and let the user run commands themselves so they *see* results (not only Claude's runs).
 
 ## Open questions
@@ -146,3 +146,14 @@ Qwen2.5-3B-Instruct · Ollama 0.40.16 vs llama.cpp b12864 · ctx 4096 · 4 threa
 Findings (measured): engines tie within ~1–4% → same core maths, differences are settings/memory. Q4→Q8 decode 10.9→6.6 = **1.65× slower** vs file-size ratio 1.70× → memory-bound prediction holds. TTFT grows ~linearly with prompt length (prefill tok/s roughly constant). Decode slightly slower with long prompt (bigger KV cache to read). llama.cpp repacks Q4_K (1265 MiB CPU_REPACK) but **not Q8_0** (anon only 249 MiB). Run-to-run spread mostly < 2%.
 Unexplained (hypotheses only): prefill also ~1.64× slower for Q8 (expected compute-bound, less sensitive to size); anon memory grows ~160 MiB with the long prompt (lazy page allocation of compute/KV buffers?).
 
+### 2026-12-02 — Kaggle T4, batching — [20261202-100555-kaggle-t4-batch](gpu-and-quantization-lab/batch-inference/results/20261202-100555-kaggle-t4-batch/summary.csv)
+llama.cpp 2924a0e CUDA · Q4_K_M · ngl 99 · 4096 ctx per slot · short prompt · 1 warm-up + 3 rounds (median). Full analysis: [Experiment 004](docs/experiments/004-batching-t4.md).
+
+| users | total tok/s | × | user tok/s | TTFT max ms | VRAM MiB |
+|---|---|---|---|---|---|
+| 1 | 83.5 | 1.00 | 85.9 | 43 | 2193 |
+| 2 | 135.5 | 1.62 | 70.9 | 84 | 2339 |
+| 4 | 183.3 | 2.20 | 48.7 | 155 | 2627 |
+| 8 | 211.4 | 2.53 | 28.6 | 324 | 3207 |
+| 16 | 421.8 | 5.05 | 30.3 | 758 | 4361 |
+| 32 | 466.1 | 5.58 | 17.1 | 1706 | 6665 |
