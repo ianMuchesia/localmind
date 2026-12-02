@@ -12,9 +12,10 @@
 - **Phase:** 1 — Local inference laboratory
 - **Milestone:** 001 — Local Inference Infrastructure
 - **Repo:** https://github.com/ianMuchesia/localmind (public)
-- **Block:** Phase 2 — 2.1 ✅ 2.2 ✅ 2.3 ✅ 2.4 ✅ (GPU platform = **Kaggle T4 x2**; Colab free GPU unreliable)
+- **Block:** Phase 2 — 2.1 ✅ 2.2 ✅ 2.3 ✅ 2.4 ✅ 2.5 ✅ (GPU platform = **Kaggle T4 x2**; Colab free GPU unreliable)
 - **2026-12-02 (Windows/work):** block 2.3 ✅ ([Exp 003](docs/experiments/003-partial-gpu-offload-ngl.md)), block 2.4 ✅ ([Exp 004](docs/experiments/004-batching-t4.md)). 57 tests pass on Windows (user ran them). Kaggle session ENDED → llama.cpp build gone (rebuild = Cell D, ~38 min, only if needed).
-- **Next step:** block 2.5 — GPTQ + AWQ via vLLM on Kaggle T4 (official Qwen2.5-3B-Instruct-GPTQ-Int4 / -AWQ). Explain first: what GPTQ/AWQ are vs GGUF, why vLLM, T4 limits (no Marlin). In the next GPU cell, also log GPU clocks/power/throttle reasons (open question from Exp 004 F7).
+- **2026-12-02 (Windows/work, later):** block 2.5 ✅ [Exp 005](docs/experiments/005-gptq-awq-fp16-vllm-t4.md) — vLLM 0.34.0 on T4: GPTQ 87.7 / AWQ 80.4 decode (tie once clocks counted: 1170 vs 1020 MHz), FP16 9.3 = THROTTLED (315 MHz, power cap), 4-bit → 69.5 vs 42 users, vLLM 32 users = 1096 tok/s (2.4× llama.cpp). My Marlin prediction was WRONG (vLLM log: MarlinLinearKernel on T4). 65 tests pass (user ran).
+- **Next step:** block 2.6 — tensor parallelism on Kaggle T4 x2 (vLLM `--tensor-parallel-size 2`, both GPUs) vs 1 GPU. Explain TP first (split each layer's matrices across GPUs, all-reduce every layer, PCIe cost). Keep the clock logger on BOTH GPUs.
 - **Learned today (interview):** batching / throughput vs latency / continuous batching; scale techniques (paged KV, prefix caching, prefill/decode disaggregation, speculative decoding, TP/PP/EP, FP8, routing — public techniques only, not company internals); speculative decoding (draft + verify in one pass); prefill = compute-bound, decode = memory-bound (user mixed them up once — re-check); KV cache saves recompute, NOT weight reads; Q not cached.
 - localbench `--gpu-layers` ✅ done (53 tests pass; Windows smoke run ngl=0: decode 10.3 tok/s). Parrot: run `git pull` then tests: `cd inference-lab/benchmarks && .venv/bin/python -m pytest -q` (create venv first if missing — see benchmarks README).
 - **Lessons covered today (for interview):** layers (36 = attention+FFN blocks; embedding/output outside), RoPE vs sinusoidal vs learned positions (RoPE = Su et al. RoFormer 2021, popularised by LLaMA), FP16 vs BF16 (range vs precision; BF16 = Brain Float, Google Brain), block quantization maths (scale per 32 weights → 8.5 bits for Q8_0), kernels, VRAM vs RAM, compute capability.
@@ -41,7 +42,7 @@
 | 2.2 | Ollama on GPU, same Q4/Q8 blobs (verify sha256) → localbench CPU vs GPU | ✅ done 2026-12-01 — [Experiment 002](docs/experiments/002-cpu-vs-gpu-ollama-t4.md), raw in `inference-lab/results/20261201-141619-kaggle-t4/`, cells in `gpu-and-quantization-lab/cuda/kaggle-cells-2.1-2.2.md` | **Kaggle T4** (GPU0 only via CUDA_VISIBLE_DEVICES=0; Ollama 0.40.16 pinned) | blobs SAME on 3 machines. Medians: Q4 short TTFT 57ms / prefill 1412 / decode 65.2; Q4 long 256ms / 2160 / 57.4; Q8 short 56ms / 1311 / 50.3; Q8 long 243ms / 2309 / 46.1. VRAM peak Q4 2191 / Q8 3491 MiB; util 97%; power peak 69.2 W of 70 W cap. Findings: decode 6× (Q4) / 7.6× (Q8) vs laptop; prefill ~31×; Q4→Q8 decode only 1.30× slower on GPU (1.65× CPU); Q8 prefill = Q4 prefill on GPU; decode drifts down run-to-run (hypothesis: 70 W power cap throttling); first Q8 request 14.8 s (warm-up, discarded). Kaggle gotchas: `!cmd &` not allowed → subprocess.Popen; no /content → /kaggle/working; session reset kills `ollama serve` (ConnectionRefused) |
 | 2.3 | llama.cpp CUDA build; offload 0 / half / all layers → VRAM vs speed | ✅ done 2026-12-02 | Kaggle T4 | decode 8.4 → 11.3 → 15.1 → 23.2 → 61.9 tok/s (ngl 0/9/18/27/99); VRAM 223 → 2193 MiB; "times add up" model within 5%; KV exactly 144 MiB; 37 layers = 36 + output head |
 | 2.4 | Batching: `--parallel N` concurrent requests → throughput vs latency | ✅ done 2026-12-02 — [Experiment 004](docs/experiments/004-batching-t4.md) | Kaggle T4 | 1→32 users: total 83→466 tok/s (5.6×), per user 86→17, TTFT max 43 ms→1.7 s, +144 MiB VRAM per user (= KV cache). Jump 8→16 (kernel-switch hypothesis). Unexplained 86 vs 62 tok/s single-user (clock hypothesis). CPU: 2 slots = 1.04×. Raw zip lost (session ended) → console output kept |
-| 2.5 | GPTQ + AWQ (official Qwen2.5-3B-Instruct-GPTQ-Int4 / -AWQ) via vLLM | ⏳ | Colab | different runtime → not byte-identical, say so |
+| 2.5 | GPTQ + AWQ (official Qwen2.5-3B-Instruct-GPTQ-Int4 / -AWQ) via vLLM | ✅ done 2026-12-02 — [Experiment 005](docs/experiments/005-gptq-awq-fp16-vllm-t4.md) | Kaggle T4 | + FP16 baseline on same engine. Marlin used on T4 (prediction wrong). FP16 throttled to 315 MHz. GPU clock log now part of every GPU run |
 | 2.6 | Tensor parallelism — real 2-GPU test possible on Kaggle T4 x2 | ⏳ | Kaggle | |
 
 ## Machine facts (measured, not assumed)
@@ -124,7 +125,8 @@ echo "--- TOOLS"; python3 --version; docker --version; docker compose version; o
 Simple English. Short. One idea at a time. Stop and let them ask. Don't rush or be robotic: mentor tone, analogies, and let the user run commands themselves so they *see* results (not only Claude's runs).
 
 ## Open questions
-- (none)
+- FP16 on vLLM at full clocks (Exp 005 F1 was throttled) — re-run FP16 alone on a cool GPU if time allows.
+- GPTQ vs AWQ with alternating order (Exp 005 F3).
 
 ## Results log
 _(measured results only — link to files in inference-lab/results/)_
@@ -157,3 +159,12 @@ llama.cpp 2924a0e CUDA · Q4_K_M · ngl 99 · 4096 ctx per slot · short prompt 
 | 8 | 211.4 | 2.53 | 28.6 | 324 | 3207 |
 | 16 | 421.8 | 5.05 | 30.3 | 758 | 4361 |
 | 32 | 466.1 | 5.58 | 17.1 | 1706 | 6665 |
+
+### 2026-12-02 — Kaggle T4, vLLM 0.34.0 — [20261202-132158-kaggle-t4-vllm](gpu-and-quantization-lab/vllm-quant/results/20261202-132158-kaggle-t4-vllm/summary.csv)
+Analysis: [Experiment 005](docs/experiments/005-gptq-awq-fp16-vllm-t4.md). Clocks in `gpu_log_2.5.csv`.
+
+| model | decode short tok/s | TTFT short ms | weights GiB | max users @4096 | 32 users total tok/s | SM clock (median) |
+|---|---|---|---|---|---|---|
+| GPTQ-Int4 | 87.7 | 38 | 1.95 | 69.5 | 1096 | 1170 MHz |
+| AWQ | 80.4 | 40 | 1.95 | 69.5 | 916 | 1020 MHz |
+| FP16 | 9.3 (throttled) | 62 | 5.79 | 42.0 | 600 | 315 MHz |
