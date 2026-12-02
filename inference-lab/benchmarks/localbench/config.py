@@ -34,6 +34,9 @@ class RunSettings:
     # llama.cpp only: how many of the model's layers go to the GPU (-ngl). None = don't pass the flag
     # (llama.cpp's own default). 0 = all on CPU; a number >= the layer count (e.g. 99) = all on GPU.
     n_gpu_layers: int | None = None
+    # llama.cpp only: number of parallel slots (requests served at the same time, batched together).
+    # llama-server splits --ctx-size across slots, so callers pass ctx_size = per-slot ctx x slots.
+    parallel: int = 1
 
 
 @dataclass(frozen=True)

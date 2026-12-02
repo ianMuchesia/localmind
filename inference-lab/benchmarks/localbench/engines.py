@@ -178,7 +178,7 @@ class LlamaCppServer:
             "--host", "127.0.0.1",
             "--port", str(s.llamacpp_port),
             "--ctx-size", str(s.ctx_size),
-            "--parallel", "1",  # one slot, like Ollama's runner (-np 1): the whole KV cache for one request
+            "--parallel", str(s.parallel),  # 1 slot by default, like Ollama's runner (-np 1)
             "--threads", str(s.threads),
             "--batch-size", str(s.batch_size),
             "--ubatch-size", str(s.ubatch_size),

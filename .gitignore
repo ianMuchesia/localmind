@@ -28,3 +28,4 @@ Thumbs.db
 
 # Benchmark server logs contain local absolute paths (username) — keep out of the public repo
 inference-lab/results/**/logs/
+gpu-and-quantization-lab/**/results/**/logs/
