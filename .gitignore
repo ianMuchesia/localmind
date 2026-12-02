@@ -29,3 +29,6 @@ Thumbs.db
 # Benchmark server logs contain local absolute paths (username) — keep out of the public repo
 inference-lab/results/**/logs/
 gpu-and-quantization-lab/**/results/**/logs/
+
+# RAG engine generated data (chunks, vector indexes) - rebuilt from the corpus
+rag-engine/data/
