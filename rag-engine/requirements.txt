@@ -2,4 +2,5 @@
 #   ..\inference-lab\benchmarks\.venv\Scripts\python -m pip install -r requirements.txt
 numpy==2.5.5      # vectors as arrays; brute-force search; needed later by FAISS
 pytest==8.4.2     # tests
-chromadb==1.5.9   # local vector DB (block 3.4); telemetry turned off in code; we pass our own vectors
+psycopg[binary]==3.3.9   # PostgreSQL driver for pgvector (block 3.4); vectors sent as '[..]'::vector text
+chromadb==1.5.9  # local vector DB (block 3.4); telemetry turned off in code; we pass our own vectors
