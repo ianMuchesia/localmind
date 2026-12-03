@@ -1,0 +1,4 @@
+# rag-engine dependencies (pinned). Install into the benchmarks venv for now:
+#   ..\inference-lab\benchmarks\.venv\Scripts\python -m pip install -r requirements.txt
+numpy==2.5.5      # vectors as arrays; brute-force search; needed later by FAISS
+pytest==8.4.2     # tests
