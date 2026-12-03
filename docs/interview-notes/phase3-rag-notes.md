@@ -1,0 +1,90 @@
+# Phase 3 notes: RAG (retrieval-augmented generation)
+
+> My study notes from 2–3 Dec 2026. **Measured** = I ran it and saw the number (Windows work laptop, CPU). **Theory** = how it works, not measured by me yet.
+
+---
+
+## 1. RAG in one breath
+
+**Question → embed → find closest chunks → put them in the prompt → the LLM answers with citations.**
+
+- Two halves: **retrieval** (find the right text) and **generation** (write the answer).
+- **Evaluate retrieval separately.** If the right chunk never reaches the LLM, no prompt can fix the answer.
+
+## 2. Chunking
+
+- **Why:** one embedding per whole document blurs many topics together. Small pieces = one clear meaning each.
+- **Fixed + overlap:** cut every N words, repeating the last few. Simple, but it cuts mid-sentence and mid-section.
+- **Recursive (structure-aware):** headings → paragraphs → sentences → word windows. It only cuts smaller when a piece is still too big.
+- **Overlap is an add-on, not a method.** It stops a fact from being split across two chunks.
+- **Every chunk carries metadata** (doc id, title, status, version, path) plus a **context line** (`DOC-ID Title > Section`), so a chunk still makes sense on its own.
+- **Measured:** 100 docs → fixed 125 chunks (median 123 words) vs recursive 196 (median 74).
+- **Known weakness in my code:** a tiny section glued to the next one takes the *next* section's heading, so the label misleads. The text is intact. Measure first, fix later.
+
+## 3. Embeddings
+
+- An embedding = a list of numbers (**768** for nomic-embed-text) = a point on a "map of meaning". Similar meaning → nearby points.
+- **Local model:** `nomic-embed-text` via Ollama. Nothing leaves the machine.
+- **Task prefixes:** `search_document:` for chunks, `search_query:` for questions. nomic was trained this way.
+- **Normalise to length 1** → cosine = plain dot product (cheaper).
+- **Measured (CPU):** recursive 196 chunks in 64 s (3.1/s), fixed 125 in 72 s (1.7/s). **Cost follows tokens, not chunk count.** Bigger chunks are slower per chunk.
+- **Measured:** embedding a question takes ~80 ms (889 ms the first time, while the model loads); the search itself takes ~0.25 ms. **At small scale, the embedding is the bottleneck, not the search.**
+
+## 4. Similarity and distance
+
+- **Cosine similarity** = the angle between two arrows (1 same, 0 unrelated, −1 opposite). Length is ignored.
+- **Cosine distance** = `1 − cosine similarity` (databases like "smaller = closer").
+- **L2** = straight-line distance between arrow tips: `√Σ(aᵢ−bᵢ)²`. (L1 = "city blocks" `Σ|aᵢ−bᵢ|`.)
+- **Key fact:** for length-1 vectors, `L2² = 2 − 2·cos`, so **L2 and cosine give the same ranking.**
+
+## 5. Brute force (my baseline)
+
+- `scores = vectors @ query` → one score per chunk, then the top k (`argpartition`, then sort only the k).
+- **Exact, always.** Every faster method is compared against it.
+- **Failures seen (3 manual queries, not yet a rate):**
+  1. *"what does KP-4021 mean?"* → no KP-4021 chunk in the top 5; #1 was the look-alike KP-4012. **Embeddings blur exact codes.** Fix: **hybrid search** (BM25 keyword search + vectors).
+  2. *"API rate limit per minute?"* → the **outdated** doc (100/min) ranked #1, above the current one (300/min). **Embeddings can't tell what's current.** Fix: **metadata filter** `status = current`.
+- **Plan:** measure (gold set) → fix → measure again.
+
+## 6. How to search fast: the 3 tricks (FAISS, pgvector, Qdrant… all use them)
+
+| Trick | Picture | Dial | Trade-off |
+|---|---|---|---|
+| **Flat** | check every seat | none | exact, slow at millions |
+| **IVF** | split the stadium into sections (**k-means**, unsupervised clustering); search only the closest sections | `nlist` (how many sections), `nprobe` (how many to check) | border misses; low nprobe = fast but less accurate |
+| **HNSW** | road map: highways on top, streets below; walk greedily towards the question | `M` (links per point), `ef_search` (candidates kept) | more memory; usually the best speed/accuracy |
+| **PQ** (compression) | like Q4 for vectors: each piece → a 1-byte code | bytes per vector | 3 KiB → ~96 B per vector (32×), approximate scores |
+
+- **recall@k** = of the true top k (from flat search), how many the fast index found. **Always measure it before trusting an approximate index.**
+- Theory: the tricks only pay off at roughly 100k+ vectors. At 196 vectors everything takes under 1 ms.
+
+## 7. Where the vectors live
+
+| | What it is | Good for |
+|---|---|---|
+| **numpy** | a matrix in memory | learning, baseline |
+| **FAISS** (Meta) | a *library*: vectors only, no text/metadata/server; many index types; GPU | huge scale, offline jobs, research |
+| **Chroma** | a small vector DB: SQLite (metadata, B-trees) + HNSW files | quick prototypes. **Heavy install**; telemetry must be turned OFF |
+| **pgvector** | an *extension* for normal PostgreSQL | **most common in companies**: they already run Postgres |
+
+**pgvector adds 3 things to Postgres:**
+1. the column type `embedding vector(768)`
+2. the operators `<->` (L2), `<=>` (cosine distance), `<#>` (negative inner product)
+3. the indexes `hnsw` and `ivfflat`
+
+```sql
+SELECT chunk_id, 1 - (embedding <=> :q) AS score
+FROM chunks WHERE status = 'current'
+ORDER BY embedding <=> :q LIMIT 5;
+```
+
+- A filter is just `WHERE`; joins and transactions all still work. Trade-off: at hundreds of millions of vectors, dedicated DBs (Qdrant, Milvus) are usually faster.
+- **Production indexing:** don't rebuild everything. **Upsert** changed chunks and **delete** the ones that disappeared (incremental indexing). In the lab I rebuild from scratch, so DB = the current chunks, with no ghosts.
+
+## 8. Interview lines
+
+- *"Plain vector search found related content but failed on exact codes and outdated docs, so I added keyword search for codes and a metadata filter for status, and measured both against a gold set."*
+- *"In production I'd use pgvector or Qdrant. They all use HNSW, IVF and quantization inside. I learned those with FAISS, so I can tune any of them."*
+- *"I evaluate retrieval separately from generation: precision, recall@k and MRR on a gold question set."*
+- *"Embedding cost grows with tokens, not chunk count. And at small scale, embedding the query costs more than the search itself."*
+- *"For normalised vectors, cosine and L2 give the same ranking."*
