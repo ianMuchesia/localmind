@@ -1,8 +1,6 @@
-"""Chunk the corpus with both strategies, print statistics and one example, save JSONL.
+"""Viewer: chunk the corpus both ways, print statistics + one example document, save JSONL.
 
-Run from rag-engine/:
-    python -m rag.chunk_stats
-    python -m rag.chunk_stats --show INC-004
+Run from rag-engine/:  python -m rag.chunk_stats --show INC-004
 """
 
 from __future__ import annotations
