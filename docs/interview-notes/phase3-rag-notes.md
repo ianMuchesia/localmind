@@ -95,7 +95,21 @@ ORDER BY embedding <=> :q LIMIT 5;
 - **pgvector indexes (recall@5 vs brute):** IVF probes 1/14 → 0.64 · probes 14/14 → 1.00 · HNSW default → 1.00.
 - **Lessons:** (1) averages hide problems — lookalike 1.00 only because the error-code list doc matches every code; (2) the filter fixes *labelled* outdated docs, but an **unlabelled contradiction** (old FAQ marked current) still wins → the most dangerous failure; (3) recursive = same hit rate, better precision (less noise for the LLM); (4) similarity score can't detect "no answer" (0.73 vs 0.78); (5) embedding the query is ~99.9% of retrieval time.
 
-## 9. Interview lines
+## 9. Reranking (cross-encoder) — measured 3 Dec
+
+- **Bi-encoder** (embedding search): question and chunk encoded **separately** → vectors pre-computed → fast. **Cross-encoder** (reranker): question **+** chunk read **together** (`[CLS] q [SEP] chunk [SEP]` → one score) → slower, smarter, only on the top ~20. Both are BERT-type (encoder-only) models.
+
+| Run (current-only, top 20 → 5) | hit@5 | MRR | lookalike MRR | time/question (CPU) |
+|---|---|---|---|---|
+| no reranker | 0.97 | 0.89 | 0.90 | ~0.1 ms search |
+| ms-marco-MiniLM-L-6 | 0.97 | 0.89 | 0.80 | 1.3 s |
+| mmarco-mMiniLMv2-L12 | **1.00** | **0.95** | **1.00** | 2.7 s |
+
+- Small reranker: no gain and broke one code question (same as my Kenya tax project). Bigger one helped.
+- **A reranker scores relevance, not truth:** the old FAQ (labelled current) still beats the policy.
+- **Reranker scores can detect "no answer":** −4.6 / −0.01 vs 5.2 typical (search scores: 0.66 / 0.73 vs 0.77). Only 2 test questions → needs more.
+
+## 10. Interview lines
 
 - *"Plain vector search found related content but failed on exact codes and outdated docs, so I added keyword search for codes and a metadata filter for status, and measured both against a gold set."*
 - *"In production I'd use pgvector or Qdrant. They all use HNSW, IVF and quantization inside. I learned those with FAISS, so I can tune any of them."*

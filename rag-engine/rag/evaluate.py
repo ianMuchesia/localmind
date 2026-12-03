@@ -4,6 +4,7 @@ Run from rag-engine/:
   python -m rag.evaluate --strategy recursive
   python -m rag.evaluate --strategy recursive --current-only
   python -m rag.evaluate --strategy recursive --backend pg      (needs: python -m rag.pg_store build)
+  python -m rag.evaluate --strategy recursive --rerank minilm   (search 20, reranker keeps the best 5)
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ import numpy as np
 
 from .embed_corpus import load_embeddings
 from .embeddings import EmbedError, embed
+from .rerank import CrossEncoderReranker, rerank
 from .search import top_k
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,7 +30,7 @@ GOLD = ROOT.parent / "synthetic-enterprise-data" / "evaluation-dataset" / "gold.
 RESULTS = ROOT / "results"
 CATEGORIES = ["direct", "lookalike", "code", "similar-incident", "outdated", "contradiction", "secret"]
 
-Retriever = Callable[[np.ndarray, int], list[tuple[str, float]]]   # (question vector, k) -> [(doc_id, score)]
+Retriever = Callable[[np.ndarray, int], list[tuple[str, float, str]]]   # (vector, k) -> [(doc_id, score, text)]
 
 
 def load_gold(path: Path = GOLD) -> list[dict]:
@@ -53,8 +55,8 @@ def brute_retriever(strategy: str, current_only: bool) -> Retriever:
         keep = [i for i, c in enumerate(chunks) if c["metadata"]["status"] == "current"]
         vectors, chunks = vectors[keep], [chunks[i] for i in keep]
 
-    def run(q: np.ndarray, k: int) -> list[tuple[str, float]]:
-        return [(chunks[i]["doc_id"], s) for i, s in top_k(q, vectors, k)]
+    def run(q: np.ndarray, k: int) -> list[tuple[str, float, str]]:
+        return [(chunks[i]["doc_id"], s, chunks[i]["text"]) for i, s in top_k(q, vectors, k)]
     return run
 
 
@@ -63,8 +65,9 @@ def pg_retriever(strategy: str, current_only: bool) -> Retriever:
     from .pg_store import DSN, search
     conn = psycopg.connect(DSN, connect_timeout=5)
 
-    def run(q: np.ndarray, k: int) -> list[tuple[str, float]]:
-        return [(h["chunk_id"].split("#")[0], h["score"]) for h in search(conn, strategy, q, k, current_only)]
+    def run(q: np.ndarray, k: int) -> list[tuple[str, float, str]]:
+        return [(h["chunk_id"].split("#")[0], h["score"], h["content"])
+                for h in search(conn, strategy, q, k, current_only)]
     return run
 
 
@@ -83,12 +86,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--backend", default="brute", choices=["brute", "pg"])
     p.add_argument("-k", type=int, default=5)
     p.add_argument("--current-only", action="store_true", help="skip superseded documents")
+    p.add_argument("--rerank", default="none", choices=["none", "minilm", "mmarco"],
+                   help="re-order the search results with a local cross-encoder")
+    p.add_argument("--candidates", type=int, default=20, help="how many search results the reranker reads")
     p.add_argument("--no-save", action="store_true")
     args = p.parse_args(argv)
 
     gold = load_gold()
     make = brute_retriever if args.backend == "brute" else pg_retriever
     run = make(args.strategy, args.current_only)
+    reranker = CrossEncoderReranker(args.rerank) if args.rerank != "none" else None
     try:
         embed(["warm up"], "query")                                # first call loads the model: don't time it
         rows = []
@@ -96,11 +103,15 @@ def main(argv: list[str] | None = None) -> int:
             t0 = time.perf_counter()
             q = embed([g["question"]], "query")[0]
             t1 = time.perf_counter()
-            found = run(q, args.k)
+            found = run(q, args.candidates if reranker else args.k)
             t2 = time.perf_counter()
-            docs = [d for d, _ in found]
+            if reranker:                                           # re-read the candidates, keep the best k
+                found = rerank(reranker, g["question"], found, args.k)
+            t3 = time.perf_counter()
+            docs = [d for d, *_ in found]
             rows.append({**g, "retrieved": docs, "top_score": round(found[0][1], 3) if found else 0.0,
                          "embed_ms": (t1 - t0) * 1000, "search_ms": (t2 - t1) * 1000,
+                         "rerank_ms": (t3 - t2) * 1000,
                          **score(docs, g["relevant"], g["avoid"])})
     except EmbedError as exc:
         print(f"failed: {exc}", file=sys.stderr)
@@ -109,6 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     k = args.k
     answerable = [r for r in rows if r["relevant"]]
     print(f"\nbackend={args.backend} strategy={args.strategy} k={k} current_only={args.current_only} "
+          f"rerank={args.rerank}{f' (of {args.candidates})' if reranker else ''} "
           f"questions={len(rows)}\n")
     print(f"{'category':18} {'n':>3} {'hit@'+str(k):>7} {'MRR':>6} {'P@'+str(k):>6}")
     for cat in CATEGORIES + ["ALL answerable"]:
@@ -129,9 +141,11 @@ def main(argv: list[str] | None = None) -> int:
 
     emb = sorted(r["embed_ms"] for r in rows)
     srch = sorted(r["search_ms"] for r in rows)
+    rr_ms = sorted(r["rerank_ms"] for r in rows)
     pct = lambda xs, q: xs[min(len(xs) - 1, int(q * len(xs)))]
     print(f"\nlatency ms  embed p50 {pct(emb, .5):.0f} p95 {pct(emb, .95):.0f}   "
-          f"search p50 {pct(srch, .5):.2f} p95 {pct(srch, .95):.2f}")
+          f"search p50 {pct(srch, .5):.2f} p95 {pct(srch, .95):.2f}   "
+          f"rerank p50 {pct(rr_ms, .5):.0f} p95 {pct(rr_ms, .95):.0f}")
 
     misses = [r for r in answerable if not r["hit"]]
     print(f"\nmisses ({len(misses)}):")
@@ -141,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.no_save:
         RESULTS.mkdir(exist_ok=True)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
-        name = f"eval-{stamp}-{args.backend}-{args.strategy}{'-current' if args.current_only else ''}.json"
+        name = f"eval-{stamp}-{args.backend}-{args.strategy}{'-current' if args.current_only else ''}{'-rr-' + args.rerank if reranker else ''}.json"
         out = {"config": vars(args), "summary": summarise(answerable), "rows": rows}
         (RESULTS / name).write_text(json.dumps(out, indent=1), encoding="utf-8")
         print(f"\nsaved results/{name}")
