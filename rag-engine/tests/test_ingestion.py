@@ -30,6 +30,7 @@ def test_bad_headers_raise(bad):
 
 def test_clean_drops_title_line_and_extra_blank_lines():
     assert clean("# Title\n\n\n\n## A   \ntext  \n") == "## A\ntext"
+    assert clean("\n# Title\n\n## A\ntext") == "## A\ntext"   # blank line first, as in real files
 
 
 def test_real_corpus_has_100_docs_and_skips_readme():

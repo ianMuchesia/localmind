@@ -75,6 +75,8 @@ def parse_front_matter(text: str) -> tuple[dict[str, str], str]:
 def clean(body: str) -> str:
     """Normalise whitespace, drop the '# Title' line (the title is already metadata)."""
     lines = [ln.rstrip() for ln in body.splitlines()]
+    while lines and not lines[0]:  # real files have a blank line after the header
+        lines = lines[1:]
     if lines and lines[0].startswith("# "):
         lines = lines[1:]
     text = "\n".join(lines).strip()
