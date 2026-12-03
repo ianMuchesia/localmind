@@ -1,18 +1,4 @@
-"""Chunking: cut each Document into pieces small enough for one clear embedding.
-
-Two strategies, so block 3.6 can measure which retrieves better:
-
-* fixed      - every `size` words, with `overlap` words shared between neighbours.
-               Simple baseline; ignores the document's structure.
-* recursive  - cut at '## ' headings first; a section that is too long is split at
-               paragraphs, then sentences, then (last resort) fixed word windows.
-               Overlap is added only where a section had to be split.
-
-Size is counted in words (about 1.3 tokens per English word), so no tokenizer is needed.
-Every chunk's text starts with a context line "<doc id> <title> > <section>" so the
-embedding knows where the text comes from. The limits apply to the content; the context
-line (about 10 words) comes on top and is included in n_words.
-"""
+"""Chunking: cut each Document into pieces small enough for one clear embedding."""
 
 from __future__ import annotations
 
@@ -26,21 +12,23 @@ _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
 @dataclass(frozen=True)
 class Chunk:
-    chunk_id: str  # "<doc_id>#<n>"
+    chunk_id: str   # "INC-004#2" = document INC-004, piece number 2
     doc_id: str
-    section: str  # heading the text came from ("" for fixed chunks)
-    text: str  # context line + content (this is what gets embedded)
+    section: str    # heading it came from, e.g. "Root cause" ("" for fixed chunks)
+    text: str       # context line + content: THIS is what gets embedded
     n_words: int
-    strategy: str
+    strategy: str   # "fixed" or "recursive"
     metadata: dict[str, str | int] = field(default_factory=dict)
-
-
+    
+    
+    
+    
 def _words(text: str) -> list[str]:
     return text.split()
 
 
 def _windows(words: list[str], size: int, overlap: int) -> list[list[str]]:
-    """Sliding windows of `size` words, each starting `size - overlap` after the previous."""
+    """Sliding windows of `size` words; each starts `size - overlap` after the previous."""
     if size <= 0 or not 0 <= overlap < size:
         raise ValueError("need size > 0 and 0 <= overlap < size")
     if not words:
@@ -55,13 +43,11 @@ def _windows(words: list[str], size: int, overlap: int) -> list[list[str]]:
 
 
 def _make(doc: Document, n: int, section: str, content: str, strategy: str) -> Chunk:
+    """Build one Chunk: put the context line on top of the content."""
     context = f"{doc.doc_id} {doc.title}" + (f" > {section}" if section else "")
     text = f"{context}\n{content}"
     return Chunk(chunk_id=f"{doc.doc_id}#{n}", doc_id=doc.doc_id, section=section, text=text,
                  n_words=len(_words(text)), strategy=strategy, metadata=doc.metadata())
-
-
-# ---------------------------------------------------------------- fixed
 
 
 def fixed_chunks(doc: Document, size: int = 200, overlap: int = 30) -> list[Chunk]:
@@ -69,11 +55,10 @@ def fixed_chunks(doc: Document, size: int = 200, overlap: int = 30) -> list[Chun
     return [_make(doc, i, "", " ".join(p), "fixed") for i, p in enumerate(pieces)]
 
 
-# ---------------------------------------------------------------- recursive
 
 
 def split_sections(body: str) -> list[tuple[str, str]]:
-    """[(heading, text)] cut at '## ' lines. Text before the first heading gets heading ''."""
+    """Step 1: [(heading, text)] cut at '## ' lines. Text before the first heading gets heading ''."""
     sections: list[tuple[str, str]] = []
     heading, buf = "", []
     for line in body.splitlines():
@@ -89,8 +74,7 @@ def split_sections(body: str) -> list[tuple[str, str]]:
 
 
 def merge_small(sections: list[tuple[str, str]], min_words: int) -> list[tuple[str, str]]:
-    """A tiny section (e.g. a one-line severity header) is glued to the next one, so we do
-    not create near-empty chunks. The merged chunk keeps the next section's heading."""
+    """Step 2: a tiny section is glued in front of the next one (keeps the next one's heading)."""
     out: list[tuple[str, str]] = []
     carry = ""
     for heading, text in sections:
@@ -101,7 +85,7 @@ def merge_small(sections: list[tuple[str, str]], min_words: int) -> list[tuple[s
             carry = text if not heading else f"{heading}: {text}"
             continue
         out.append((heading, text))
-    if carry:  # tiny last section: attach to the previous one, or keep alone
+    if carry:  # tiny LAST section: attach to the previous one
         if out:
             h, t = out[-1]
             out[-1] = (h, f"{t}\n\n{carry}")
@@ -110,8 +94,9 @@ def merge_small(sections: list[tuple[str, str]], min_words: int) -> list[tuple[s
     return out
 
 
+
 def _units(text: str, max_words: int) -> list[str]:
-    """Break text into units no longer than max_words: paragraphs, else sentences, else windows."""
+    """Step 4: break text into units no bigger than max_words: paragraphs, else sentences, else windows."""
     units: list[str] = []
     for para in [p.strip() for p in text.split("\n\n") if p.strip()]:
         if len(_words(para)) <= max_words:
@@ -126,8 +111,7 @@ def _units(text: str, max_words: int) -> list[str]:
 
 
 def _pack(units: list[str], max_words: int, overlap: int) -> list[str]:
-    """Greedily join units into pieces of at most max_words; each new piece starts with the
-    last `overlap` words of the previous piece."""
+    """Step 5: fill bags with whole units; each new bag starts with the last `overlap` words of the previous."""
     pieces: list[str] = []
     current: list[str] = []
     for unit in units:
@@ -145,24 +129,30 @@ def _pack(units: list[str], max_words: int, overlap: int) -> list[str]:
 
 def recursive_chunks(doc: Document, max_words: int = 200, overlap: int = 30,
                      min_words: int = 40) -> list[Chunk]:
+    """Steps 1-6 together."""
     if max_words <= overlap:
         raise ValueError("max_words must be larger than overlap")
-    budget = max_words - overlap  # leave room for the overlap tail and context line
+    budget = max_words - overlap   # leave room for the overlap tail
     chunks: list[Chunk] = []
     for heading, text in merge_small(split_sections(doc.body), min_words):
         if len(_words(text)) <= max_words:
-            pieces = [text]
+            pieces = [text]                                   # fits: keep the section whole
         else:
-            pieces = _pack(_units(text, budget), budget, overlap)
+            pieces = _pack(_units(text, budget), budget, overlap)   # too big: cut it
         for piece in pieces:
             chunks.append(_make(doc, len(chunks), heading, piece, "recursive"))
     return chunks
+
+
+
+
 
 
 STRATEGIES = {"fixed": fixed_chunks, "recursive": recursive_chunks}
 
 
 def chunk_corpus(docs: list[Document], strategy: str, **kwargs: int) -> list[Chunk]:
+    """Chunk every document with one strategy."""
     if strategy not in STRATEGIES:
         raise ValueError(f"unknown strategy {strategy!r} (have: {', '.join(STRATEGIES)})")
     fn = STRATEGIES[strategy]
