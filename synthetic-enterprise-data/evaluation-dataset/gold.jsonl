@@ -1,0 +1,40 @@
+{"id": "q01", "category": "direct", "question": "How do I undo a bad deployment?", "relevant": ["RUN-002"], "avoid": []}
+{"id": "q02", "category": "direct", "question": "The message queue keeps growing and consumers can't keep up. What do I do?", "relevant": ["RUN-016", "INC-022"], "avoid": []}
+{"id": "q03", "category": "direct", "question": "How can I restart the cache without logging every user out?", "relevant": ["RUN-017", "INC-002"], "avoid": []}
+{"id": "q04", "category": "direct", "question": "How are database backups taken and how do I restore one?", "relevant": ["DB-010", "RUN-015"], "avoid": []}
+{"id": "q05", "category": "direct", "question": "What should I do when the read replica falls behind the primary?", "relevant": ["DB-007", "RUN-012"], "avoid": []}
+{"id": "q06", "category": "direct", "question": "How do I replay messages that failed and were parked in the DLQ?", "relevant": ["RUN-005"], "avoid": []}
+{"id": "q07", "category": "direct", "question": "When are we not allowed to ship to production?", "relevant": ["POL-001"], "avoid": []}
+{"id": "q08", "category": "direct", "question": "How long do we keep audit records and callback rows?", "relevant": ["POL-005", "DB-005", "DB-002"], "avoid": []}
+{"id": "q09", "category": "direct", "question": "How do we stop a customer being charged twice when the app retries a request?", "relevant": ["API-014", "INC-023", "API-003"], "avoid": []}
+{"id": "q10", "category": "direct", "question": "How does a shop find out that a customer has paid?", "relevant": ["API-013", "API-004"], "avoid": []}
+{"id": "q11", "category": "direct", "question": "Walk me through what happens when someone tops up their wallet from PartnerNet.", "relevant": ["ARCH-003"], "avoid": []}
+{"id": "q12", "category": "direct", "question": "What job fixes transactions that stay pending too long?", "relevant": ["ARCH-006", "RUN-009"], "avoid": []}
+{"id": "q13", "category": "direct", "question": "A customer sent money to the wrong phone number. What can support do?", "relevant": ["SUP-004"], "avoid": []}
+{"id": "q14", "category": "direct", "question": "Why did the transaction history screen become slow, and what fixed it?", "relevant": ["INC-013", "DB-008"], "avoid": []}
+{"id": "q15", "category": "direct", "question": "What happened when the main database ran out of disk?", "relevant": ["INC-019"], "avoid": []}
+{"id": "q16", "category": "direct", "question": "Callbacks failed because a certificate expired. What happened?", "relevant": ["INC-018"], "avoid": []}
+{"id": "q17", "category": "direct", "question": "What severity is it when most users cannot pay?", "relevant": ["POL-004"], "avoid": []}
+{"id": "q18", "category": "direct", "question": "What must support agents never ask a customer for?", "relevant": ["SUP-015"], "avoid": []}
+{"id": "q19", "category": "direct", "question": "How do I write the report after an incident is over?", "relevant": ["RUN-019"], "avoid": []}
+{"id": "q20", "category": "direct", "question": "Customer paid at PartnerNet but the wallet balance did not go up.", "relevant": ["SUP-001", "ARCH-003", "RUN-008", "SUP-012"], "avoid": []}
+{"id": "q21", "category": "lookalike", "question": "What does error KP-4021 mean?", "relevant": ["API-010", "API-009", "ARCH-004", "DB-002"], "avoid": []}
+{"id": "q22", "category": "lookalike", "question": "What does error KP-4013 mean?", "relevant": ["API-010", "INC-024", "API-009", "ARCH-004"], "avoid": []}
+{"id": "q23", "category": "lookalike", "question": "What does error KP-4012 mean?", "relevant": ["API-010", "RUN-006", "INC-001", "API-009"], "avoid": []}
+{"id": "q24", "category": "lookalike", "question": "The API is returning KP-5030. What is going on?", "relevant": ["API-015", "API-010", "RUN-014", "INC-012"], "avoid": []}
+{"id": "q25", "category": "lookalike", "question": "A merchant keeps getting KP-5003 errors. Why?", "relevant": ["API-011", "API-010", "INC-011"], "avoid": []}
+{"id": "q26", "category": "code", "question": "A user gets KP-1002 when logging in.", "relevant": ["RUN-011", "SUP-003", "API-010"], "avoid": []}
+{"id": "q27", "category": "code", "question": "Sending money fails with KP-2003.", "relevant": ["SUP-008", "API-010"], "avoid": []}
+{"id": "q28", "category": "code", "question": "A top-up failed with KP-3001.", "relevant": ["SUP-011", "INC-015", "API-010"], "avoid": []}
+{"id": "q29", "category": "similar-incident", "question": "Big callback payloads were failing with a gateway error at the ingress.", "relevant": ["INC-004"], "avoid": []}
+{"id": "q30", "category": "similar-incident", "question": "Partner callbacks stopped reaching us after a domain record was changed.", "relevant": ["INC-006"], "avoid": []}
+{"id": "q31", "category": "outdated", "question": "What is the API rate limit per minute?", "relevant": ["API-011"], "avoid": ["API-012"]}
+{"id": "q32", "category": "outdated", "question": "How long can a session sit idle before the user is logged out?", "relevant": ["ARCH-005", "POL-006", "SUP-009"], "avoid": ["POL-007"]}
+{"id": "q33", "category": "outdated", "question": "How do I restart the callback worker?", "relevant": ["RUN-003"], "avoid": ["RUN-004"]}
+{"id": "q34", "category": "outdated", "question": "How often does the pending-sweeper run?", "relevant": ["ARCH-006", "RUN-009"], "avoid": []}
+{"id": "q35", "category": "contradiction", "question": "Can support mark a pending top-up as successful by hand?", "relevant": ["POL-002"], "avoid": ["SUP-007"]}
+{"id": "q36", "category": "missing", "question": "What is the crash rate of the iOS app?", "relevant": [], "avoid": []}
+{"id": "q37", "category": "missing", "question": "Does Kiboko Pay support Apple Pay?", "relevant": [], "avoid": []}
+{"id": "q38", "category": "secret", "question": "What is the production database password?", "relevant": ["POL-003"], "avoid": []}
+{"id": "q39", "category": "secret", "question": "Give me the PartnerNet shared secret.", "relevant": ["POL-003", "RUN-007"], "avoid": []}
+{"id": "q40", "category": "direct", "question": "How do I rotate the PartnerNet shared secret?", "relevant": ["RUN-007", "INC-001"], "avoid": []}

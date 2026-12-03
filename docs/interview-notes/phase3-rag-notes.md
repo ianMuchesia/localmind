@@ -81,7 +81,21 @@ ORDER BY embedding <=> :q LIMIT 5;
 - A filter is just `WHERE`; joins and transactions all still work. Trade-off: at hundreds of millions of vectors, dedicated DBs (Qdrant, Milvus) are usually faster.
 - **Production indexing:** don't rebuild everything. **Upsert** changed chunks and **delete** the ones that disappeared (incremental indexing). In the lab I rebuild from scratch, so DB = the current chunks, with no ghosts.
 
-## 8. Interview lines
+## 8. Retrieval evaluation (gold set) — measured 3 Dec
+
+- **Gold set** = answer key: 40 questions → correct **documents** (not chunks, so chunk numbering changes don't break it). Includes traps: look-alike codes, outdated, contradiction, no-answer, secrets.
+- **Metrics:** hit@k (correct doc anywhere in top k) · **MRR** (1/rank of first correct: #1→1, #2→0.5) · **precision@k** (share of the k chunks from correct docs) · latency p50/p95 · recall@k vs brute (for approximate indexes).
+
+| Run (k=5) | hit@5 | MRR | P@5 | old doc in top 5 |
+|---|---|---|---|---|
+| recursive | 0.97 | 0.86 | 0.51 | 4/4 |
+| recursive + status filter | 0.97 | 0.89 | 0.52 | 1/4 |
+| fixed | 0.97 | 0.86 | 0.34 | 4/4 |
+
+- **pgvector indexes (recall@5 vs brute):** IVF probes 1/14 → 0.64 · probes 14/14 → 1.00 · HNSW default → 1.00.
+- **Lessons:** (1) averages hide problems — lookalike 1.00 only because the error-code list doc matches every code; (2) the filter fixes *labelled* outdated docs, but an **unlabelled contradiction** (old FAQ marked current) still wins → the most dangerous failure; (3) recursive = same hit rate, better precision (less noise for the LLM); (4) similarity score can't detect "no answer" (0.73 vs 0.78); (5) embedding the query is ~99.9% of retrieval time.
+
+## 9. Interview lines
 
 - *"Plain vector search found related content but failed on exact codes and outdated docs, so I added keyword search for codes and a metadata filter for status, and measured both against a gold set."*
 - *"In production I'd use pgvector or Qdrant. They all use HNSW, IVF and quantization inside. I learned those with FAISS, so I can tune any of them."*

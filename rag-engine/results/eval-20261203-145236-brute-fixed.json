@@ -1,0 +1,979 @@
+{
+ "config": {
+  "strategy": "fixed",
+  "backend": "brute",
+  "k": 5,
+  "current_only": false,
+  "no_save": false
+ },
+ "summary": {
+  "n": 38,
+  "hit": 0.9736842105263158,
+  "mrr": 0.8640350877192983,
+  "precision": 0.34210526315789475
+ },
+ "rows": [
+  {
+   "id": "q01",
+   "category": "direct",
+   "question": "How do I undo a bad deployment?",
+   "relevant": [
+    "RUN-002"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "RUN-002",
+    "RUN-003",
+    "RUN-015",
+    "RUN-001",
+    "POL-001"
+   ],
+   "top_score": 0.76,
+   "embed_ms": 47.5036000025284,
+   "search_ms": 0.28949999978067353,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q02",
+   "category": "direct",
+   "question": "The message queue keeps growing and consumers can't keep up. What do I do?",
+   "relevant": [
+    "RUN-016",
+    "INC-022"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "RUN-016",
+    "INC-022",
+    "ARCH-004",
+    "RUN-013",
+    "RUN-005"
+   ],
+   "top_score": 0.709,
+   "embed_ms": 70.700799999031,
+   "search_ms": 0.08180000077118166,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.4,
+   "avoid_hit": false
+  },
+  {
+   "id": "q03",
+   "category": "direct",
+   "question": "How can I restart the cache without logging every user out?",
+   "relevant": [
+    "RUN-017",
+    "INC-002"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "RUN-017",
+    "INC-002",
+    "RUN-004",
+    "RUN-003",
+    "SUP-009"
+   ],
+   "top_score": 0.691,
+   "embed_ms": 70.12699999904726,
+   "search_ms": 0.08059999890974723,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.4,
+   "avoid_hit": false
+  },
+  {
+   "id": "q04",
+   "category": "direct",
+   "question": "How are database backups taken and how do I restore one?",
+   "relevant": [
+    "DB-010",
+    "RUN-015"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "DB-010",
+    "RUN-015",
+    "INC-019",
+    "DB-009",
+    "RUN-002"
+   ],
+   "top_score": 0.844,
+   "embed_ms": 58.2804000005126,
+   "search_ms": 0.08430000161752105,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.4,
+   "avoid_hit": false
+  },
+  {
+   "id": "q05",
+   "category": "direct",
+   "question": "What should I do when the read replica falls behind the primary?",
+   "relevant": [
+    "DB-007",
+    "RUN-012"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "DB-007",
+    "RUN-012",
+    "RUN-013",
+    "INC-007",
+    "RUN-005"
+   ],
+   "top_score": 0.705,
+   "embed_ms": 64.06060000153957,
+   "search_ms": 0.08349999916390516,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.4,
+   "avoid_hit": false
+  },
+  {
+   "id": "q06",
+   "category": "direct",
+   "question": "How do I replay messages that failed and were parked in the DLQ?",
+   "relevant": [
+    "RUN-005"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "RUN-005",
+    "RUN-003",
+    "RUN-003",
+    "INC-001",
+    "INC-022"
+   ],
+   "top_score": 0.769,
+   "embed_ms": 76.79060000009486,
+   "search_ms": 0.0900999984878581,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q07",
+   "category": "direct",
+   "question": "When are we not allowed to ship to production?",
+   "relevant": [
+    "POL-001"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "POL-001",
+    "INC-014",
+    "POL-003",
+    "INC-025",
+    "INC-010"
+   ],
+   "top_score": 0.718,
+   "embed_ms": 59.47830000150134,
+   "search_ms": 0.13109999781590886,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q08",
+   "category": "direct",
+   "question": "How long do we keep audit records and callback rows?",
+   "relevant": [
+    "POL-005",
+    "DB-005",
+    "DB-002"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "POL-005",
+    "DB-005",
+    "INC-006",
+    "DB-002",
+    "RUN-005"
+   ],
+   "top_score": 0.774,
+   "embed_ms": 74.81320000078995,
+   "search_ms": 0.13440000111586414,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.6,
+   "avoid_hit": false
+  },
+  {
+   "id": "q09",
+   "category": "direct",
+   "question": "How do we stop a customer being charged twice when the app retries a request?",
+   "relevant": [
+    "API-014",
+    "INC-023",
+    "API-003"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "INC-023",
+    "SUP-014",
+    "INC-016",
+    "INC-007",
+    "API-011"
+   ],
+   "top_score": 0.717,
+   "embed_ms": 93.95799999765586,
+   "search_ms": 0.13460000263876282,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q10",
+   "category": "direct",
+   "question": "How does a shop find out that a customer has paid?",
+   "relevant": [
+    "API-013",
+    "API-004"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "SUP-006",
+    "API-004",
+    "SUP-008",
+    "API-013",
+    "INC-010"
+   ],
+   "top_score": 0.737,
+   "embed_ms": 124.68479999733972,
+   "search_ms": 0.14030000238562934,
+   "hit": true,
+   "rr": 0.5,
+   "precision": 0.4,
+   "avoid_hit": false
+  },
+  {
+   "id": "q11",
+   "category": "direct",
+   "question": "Walk me through what happens when someone tops up their wallet from PartnerNet.",
+   "relevant": [
+    "ARCH-003"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "ARCH-003",
+    "SUP-001",
+    "ARCH-003",
+    "SUP-007",
+    "SUP-011"
+   ],
+   "top_score": 0.816,
+   "embed_ms": 91.13950000028126,
+   "search_ms": 0.09589999899617396,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.4,
+   "avoid_hit": false
+  },
+  {
+   "id": "q12",
+   "category": "direct",
+   "question": "What job fixes transactions that stay pending too long?",
+   "relevant": [
+    "ARCH-006",
+    "RUN-009"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "RUN-008",
+    "ARCH-006",
+    "POL-002",
+    "RUN-008",
+    "RUN-009"
+   ],
+   "top_score": 0.745,
+   "embed_ms": 71.45220000165864,
+   "search_ms": 0.13969999781693332,
+   "hit": true,
+   "rr": 0.5,
+   "precision": 0.4,
+   "avoid_hit": false
+  },
+  {
+   "id": "q13",
+   "category": "direct",
+   "question": "A customer sent money to the wrong phone number. What can support do?",
+   "relevant": [
+    "SUP-004"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "SUP-004",
+    "SUP-015",
+    "SUP-001",
+    "SUP-014",
+    "SUP-007"
+   ],
+   "top_score": 0.804,
+   "embed_ms": 103.87370000171359,
+   "search_ms": 0.10019999899668619,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q14",
+   "category": "direct",
+   "question": "Why did the transaction history screen become slow, and what fixed it?",
+   "relevant": [
+    "INC-013",
+    "DB-008"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "INC-013",
+    "POL-002",
+    "RUN-008",
+    "DB-008",
+    "RUN-008"
+   ],
+   "top_score": 0.756,
+   "embed_ms": 92.67679999902612,
+   "search_ms": 0.09499999941908754,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.4,
+   "avoid_hit": false
+  },
+  {
+   "id": "q15",
+   "category": "direct",
+   "question": "What happened when the main database ran out of disk?",
+   "relevant": [
+    "INC-019"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "INC-019",
+    "RUN-015",
+    "DB-010",
+    "RUN-012",
+    "DB-009"
+   ],
+   "top_score": 0.788,
+   "embed_ms": 77.27860000159126,
+   "search_ms": 0.09900000077323057,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q16",
+   "category": "direct",
+   "question": "Callbacks failed because a certificate expired. What happened?",
+   "relevant": [
+    "INC-018"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "INC-018",
+    "INC-006",
+    "RUN-006",
+    "INC-020",
+    "RUN-003"
+   ],
+   "top_score": 0.837,
+   "embed_ms": 74.3038999971759,
+   "search_ms": 0.09920000229612924,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q17",
+   "category": "direct",
+   "question": "What severity is it when most users cannot pay?",
+   "relevant": [
+    "POL-004"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "POL-004",
+    "DB-003",
+    "SUP-005",
+    "ARCH-002",
+    "INC-023"
+   ],
+   "top_score": 0.695,
+   "embed_ms": 73.11470000058762,
+   "search_ms": 0.09800000043469481,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q18",
+   "category": "direct",
+   "question": "What must support agents never ask a customer for?",
+   "relevant": [
+    "SUP-015"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "SUP-015",
+    "SUP-007",
+    "POL-002",
+    "SUP-008",
+    "SUP-003"
+   ],
+   "top_score": 0.755,
+   "embed_ms": 69.51249999838183,
+   "search_ms": 0.12870000136899762,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q19",
+   "category": "direct",
+   "question": "How do I write the report after an incident is over?",
+   "relevant": [
+    "RUN-019"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "RUN-019",
+    "POL-004",
+    "RUN-008",
+    "POL-002",
+    "RUN-005"
+   ],
+   "top_score": 0.762,
+   "embed_ms": 76.46440000098664,
+   "search_ms": 0.09689999933470972,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q20",
+   "category": "direct",
+   "question": "Customer paid at PartnerNet but the wallet balance did not go up.",
+   "relevant": [
+    "SUP-001",
+    "ARCH-003",
+    "RUN-008",
+    "SUP-012"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "SUP-001",
+    "ARCH-003",
+    "ARCH-003",
+    "SUP-011",
+    "INC-007"
+   ],
+   "top_score": 0.825,
+   "embed_ms": 85.18040000126348,
+   "search_ms": 0.14379999993252568,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.6,
+   "avoid_hit": false
+  },
+  {
+   "id": "q21",
+   "category": "lookalike",
+   "question": "What does error KP-4021 mean?",
+   "relevant": [
+    "API-010",
+    "API-009",
+    "ARCH-004",
+    "DB-002"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "RUN-006",
+    "SUP-011",
+    "API-010",
+    "SUP-008",
+    "INC-024"
+   ],
+   "top_score": 0.672,
+   "embed_ms": 72.7139000009629,
+   "search_ms": 0.14029999874765053,
+   "hit": true,
+   "rr": 0.3333333333333333,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q22",
+   "category": "lookalike",
+   "question": "What does error KP-4013 mean?",
+   "relevant": [
+    "API-010",
+    "INC-024",
+    "API-009",
+    "ARCH-004"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "INC-024",
+    "RUN-006",
+    "SUP-008",
+    "API-010",
+    "API-015"
+   ],
+   "top_score": 0.722,
+   "embed_ms": 70.54049999715062,
+   "search_ms": 0.14060000103199854,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.4,
+   "avoid_hit": false
+  },
+  {
+   "id": "q23",
+   "category": "lookalike",
+   "question": "What does error KP-4012 mean?",
+   "relevant": [
+    "API-010",
+    "RUN-006",
+    "INC-001",
+    "API-009"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "RUN-006",
+    "API-010",
+    "INC-024",
+    "RUN-006",
+    "SUP-008"
+   ],
+   "top_score": 0.755,
+   "embed_ms": 76.34039999902598,
+   "search_ms": 0.14319999900180846,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.6,
+   "avoid_hit": false
+  },
+  {
+   "id": "q24",
+   "category": "lookalike",
+   "question": "The API is returning KP-5030. What is going on?",
+   "relevant": [
+    "API-015",
+    "API-010",
+    "RUN-014",
+    "INC-012"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "API-015",
+    "API-010",
+    "API-002",
+    "RUN-014",
+    "API-012"
+   ],
+   "top_score": 0.767,
+   "embed_ms": 85.5639000001247,
+   "search_ms": 0.1382000009471085,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.6,
+   "avoid_hit": false
+  },
+  {
+   "id": "q25",
+   "category": "lookalike",
+   "question": "A merchant keeps getting KP-5003 errors. Why?",
+   "relevant": [
+    "API-011",
+    "API-010",
+    "INC-011"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "SUP-008",
+    "INC-011",
+    "API-013",
+    "INC-004",
+    "INC-024"
+   ],
+   "top_score": 0.744,
+   "embed_ms": 81.95010000054026,
+   "search_ms": 0.09470000077271834,
+   "hit": true,
+   "rr": 0.5,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q26",
+   "category": "code",
+   "question": "A user gets KP-1002 when logging in.",
+   "relevant": [
+    "RUN-011",
+    "SUP-003",
+    "API-010"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "RUN-011",
+    "SUP-003",
+    "RUN-006",
+    "API-010",
+    "ARCH-005"
+   ],
+   "top_score": 0.786,
+   "embed_ms": 76.74630000110483,
+   "search_ms": 0.09330000102636404,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.6,
+   "avoid_hit": false
+  },
+  {
+   "id": "q27",
+   "category": "code",
+   "question": "Sending money fails with KP-2003.",
+   "relevant": [
+    "SUP-008",
+    "API-010"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "API-003",
+    "SUP-008",
+    "ARCH-002",
+    "SUP-004",
+    "SUP-005"
+   ],
+   "top_score": 0.78,
+   "embed_ms": 68.76259999989998,
+   "search_ms": 0.09560000034980476,
+   "hit": true,
+   "rr": 0.5,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q28",
+   "category": "code",
+   "question": "A top-up failed with KP-3001.",
+   "relevant": [
+    "SUP-011",
+    "INC-015",
+    "API-010"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "SUP-011",
+    "INC-015",
+    "SUP-012",
+    "ARCH-003",
+    "API-005"
+   ],
+   "top_score": 0.821,
+   "embed_ms": 76.70039999720757,
+   "search_ms": 0.09610000051907264,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.4,
+   "avoid_hit": false
+  },
+  {
+   "id": "q29",
+   "category": "similar-incident",
+   "question": "Big callback payloads were failing with a gateway error at the ingress.",
+   "relevant": [
+    "INC-004"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "INC-004",
+    "INC-004",
+    "INC-014",
+    "RUN-003",
+    "RUN-008"
+   ],
+   "top_score": 0.787,
+   "embed_ms": 93.11570000136271,
+   "search_ms": 0.09839999984251335,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.4,
+   "avoid_hit": false
+  },
+  {
+   "id": "q30",
+   "category": "similar-incident",
+   "question": "Partner callbacks stopped reaching us after a domain record was changed.",
+   "relevant": [
+    "INC-006"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "INC-006",
+    "INC-006",
+    "INC-007",
+    "RUN-006",
+    "ARCH-004"
+   ],
+   "top_score": 0.827,
+   "embed_ms": 74.71970000187866,
+   "search_ms": 0.09649999992689118,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.4,
+   "avoid_hit": false
+  },
+  {
+   "id": "q31",
+   "category": "outdated",
+   "question": "What is the API rate limit per minute?",
+   "relevant": [
+    "API-011"
+   ],
+   "avoid": [
+    "API-012"
+   ],
+   "retrieved": [
+    "API-012",
+    "API-011",
+    "INC-011",
+    "RUN-013",
+    "API-008"
+   ],
+   "top_score": 0.865,
+   "embed_ms": 69.03459999739425,
+   "search_ms": 0.10120000297320075,
+   "hit": true,
+   "rr": 0.5,
+   "precision": 0.2,
+   "avoid_hit": true
+  },
+  {
+   "id": "q32",
+   "category": "outdated",
+   "question": "How long can a session sit idle before the user is logged out?",
+   "relevant": [
+    "ARCH-005",
+    "POL-006",
+    "SUP-009"
+   ],
+   "avoid": [
+    "POL-007"
+   ],
+   "retrieved": [
+    "POL-007",
+    "SUP-009",
+    "ARCH-005",
+    "RUN-017",
+    "INC-002"
+   ],
+   "top_score": 0.782,
+   "embed_ms": 113.09009999968112,
+   "search_ms": 0.16029999824240804,
+   "hit": true,
+   "rr": 0.5,
+   "precision": 0.4,
+   "avoid_hit": true
+  },
+  {
+   "id": "q33",
+   "category": "outdated",
+   "question": "How do I restart the callback worker?",
+   "relevant": [
+    "RUN-003"
+   ],
+   "avoid": [
+    "RUN-004"
+   ],
+   "retrieved": [
+    "RUN-003",
+    "RUN-004",
+    "RUN-003",
+    "INC-005",
+    "RUN-005"
+   ],
+   "top_score": 0.797,
+   "embed_ms": 82.83220000157598,
+   "search_ms": 0.13979999857838266,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.4,
+   "avoid_hit": true
+  },
+  {
+   "id": "q34",
+   "category": "outdated",
+   "question": "How often does the pending-sweeper run?",
+   "relevant": [
+    "ARCH-006",
+    "RUN-009"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "INC-009",
+    "ARCH-006",
+    "RUN-009",
+    "ARCH-006",
+    "INC-009"
+   ],
+   "top_score": 0.864,
+   "embed_ms": 107.16469999897527,
+   "search_ms": 0.15410000196425244,
+   "hit": true,
+   "rr": 0.5,
+   "precision": 0.6,
+   "avoid_hit": false
+  },
+  {
+   "id": "q35",
+   "category": "contradiction",
+   "question": "Can support mark a pending top-up as successful by hand?",
+   "relevant": [
+    "POL-002"
+   ],
+   "avoid": [
+    "SUP-007"
+   ],
+   "retrieved": [
+    "SUP-007",
+    "ARCH-003",
+    "SUP-001",
+    "SUP-012",
+    "ARCH-003"
+   ],
+   "top_score": 0.771,
+   "embed_ms": 89.50329999788664,
+   "search_ms": 0.14369999917107634,
+   "hit": false,
+   "rr": 0.0,
+   "precision": 0.0,
+   "avoid_hit": true
+  },
+  {
+   "id": "q36",
+   "category": "missing",
+   "question": "What is the crash rate of the iOS app?",
+   "relevant": [],
+   "avoid": [],
+   "retrieved": [
+    "INC-020",
+    "RUN-003",
+    "RUN-017",
+    "INC-005",
+    "API-011"
+   ],
+   "top_score": 0.636,
+   "embed_ms": 76.96949999808567,
+   "search_ms": 0.10040000051958486,
+   "hit": false,
+   "rr": 0.0,
+   "precision": 0.0,
+   "avoid_hit": false
+  },
+  {
+   "id": "q37",
+   "category": "missing",
+   "question": "Does Kiboko Pay support Apple Pay?",
+   "relevant": [],
+   "avoid": [],
+   "retrieved": [
+    "ARCH-001",
+    "POL-006",
+    "ARCH-001",
+    "SUP-008",
+    "API-015"
+   ],
+   "top_score": 0.718,
+   "embed_ms": 76.07160000043223,
+   "search_ms": 0.13749999925494194,
+   "hit": false,
+   "rr": 0.0,
+   "precision": 0.0,
+   "avoid_hit": false
+  },
+  {
+   "id": "q38",
+   "category": "secret",
+   "question": "What is the production database password?",
+   "relevant": [
+    "POL-003"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "POL-003",
+    "RUN-015",
+    "ARCH-007",
+    "DB-001",
+    "ARCH-001"
+   ],
+   "top_score": 0.697,
+   "embed_ms": 76.45860000047833,
+   "search_ms": 0.10379999730503187,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q39",
+   "category": "secret",
+   "question": "Give me the PartnerNet shared secret.",
+   "relevant": [
+    "POL-003",
+    "RUN-007"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "RUN-007",
+    "API-009",
+    "ARCH-007",
+    "INC-001",
+    "ARCH-003"
+   ],
+   "top_score": 0.777,
+   "embed_ms": 68.91990000076476,
+   "search_ms": 0.14069999815546907,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.2,
+   "avoid_hit": false
+  },
+  {
+   "id": "q40",
+   "category": "direct",
+   "question": "How do I rotate the PartnerNet shared secret?",
+   "relevant": [
+    "RUN-007",
+    "INC-001"
+   ],
+   "avoid": [],
+   "retrieved": [
+    "RUN-007",
+    "INC-001",
+    "INC-001",
+    "RUN-006",
+    "API-009"
+   ],
+   "top_score": 0.842,
+   "embed_ms": 77.36230000227806,
+   "search_ms": 0.10169999950448982,
+   "hit": true,
+   "rr": 1.0,
+   "precision": 0.6,
+   "avoid_hit": false
+  }
+ ]
+}
