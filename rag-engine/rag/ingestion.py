@@ -1,21 +1,4 @@
-"""Ingestion: read the synthetic corpus into Document objects.
-
-Each file looks like:
-
-    ---
-    id: INC-004
-    title: Large callbacks failing with HTTP 502 at the ingress
-    type: incident
-    version: 1
-    updated: 2026-02-17
-    status: current
-    ---
-    # Title
-    ## Section
-    text...
-
-The header becomes metadata (used for citations and filters); the rest is the body.
-"""
+"""Ingestion: read the synthetic corpus into Document objects."""
 
 from __future__ import annotations
 
@@ -23,14 +6,13 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-# Only these folders are searchable. synthetic-enterprise-data/README.md lists the planted
-# traps and answers, so it must never be indexed.
+# Only these folders are searched. The README lists the trap answers: never index it.
 CORPUS_DIRS = ("documents", "incidents", "api-specifications")
 REQUIRED_KEYS = ("id", "title", "type", "version", "updated", "status")
 
 
 class IngestError(ValueError):
-    """A corpus file is missing its header or a required field."""
+    """A file is missing its header or a required field."""
 
 
 @dataclass(frozen=True)
@@ -40,16 +22,20 @@ class Document:
     doc_type: str
     version: int
     updated: str
-    status: str  # "current" or "superseded"
-    path: str  # relative to the corpus root (for citations)
-    body: str
-
+    status: str   # "current" or "superseded"
+    path: str     # where the file is, for citations
+    body: str  # the text, without the header
+    
+    
+    
     def metadata(self) -> dict[str, str | int]:
         return {"doc_id": self.doc_id, "title": self.title, "type": self.doc_type,
                 "version": self.version, "updated": self.updated, "status": self.status,
                 "path": self.path}
-
-
+        
+        
+        
+        
 def parse_front_matter(text: str) -> tuple[dict[str, str], str]:
     """Split '---\\nkey: value\\n---\\nbody' into (header dict, body)."""
     text = text.replace("\r\n", "\n")
@@ -72,18 +58,24 @@ def parse_front_matter(text: str) -> tuple[dict[str, str], str]:
     return meta, text[end + len("\n---\n"):]
 
 
+
+
+
 def clean(body: str) -> str:
-    """Normalise whitespace, drop the '# Title' line (the title is already metadata)."""
+    """Tidy whitespace and drop the '# Title' line (the title is already in the header)."""
     lines = [ln.rstrip() for ln in body.splitlines()]
-    while lines and not lines[0]:  # real files have a blank line after the header
+    while lines and not lines[0]:      # skip empty lines at the top
         lines = lines[1:]
     if lines and lines[0].startswith("# "):
-        lines = lines[1:]
+        lines = lines[1:]              # drop the big title line
     text = "\n".join(lines).strip()
     return re.sub(r"\n{3,}", "\n\n", text)
 
 
+
+
 def load_document(path: Path, root: Path) -> Document:
+    """Read one .md file and turn it into a Document."""
     try:
         meta, body = parse_front_matter(path.read_text(encoding="utf-8"))
     except IngestError as exc:
@@ -94,7 +86,7 @@ def load_document(path: Path, root: Path) -> Document:
 
 
 def load_corpus(root: Path) -> list[Document]:
-    """All documents under the searchable folders, sorted by id. Duplicate ids are an error."""
+    """All documents in the searchable folders, sorted by id. Duplicate ids are an error."""
     docs: list[Document] = []
     for folder in CORPUS_DIRS:
         for path in sorted((root / folder).rglob("*.md")):
