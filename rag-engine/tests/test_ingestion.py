@@ -45,3 +45,19 @@ def test_superseded_docs_are_marked():
     assert docs["API-012"].status == "superseded"   # old rate limit
     assert docs["API-011"].status == "current"
     assert docs["RUN-004"].status == "superseded"   # old kubectl restart
+
+
+def test_supersedes_marks_the_old_doc():
+    docs = {d.doc_id: d for d in load_corpus(CORPUS)}
+    assert docs["POL-002"].supersedes == ("SUP-007",)
+    assert docs["SUP-007"].status == "superseded"   # its own header still says current
+    assert docs["POL-002"].status == "current"
+
+
+def test_supersedes_unknown_id_is_an_error(tmp_path):
+    folder = tmp_path / "documents"
+    folder.mkdir()
+    text = GOOD.replace("status: current\n", "status: current\nsupersedes: NOPE-1\n")
+    (folder / "x.md").write_text(text, encoding="utf-8")
+    with pytest.raises(IngestError, match="NOPE-1"):
+        load_corpus(tmp_path)

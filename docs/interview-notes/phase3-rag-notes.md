@@ -130,7 +130,17 @@ ORDER BY embedding <=> :q LIMIT 5;
 - RRF top score is ~0.033 for everything → useless for "no answer" detection.
 - **Lesson:** hybrid is only as good as its BM25 half. On this corpus it ties vector search; the reranker gives the real gain.
 
+## 9c. Contradictions (q35) — fixed in the data, measured 8 Dec
+
+- Old FAQ SUP-007 ("you may Force complete") was labelled **current**; the policy POL-002 says "No" and "replaces the 2025 FAQ". Search ranks by word/meaning match, the reranker by relevance — neither knows which doc is **true**.
+- Tried and **dropped** a ranking rule (policy +3 places, docs older than 365 days −3): both are guesses. An old doc can still be valid; a policy isn't always the best answer; and only SUP-007 was over a year old, so the age rule was "fix the test" in disguise.
+- **Fix: the new doc declares `supersedes: SUP-007` in its header** → ingestion marks SUP-007 superseded → the status filter (already there) removes it. Unknown id = ingestion error.
+- Result: avoid-doc in top 5 **0/4**. Vector: q35 still a miss (POL-002 ~#9 — the wrong answer is gone, but the right one isn't found). Hybrid: POL-002 #2 thanks to the exact words "by hand", MRR **0.90** (best without reranker).
+- Contradictions nobody declared → 3.9: show the LLM type + date per chunk and make it say when sources disagree.
+
 ## 10. Interview lines
+
+- *"A contradiction is a data problem, not a ranking problem. I had the new document declare what it supersedes, so ingestion retires the old one. Ranking tricks like 'older is worse' were guesses that could hide correct answers."*
 
 - *"I expected hybrid search to fix look-alike error codes. Measured, it made them worse, MRR 0.90 to 0.74, because filler words scored and the code wasn't actually rare in my corpus. Standard stop words brought it back to a tie. The reranker was what actually helped."*
 - *"Plain vector search found related content but failed on outdated docs, so I added a metadata filter for status and measured it against a gold set."*

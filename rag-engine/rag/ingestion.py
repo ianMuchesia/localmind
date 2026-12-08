@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 # Only these folders are searched. The README lists the trap answers: never index it.
@@ -25,6 +25,7 @@ class Document:
     status: str   # "current" or "superseded"
     path: str     # where the file is, for citations
     body: str  # the text, without the header
+    supersedes: tuple[str, ...] = ()   # ids of older docs this one replaces (optional header field)
     
     
     
@@ -82,7 +83,8 @@ def load_document(path: Path, root: Path) -> Document:
         raise IngestError(f"{path.name}: {exc}") from exc
     return Document(doc_id=meta["id"], title=meta["title"], doc_type=meta["type"],
                     version=int(meta["version"]), updated=meta["updated"], status=meta["status"],
-                    path=path.relative_to(root).as_posix(), body=clean(body))
+                    path=path.relative_to(root).as_posix(), body=clean(body),
+                    supersedes=tuple(s.strip() for s in meta.get("supersedes", "").split(",") if s.strip()))
 
 
 def load_corpus(root: Path) -> list[Document]:
@@ -96,4 +98,12 @@ def load_corpus(root: Path) -> list[Document]:
         if d.doc_id in seen:
             raise IngestError(f"duplicate document id {d.doc_id}")
         seen.add(d.doc_id)
-    return sorted(docs, key=lambda d: d.doc_id)
+    # A new doc says "supersedes: OLD-ID" -> the old one is marked superseded, whatever its own header says.
+    # (People forget to update the old file; the author of the new doc knows what it replaces.)
+    by_id = {d.doc_id: d for d in docs}
+    for d in docs:
+        for old in d.supersedes:
+            if old not in by_id:
+                raise IngestError(f"{d.doc_id} supersedes unknown document {old}")
+            by_id[old] = replace(by_id[old], status="superseded")
+    return sorted(by_id.values(), key=lambda d: d.doc_id)

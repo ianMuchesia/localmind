@@ -5,6 +5,7 @@ type: policy
 version: 2
 updated: 2026-07-15
 status: current
+supersedes: SUP-007
 ---
 
 # Manual changes to transaction status
