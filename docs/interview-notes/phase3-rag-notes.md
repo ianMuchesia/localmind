@@ -138,7 +138,24 @@ ORDER BY embedding <=> :q LIMIT 5;
 - Result: avoid-doc in top 5 **0/4**. Vector: q35 still a miss (POL-002 ~#9 — the wrong answer is gone, but the right one isn't found). Hybrid: POL-002 #2 thanks to the exact words "by hand", MRR **0.90** (best without reranker).
 - Contradictions nobody declared → 3.9: show the LLM type + date per chunk and make it say when sources disagree.
 
+## 9d. Saying "I don't know" (no-answer questions) — measured 8 Dec
+
+- Gold set now has **12 no-answer questions** (q36, q37, q41–q50): far off-topic (dark mode, office Wi-Fi) and near-topic traps (restart Elasticsearch, Kafka topic, migrate to MySQL, authenticator app).
+- Rule tested: "refuse when the best score < t", cut-offs evenly spaced (not hand-picked).
+
+| Scores | best cut-off | no-answer refused | real questions refused |
+|---|---|---|---|
+| vector cosine | 0.66 | **8/12** | **0/38** |
+| mmarco reranker | −4.9 / −2.7 | 4/12 / 7/12 | 0/38 / 1/38 |
+
+- With 2 questions the reranker looked like the separator; with 12, plain vector scores do as well. **Small tests mislead.**
+- Not catchable by any cut-off: q46 "migrate PostgreSQL **to MySQL**" → DB-009 migrations doc, reranker **5.98** (very sure); q37 Apple Pay. **Scores measure topic, not answer.**
+- Two layers: cut-off for off-topic (cheap) + LLM told "answer only from the context, else say you don't know" (3.9).
+- Caveat: the cut-off was chosen on the same questions it is scored on → flattering; production: choose on one set, check on another.
+
 ## 10. Interview lines
+
+- *"A similarity threshold catches off-topic questions, but a near-topic one like 'migrate to MySQL' still scores high against our migrations doc. Scores measure topic, not whether the answer is there, so the final guard is the LLM grounded on the context."*
 
 - *"A contradiction is a data problem, not a ranking problem. I had the new document declare what it supersedes, so ingestion retires the old one. Ranking tricks like 'older is worse' were guesses that could hide correct answers."*
 

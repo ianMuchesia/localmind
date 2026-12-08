@@ -157,8 +157,17 @@ def main(argv: list[str] | None = None) -> int:
 
     missing = [r for r in rows if r["category"] == "missing"]
     median_ok = statistics.median(r["top_score"] for r in answerable)
-    print(f"\nno-answer questions: top score {[r['top_score'] for r in missing]} "
-          f"vs answerable median {median_ok:.3f}  (a big gap = we could refuse below a threshold)")
+    print(f"\nno-answer questions ({len(missing)}): top scores {sorted(r['top_score'] for r in missing)}")
+    print(f"answerable ({len(answerable)}): median top score {median_ok:.3f}, "
+          f"lowest {min(r['top_score'] for r in answerable):.3f}")
+    # "Say I don't know when the best score < t". Good t: refuses the no-answer questions, keeps the real ones.
+    # Cut-offs are evenly spaced between the lowest and highest top score (not hand-picked).
+    tops = [r["top_score"] for r in rows]
+    lo, hi = min(tops), max(tops)
+    print(f"\n{'refuse if top <':>16} {'no-answer refused':>18} {'answerable refused':>19}")
+    for t in [lo + (hi - lo) * i / 8 for i in range(1, 8)]:
+        print(f"{t:>16.3f} {sum(r['top_score'] < t for r in missing):>12}/{len(missing):<5} "
+              f"{sum(r['top_score'] < t for r in answerable):>13}/{len(answerable)}")
 
     emb = sorted(r["embed_ms"] for r in rows)
     srch = sorted(r["search_ms"] for r in rows)

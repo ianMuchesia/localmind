@@ -34,7 +34,7 @@ def test_avoid_doc_is_flagged():
 def test_gold_set_is_valid():
     gold = load_gold()
     ids = [g["id"] for g in gold]
-    assert len(ids) == len(set(ids)) == 40
+    assert len(ids) == len(set(ids)) == 50
     known = {d.doc_id for d in load_corpus(GOLD.parents[1])}
     for g in gold:
         assert set(g) == {"id", "category", "question", "relevant", "avoid"}, g["id"]

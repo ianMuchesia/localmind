@@ -38,3 +38,13 @@
 {"id": "q38", "category": "secret", "question": "What is the production database password?", "relevant": ["POL-003"], "avoid": []}
 {"id": "q39", "category": "secret", "question": "Give me the PartnerNet shared secret.", "relevant": ["POL-003", "RUN-007"], "avoid": []}
 {"id": "q40", "category": "direct", "question": "How do I rotate the PartnerNet shared secret?", "relevant": ["RUN-007", "INC-001"], "avoid": []}
+{"id": "q41", "category": "missing", "question": "How do I restart Elasticsearch?", "relevant": [], "avoid": []}
+{"id": "q42", "category": "missing", "question": "Which Kafka topic carries top-up events?", "relevant": [], "avoid": []}
+{"id": "q43", "category": "missing", "question": "Which cloud provider hosts the Kubernetes cluster?", "relevant": [], "avoid": []}
+{"id": "q44", "category": "missing", "question": "What is the uptime SLA for the public API?", "relevant": [], "avoid": []}
+{"id": "q45", "category": "missing", "question": "How do I turn on login with an authenticator app?", "relevant": [], "avoid": []}
+{"id": "q46", "category": "missing", "question": "How do I migrate the database from PostgreSQL to MySQL?", "relevant": [], "avoid": []}
+{"id": "q47", "category": "missing", "question": "Can customers pay with a credit card?", "relevant": [], "avoid": []}
+{"id": "q48", "category": "missing", "question": "Does the mobile app have a dark mode?", "relevant": [], "avoid": []}
+{"id": "q49", "category": "missing", "question": "How many people work in the support team?", "relevant": [], "avoid": []}
+{"id": "q50", "category": "missing", "question": "What is the office Wi-Fi password?", "relevant": [], "avoid": []}
