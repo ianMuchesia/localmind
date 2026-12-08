@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass, replace
 from pathlib import Path
+
+from .secrets_scan import redact
+
+log = logging.getLogger(__name__)
 
 # Only these folders are searched. The README lists the trap answers: never index it.
 CORPUS_DIRS = ("documents", "incidents", "api-specifications")
@@ -81,9 +86,12 @@ def load_document(path: Path, root: Path) -> Document:
         meta, body = parse_front_matter(path.read_text(encoding="utf-8"))
     except IngestError as exc:
         raise IngestError(f"{path.name}: {exc}") from exc
+    body, rules = redact(clean(body))      # secrets never reach chunks, vectors or the DB
+    if rules:                               # log which doc and which rule - never the secret itself
+        log.warning("redacted secrets in %s (rules: %s)", meta["id"], ", ".join(rules))
     return Document(doc_id=meta["id"], title=meta["title"], doc_type=meta["type"],
                     version=int(meta["version"]), updated=meta["updated"], status=meta["status"],
-                    path=path.relative_to(root).as_posix(), body=clean(body),
+                    path=path.relative_to(root).as_posix(), body=body,
                     supersedes=tuple(s.strip() for s in meta.get("supersedes", "").split(",") if s.strip()))
 
 

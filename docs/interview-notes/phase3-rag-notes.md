@@ -153,7 +153,17 @@ ORDER BY embedding <=> :q LIMIT 5;
 - Two layers: cut-off for off-topic (cheap) + LLM told "answer only from the context, else say you don't know" (3.9).
 - Caveat: the cut-off was chosen on the same questions it is scored on → flattering; production: choose on one set, check on another.
 
+## 9e. Secrets — 8 Dec
+
+- Our docs only talk **about** secrets ("stored in Vault"), so q38/q39 can't leak a value. Real companies: people paste passwords into tickets and wikis.
+- **Stop it at ingestion**: once indexed, a secret is in the chunks, vectors, DB and backups. Checking only the LLM answer is too late.
+- `secrets_scan.redact()`: regex rules like gitleaks (name=value, password in a URL, private key block, AWS key) → value replaced with `[REDACTED:rule]`; log **doc id + rule, never the secret**.
+- Tested both ways: 5 fake secrets caught, normal sentences ("the token is valid for 60 minutes") untouched, real corpus = 0 alarms.
+- Limit: regex misses secrets with no pattern; loose rules → false alarms. Production: add an entropy check / a tool like gitleaks or trufflehog, and access control per document.
+
 ## 10. Interview lines
+
+- *"I scan for secrets at ingestion, before chunking and embedding. Once a password is in the vector DB, it's in every backup. The log says which document, never the value."*
 
 - *"A similarity threshold catches off-topic questions, but a near-topic one like 'migrate to MySQL' still scores high against our migrations doc. Scores measure topic, not whether the answer is there, so the final guard is the LLM grounded on the context."*
 
