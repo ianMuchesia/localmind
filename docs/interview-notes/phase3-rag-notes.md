@@ -109,9 +109,31 @@ ORDER BY embedding <=> :q LIMIT 5;
 - **A reranker scores relevance, not truth:** the old FAQ (labelled current) still beats the policy.
 - **Reranker scores can detect "no answer":** −4.6 / −0.01 vs 5.2 typical (search scores: 0.66 / 0.73 vs 0.77). Only 2 test questions → needs more.
 
+## 9b. Hybrid search (BM25 + vectors, merged with RRF) — measured 8 Dec
+
+- **BM25** = keyword score: rare words (high IDF) earn more, repeats give diminishing returns (k1 1.5), long chunks pushed down (b 0.75).
+- **RRF** merges two ranked lists using ranks only: points = 1/(60 + rank). Scores from BM25 and cosine are on different scales, so ranks are the fair common currency.
+- Trace: status filter → [vector ‖ BM25] → RRF top 20 → reranker top 5 → LLM.
+
+| Run (current-only, k=5) | hit@5 | MRR | lookalike MRR |
+|---|---|---|---|
+| vector | 0.97 | 0.89 | 0.90 |
+| BM25, no stop words | 0.97 | 0.79 | 0.84 |
+| hybrid, no stop words | 0.95 | 0.86 | **0.74** |
+| BM25 + stop words (NLTK list) | 0.97 | 0.79 | 0.85 |
+| hybrid + stop words | 0.97 | **0.89** | 0.87 |
+| hybrid + mmarco reranker (no stop words) | 1.00 | 0.95 | 1.00 (= vector + mmarco) |
+
+- **Why hybrid first made things worse:** (1) "4021" is in 12 chunks — docs that *warn* about look-alikes mention them, so it isn't rare; (2) without stop words, "what"/"does" earned points; "mean" (IDF 4.35) outweighed "4021" (2.74).
+- Stop words were the standard NLTK list, **not** tuned on the gold questions (tuning on the test = flattering numbers).
+- BM25 can't do synonyms: q10 "shop … paid" vs docs saying "merchant … webhook" → miss.
+- RRF top score is ~0.033 for everything → useless for "no answer" detection.
+- **Lesson:** hybrid is only as good as its BM25 half. On this corpus it ties vector search; the reranker gives the real gain.
+
 ## 10. Interview lines
 
-- *"Plain vector search found related content but failed on exact codes and outdated docs, so I added keyword search for codes and a metadata filter for status, and measured both against a gold set."*
+- *"I expected hybrid search to fix look-alike error codes. Measured, it made them worse, MRR 0.90 to 0.74, because filler words scored and the code wasn't actually rare in my corpus. Standard stop words brought it back to a tie. The reranker was what actually helped."*
+- *"Plain vector search found related content but failed on outdated docs, so I added a metadata filter for status and measured it against a gold set."*
 - *"In production I'd use pgvector or Qdrant. They all use HNSW, IVF and quantization inside. I learned those with FAISS, so I can tune any of them."*
 - *"I evaluate retrieval separately from generation: precision, recall@k and MRR on a gold question set."*
 - *"Embedding cost grows with tokens, not chunk count. And at small scale, embedding the query costs more than the search itself."*

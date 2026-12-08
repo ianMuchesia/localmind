@@ -20,8 +20,10 @@ from pathlib import Path
 
 import numpy as np
 
+from .bm25 import BM25
 from .embed_corpus import load_embeddings
 from .embeddings import EmbedError, embed
+from .hybrid import rrf
 from .rerank import CrossEncoderReranker, rerank
 from .search import top_k
 
@@ -30,7 +32,9 @@ GOLD = ROOT.parent / "synthetic-enterprise-data" / "evaluation-dataset" / "gold.
 RESULTS = ROOT / "results"
 CATEGORIES = ["direct", "lookalike", "code", "similar-incident", "outdated", "contradiction", "secret"]
 
-Retriever = Callable[[np.ndarray, int], list[tuple[str, float, str]]]   # (vector, k) -> [(doc_id, score, text)]
+POOL = 20   # hybrid: how many results each search (vector, keyword) gives before fusing
+# (question text, question vector, k) -> [(doc_id, score, chunk text)], best first
+Retriever = Callable[[str, np.ndarray, int], list[tuple[str, float, str]]]
 
 
 def load_gold(path: Path = GOLD) -> list[dict]:
@@ -49,14 +53,24 @@ def score(retrieved: list[str], relevant: list[str], avoid: list[str]) -> dict:
     }
 
 
-def brute_retriever(strategy: str, current_only: bool) -> Retriever:
+def brute_retriever(strategy: str, current_only: bool, mode: str = "vector") -> Retriever:
+    """mode: 'vector' (embeddings), 'bm25' (keywords) or 'hybrid' (both, fused with RRF)."""
     vectors, chunks = load_embeddings(strategy)
     if current_only:                                               # filter BEFORE searching
         keep = [i for i, c in enumerate(chunks) if c["metadata"]["status"] == "current"]
         vectors, chunks = vectors[keep], [chunks[i] for i in keep]
+    bm25 = BM25([c["text"] for c in chunks]) if mode != "vector" else None
 
-    def run(q: np.ndarray, k: int) -> list[tuple[str, float, str]]:
-        return [(chunks[i]["doc_id"], s, chunks[i]["text"]) for i, s in top_k(q, vectors, k)]
+    def run(question: str, q: np.ndarray, k: int) -> list[tuple[str, float, str]]:
+        if mode == "vector":
+            hits = top_k(q, vectors, k)
+        elif mode == "bm25":
+            hits = bm25.top_k(question, k)
+        else:
+            by_meaning = [i for i, _ in top_k(q, vectors, max(k, POOL))]
+            by_words = [i for i, _ in bm25.top_k(question, max(k, POOL))]
+            hits = rrf([by_meaning, by_words], k)
+        return [(chunks[i]["doc_id"], s, chunks[i]["text"]) for i, s in hits]
     return run
 
 
@@ -65,7 +79,7 @@ def pg_retriever(strategy: str, current_only: bool) -> Retriever:
     from .pg_store import DSN, search
     conn = psycopg.connect(DSN, connect_timeout=5)
 
-    def run(q: np.ndarray, k: int) -> list[tuple[str, float, str]]:
+    def run(question: str, q: np.ndarray, k: int) -> list[tuple[str, float, str]]:
         return [(h["chunk_id"].split("#")[0], h["score"], h["content"])
                 for h in search(conn, strategy, q, k, current_only)]
     return run
@@ -86,6 +100,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--backend", default="brute", choices=["brute", "pg"])
     p.add_argument("-k", type=int, default=5)
     p.add_argument("--current-only", action="store_true", help="skip superseded documents")
+    p.add_argument("--retrieval", default="vector", choices=["vector", "bm25", "hybrid"],
+                   help="embeddings, keywords, or both fused with RRF (brute backend only)")
     p.add_argument("--rerank", default="none", choices=["none", "minilm", "mmarco"],
                    help="re-order the search results with a local cross-encoder")
     p.add_argument("--candidates", type=int, default=20, help="how many search results the reranker reads")
@@ -93,8 +109,12 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     gold = load_gold()
-    make = brute_retriever if args.backend == "brute" else pg_retriever
-    run = make(args.strategy, args.current_only)
+    if args.backend == "pg" and args.retrieval != "vector":
+        p.error("--retrieval bm25/hybrid needs --backend brute")
+    if args.backend == "brute":
+        run = brute_retriever(args.strategy, args.current_only, args.retrieval)
+    else:
+        run = pg_retriever(args.strategy, args.current_only)
     reranker = CrossEncoderReranker(args.rerank) if args.rerank != "none" else None
     try:
         embed(["warm up"], "query")                                # first call loads the model: don't time it
@@ -103,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
             t0 = time.perf_counter()
             q = embed([g["question"]], "query")[0]
             t1 = time.perf_counter()
-            found = run(q, args.candidates if reranker else args.k)
+            found = run(g["question"], q, args.candidates if reranker else args.k)
             t2 = time.perf_counter()
             if reranker:                                           # re-read the candidates, keep the best k
                 found = rerank(reranker, g["question"], found, args.k)
@@ -119,7 +139,8 @@ def main(argv: list[str] | None = None) -> int:
 
     k = args.k
     answerable = [r for r in rows if r["relevant"]]
-    print(f"\nbackend={args.backend} strategy={args.strategy} k={k} current_only={args.current_only} "
+    print(f"\nbackend={args.backend} retrieval={args.retrieval} strategy={args.strategy} k={k} "
+          f"current_only={args.current_only} "
           f"rerank={args.rerank}{f' (of {args.candidates})' if reranker else ''} "
           f"questions={len(rows)}\n")
     print(f"{'category':18} {'n':>3} {'hit@'+str(k):>7} {'MRR':>6} {'P@'+str(k):>6}")
@@ -155,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.no_save:
         RESULTS.mkdir(exist_ok=True)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
-        name = f"eval-{stamp}-{args.backend}-{args.strategy}{'-current' if args.current_only else ''}{'-rr-' + args.rerank if reranker else ''}.json"
+        name = f"eval-{stamp}-{args.backend}-{args.retrieval}-{args.strategy}{'-current' if args.current_only else ''}{'-rr-' + args.rerank if reranker else ''}.json"
         out = {"config": vars(args), "summary": summarise(answerable), "rows": rows}
         (RESULTS / name).write_text(json.dumps(out, indent=1), encoding="utf-8")
         print(f"\nsaved results/{name}")
