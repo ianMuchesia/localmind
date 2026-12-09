@@ -59,6 +59,7 @@ class Run:
     run_id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
     state: State = State.RECEIVED
     trace: list[Step] = field(default_factory=list)
+    data: dict = field(default_factory=dict)   # what the steps produce: task type, plan, evidence, answer
     
     
     

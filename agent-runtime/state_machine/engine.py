@@ -1,0 +1,73 @@
+"""The engine: walks the states, calling one handler per state, with a time limit, retries and failure handling.
+
+A handler does the work of ONE state (classify, retrieve, ...) and SUGGESTS the next state.
+The engine checks that suggestion against the rules (Run.move) - the handler/LLM never decides alone.
+"""
+
+
+
+from __future__ import annotations
+
+
+import logging
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as StepTimeout
+
+from .states import Run, State, TransitionError
+
+log = logging.getLogger(__name__)
+
+
+
+Handler = Callable[[Run], tuple[State, str]]   # does one state's work -> (next state, why)
+TIMEOUT_S = 120.0   # per step (a CPU LLM answer can take ~50 s)
+RETRIES = 1         # a step that crashes or times out is tried once more, then the run fails
+
+class Engine:
+    def __init__(self, handlers: dict[State, Handler], timeout_s: float = TIMEOUT_S,
+                 retries: int = RETRIES) -> None:
+        self.handlers = handlers
+        self.timeout_s = timeout_s
+        self.retries = retries
+
+    def _call(self, handler: Handler, run: Run) -> tuple[State, str]:
+        """Run one handler with a time limit. Python can't kill a thread: on timeout it is abandoned."""
+        pool = ThreadPoolExecutor(max_workers=1)
+        try:
+            return pool.submit(handler, run).result(timeout=self.timeout_s)
+        finally:
+            pool.shutdown(wait=False)
+
+    def run(self, request: str) -> Run:
+        run = Run(request)
+        log.info("run %s received", run.run_id)
+        run.move(State.CLASSIFY, "request received")
+        while not run.finished:
+            state = run.state
+            handler = self.handlers.get(state)
+            if handler is None:
+                run.move(State.FAILED, f"no handler for {state.value}")
+                break
+            error = ""
+            for attempt in range(1 + self.retries):
+                try:
+                    to, reason = self._call(handler, run)
+                    error = ""
+                    break
+                except StepTimeout:
+                    error = f"{state.value} timed out after {self.timeout_s:g} s"
+                except Exception as exc:                      # a bug in the step, or a tool that is down
+                    error = f"{state.value} raised {type(exc).__name__}: {exc}"
+                log.warning("run %s attempt %d failed: %s", run.run_id, attempt + 1, error)
+            if error:
+                run.move(State.FAILED, error)
+                break
+            try:
+                run.move(to, reason)                          # the RULES decide, not the handler
+            except TransitionError as exc:
+                run.move(State.FAILED, f"refused: {exc}")
+        log.info("run %s finished: %s", run.run_id, run.state.value)
+        return run
+
+
