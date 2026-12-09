@@ -34,6 +34,13 @@ def test_citations_found_and_made_up_ones_flagged():
     assert fake == ["RUN-099"]                       # never given to the model
 
 
+def test_several_ids_in_one_bracket():
+    cited, fake = check_citations("Limit is 300 [API-011, INC-011]. Fixed [INC-011, POL-014 title].",
+                                  ["API-011", "INC-011"])
+    assert cited == ["API-011", "INC-011", "POL-014"]
+    assert fake == ["POL-014"]
+
+
 def test_no_citations():
     assert check_citations(DONT_KNOW, ["RUN-017"]) == ([], [])
 

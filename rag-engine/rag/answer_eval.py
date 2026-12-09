@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 
 from .embeddings import EmbedError
 from .evaluate import RESULTS, load_gold
-from .generate import LLM, MIN_COSINE, RAG, Answer, LLMError
+from .generate import LLM, MIN_COSINE, RAG, Answer, LLMError, check_citations
 
 
 def grade(g: dict, a: Answer) -> dict:
@@ -67,13 +67,47 @@ def gpu_name() -> str:
         return "cpu"
 
 
+def report(rows: list[dict], gpu: str) -> dict:
+    s = summarise(rows)
+    print(f"\nmodel {LLM}  gpu {gpu}  gate cosine {MIN_COSINE}  questions {len(rows)}\n")
+    print(f"answerable {s['answerable']}: cites a correct doc {s['cites_relevant']} | "
+          f"said I don't know {s['answerable_said_dont_know']} (gate {s['answerable_refused_by_gate']}) | "
+          f"answered without any citation {s['answerable_no_citation']}")
+    print(f"no-answer  {s['no_answer']}: said I don't know {s['no_answer_said_dont_know']} "
+          f"(gate {s['no_answer_refused_by_gate']}, LLM {s['no_answer_said_dont_know'] - s['no_answer_refused_by_gate']})")
+    print(f"cited an outdated/contradicting doc: {s['cites_avoid_doc']}   made-up citations: {s['made_up_citations']}")
+    print(f"LLM calls {s['llm_calls']}: p50 {s['llm_s_p50']:.1f} s  p95 {s['llm_s_p95']:.1f} s  "
+          f"median {s['tokens_per_s_median']:.1f} tokens/s")
+    for r in rows:
+        if r["fake_citations"]:
+            print(f"   made up in {r['id']}: {r['fake_citations']}  (given {r['sources']})")
+    return s
+
+
+def regrade(path: str) -> int:
+    """Apply the current grading rules to answers saved earlier (e.g. after fixing a grader bug)."""
+    with open(path, encoding="utf-8") as f:
+        saved = json.load(f)
+    gold = {g["id"]: g for g in load_gold()}
+    rows = []
+    for r in saved["rows"]:
+        cited, fake = check_citations(r["answer"], r["sources"])
+        a = Answer(r["answer"], r["sources"], cited, fake, r["gate"], r["top_cosine"], r["llm_s"], r["tokens_per_s"])
+        rows.append(grade(gold[r["id"]], a))
+    report(rows, saved["config"]["gpu"])
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="answer_eval")
     p.add_argument("--limit", type=int, default=0, help="only the first N questions (0 = all)")
     p.add_argument("--label", default="local", help="machine label for the results file (no hostnames)")
     p.add_argument("--no-save", action="store_true")
+    p.add_argument("--regrade", metavar="FILE", help="grade the answers saved in FILE again (no LLM calls)")
     args = p.parse_args(argv)
 
+    if args.regrade:
+        return regrade(args.regrade)
     gold = load_gold()[: args.limit or None]
     rag = RAG()
     rows = []
@@ -88,18 +122,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"failed: {exc}", file=sys.stderr)
         return 1
 
-    s = summarise(rows)
     gpu = gpu_name()
-    print(f"\nmodel {LLM}  gpu {gpu}  gate cosine {MIN_COSINE}  questions {len(rows)}\n")
-    print(f"answerable {s['answerable']}: cites a correct doc {s['cites_relevant']} | "
-          f"said I don't know {s['answerable_said_dont_know']} (gate {s['answerable_refused_by_gate']}) | "
-          f"answered without any citation {s['answerable_no_citation']}")
-    print(f"no-answer  {s['no_answer']}: said I don't know {s['no_answer_said_dont_know']} "
-          f"(gate {s['no_answer_refused_by_gate']}, LLM {s['no_answer_said_dont_know'] - s['no_answer_refused_by_gate']})")
-    print(f"cited an outdated/contradicting doc: {s['cites_avoid_doc']}   made-up citations: {s['made_up_citations']}")
-    print(f"LLM calls {s['llm_calls']}: p50 {s['llm_s_p50']:.1f} s  p95 {s['llm_s_p95']:.1f} s  "
-          f"median {s['tokens_per_s_median']:.1f} tokens/s")
-
+    s = report(rows, gpu)
     if not args.no_save:
         RESULTS.mkdir(exist_ok=True)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")

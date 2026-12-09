@@ -26,7 +26,8 @@ from .evaluate import brute_retriever
 LLM = os.environ.get("LLM_MODEL", "qwen2.5:3b")
 MIN_COSINE = 0.66   # measured in 3.8c: refuses 8/12 no-answer questions, 0/38 real ones
 DONT_KNOW = "I don't know based on the documents."
-_CITE = re.compile(r"\[([A-Z]+-\d+)\]")
+_BRACKET = re.compile(r"\[([^\]]*)\]")       # [ ... ]
+_DOC_ID = re.compile(r"\b[A-Z]+-\d+\b")       # API-010 (the model also writes [INC-011, RUN-014])
 
 SYSTEM = f"""You answer questions for engineers and support staff using ONLY the sources given.
 Rules:
@@ -62,7 +63,7 @@ def build_prompt(question: str, found: list[tuple[str, float, str]], meta: dict[
 
 def check_citations(text: str, given: list[str]) -> tuple[list[str], list[str]]:
     """(ids the answer cites, ids it cites that we never gave it)."""
-    cited = list(dict.fromkeys(_CITE.findall(text)))
+    cited = list(dict.fromkeys(i for inside in _BRACKET.findall(text) for i in _DOC_ID.findall(inside)))
     return cited, [c for c in cited if c not in given]
 
 

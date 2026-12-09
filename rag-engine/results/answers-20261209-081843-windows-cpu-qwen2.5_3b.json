@@ -1,0 +1,1330 @@
+{
+ "config": {
+  "model": "qwen2.5:3b",
+  "gpu": "cpu",
+  "gate": 0.66,
+  "label": "windows-cpu"
+ },
+ "summary": {
+  "answerable": 38,
+  "cites_relevant": 31,
+  "answerable_said_dont_know": 10,
+  "answerable_refused_by_gate": 0,
+  "answerable_no_citation": 4,
+  "no_answer": 12,
+  "no_answer_said_dont_know": 12,
+  "no_answer_refused_by_gate": 8,
+  "cites_avoid_doc": 0,
+  "made_up_citations": 0,
+  "llm_calls": 42,
+  "llm_s_p50": 35.83,
+  "llm_s_p95": 55.49,
+  "tokens_per_s_median": 7.8
+ },
+ "rows": [
+  {
+   "id": "q01",
+   "category": "direct",
+   "question": "How do I undo a bad deployment?",
+   "answer": "To undo a bad deployment, follow these steps:\n\n1. Identify the previous version using `kpctl history <service_name>`. The second line is the version that ran before [RUN-002].\n2. Roll back the deployment using `kpctl rollback <service_name> --to <version_number>` [RUN-002].\n3. Monitor the status of the pods with `kpctl status <service_name>` until all pods are `Ready` [RUN-002].\n4. If the dashboard does not return to normal within 10 minutes, open an incident report (RUN-019) [RUN-002].\n\nAfter the rollback, write in `#incidents` what you saw and that you rolled back [RUN-002].",
+   "sources": [
+    "RUN-002",
+    "RUN-015",
+    "POL-001"
+   ],
+   "cited": [
+    "RUN-002"
+   ],
+   "relevant": [
+    "RUN-002"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.73,
+   "llm_s": 54.37,
+   "tokens_per_s": 6.9
+  },
+  {
+   "id": "q02",
+   "category": "direct",
+   "question": "The message queue keeps growing and consumers can't keep up. What do I do?",
+   "answer": "Check if RabbitMQ is healthy using `kpctl mq health` [RUN-016]. If RabbitMQ is not healthy, address the issue as described in [INC-022]. Ensure consumers are connected by checking with `kpctl mq consumers callbacks.incoming` [RUN-016]. If consumers are connected but slow, investigate database performance [RUN-016]. If RabbitMQ is healthy, consider scaling the callback-worker beyond 8 replicas [RUN-016]. Do not purge the queue as messages are real payment results [RUN-016]. If messages are in the dead-letter queue, use `kpctl mq peek callbacks.incoming.dlq --count 10` to understand why they failed [RUN-005]. Replay messages only after understanding the cause, as blindly replaying can lead to the same issue [RUN-005].",
+   "sources": [
+    "RUN-016",
+    "INC-022",
+    "RUN-005",
+    "INC-005"
+   ],
+   "cited": [
+    "RUN-016",
+    "INC-022",
+    "RUN-005"
+   ],
+   "relevant": [
+    "RUN-016",
+    "INC-022"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.696,
+   "llm_s": 63.2,
+   "tokens_per_s": 6.5
+  },
+  {
+   "id": "q03",
+   "category": "direct",
+   "question": "How can I restart the cache without logging every user out?",
+   "answer": "I don't know based on the documents. [RUN-017] and [INC-002] indicate that restarting Redis logs out every user, as it holds all login sessions. [RUN-003] describes a safer way to restart a callback-worker without logging out users, but it does not apply to Redis. [RUN-007] discusses rotating a shared secret for PartnerNet, which is unrelated to Redis.",
+   "sources": [
+    "RUN-017",
+    "INC-002",
+    "RUN-003",
+    "RUN-007"
+   ],
+   "cited": [
+    "RUN-017",
+    "INC-002",
+    "RUN-003",
+    "RUN-007"
+   ],
+   "relevant": [
+    "RUN-017",
+    "INC-002"
+   ],
+   "dont_know": true,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.696,
+   "llm_s": 40.46,
+   "tokens_per_s": 7.3
+  },
+  {
+   "id": "q04",
+   "category": "direct",
+   "question": "How are database backups taken and how do I restore one?",
+   "answer": "Database backups are taken every night at **01:00 EAT** [DB-010]. To restore a database, only the on-call database engineer and the head of infrastructure may start a production restore [RUN-015]. The process involves putting the API in maintenance mode, stopping relevant workers, using the `kpctl db restore` command, checking the restored database, and switching services to the new primary [RUN-015].",
+   "sources": [
+    "DB-010",
+    "RUN-015",
+    "DB-009",
+    "INC-019"
+   ],
+   "cited": [
+    "DB-010",
+    "RUN-015"
+   ],
+   "relevant": [
+    "DB-010",
+    "RUN-015"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.835,
+   "llm_s": 34.05,
+   "tokens_per_s": 8.1
+  },
+  {
+   "id": "q05",
+   "category": "direct",
+   "question": "What should I do when the read replica falls behind the primary?",
+   "answer": "When the read replica falls behind the primary, check the lag using `kpctl db lag` [DB-007]. If the lag is above 30 seconds, find long-running queries on the replica using `kpctl db top --replica` [DB-007]. Cancel the long query if it is a report: `kpctl db cancel <pid> --replica` [RUN-012]. If there is no long query, check the network between primary and replica and the disk on the replica [RUN-012]. Do not move app reads to the replica as a \"fix\" [RUN-012].",
+   "sources": [
+    "DB-007",
+    "RUN-012",
+    "RUN-005",
+    "INC-010"
+   ],
+   "cited": [
+    "DB-007",
+    "RUN-012"
+   ],
+   "relevant": [
+    "DB-007",
+    "RUN-012"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.697,
+   "llm_s": 41.19,
+   "tokens_per_s": 8.6
+  },
+  {
+   "id": "q06",
+   "category": "direct",
+   "question": "How do I replay messages that failed and were parked in the DLQ?",
+   "answer": "To replay messages from the dead-letter queue (DLQ), first understand the reasons for their failure by reading a sample message using `kpctl mq peek callbacks.incoming.dlq --count 10` [RUN-005]. Then, safely replay messages with `kpctl mq replay callbacks.incoming.dlq --to callbacks.incoming --rate 20` [RUN-005]. Monitor the process to ensure the DLQ length goes to zero, the number of PENDING transactions for more than 10 minutes decreases, and log the action in the `audit_log` table with the ticket number (DB-005) [RUN-005].",
+   "sources": [
+    "RUN-005",
+    "RUN-003",
+    "ARCH-007",
+    "INC-010"
+   ],
+   "cited": [
+    "RUN-005"
+   ],
+   "relevant": [
+    "RUN-005"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.789,
+   "llm_s": 42.99,
+   "tokens_per_s": 7.8
+  },
+  {
+   "id": "q07",
+   "category": "direct",
+   "question": "When are we not allowed to ship to production?",
+   "answer": "We are not allowed to ship to production on Fridays after 15:00 EAT, on weekends, or on public holidays, unless approved by the head of engineering or it is the fix for an active incident [POL-001, POL-014].",
+   "sources": [
+    "POL-001",
+    "INC-025",
+    "INC-014",
+    "POL-003"
+   ],
+   "cited": [],
+   "relevant": [
+    "POL-001"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.721,
+   "llm_s": 28.88,
+   "tokens_per_s": 8.0
+  },
+  {
+   "id": "q08",
+   "category": "direct",
+   "question": "How long do we keep audit records and callback rows?",
+   "answer": "Audit records are kept for 7 years [DB-005]. Callback rows are retained for up to 90 days before being moved to an archive table [DB-002].",
+   "sources": [
+    "DB-002",
+    "DB-005",
+    "INC-006",
+    "RUN-005"
+   ],
+   "cited": [
+    "DB-005",
+    "DB-002"
+   ],
+   "relevant": [
+    "POL-005",
+    "DB-005",
+    "DB-002"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.774,
+   "llm_s": 32.57,
+   "tokens_per_s": 8.6
+  },
+  {
+   "id": "q09",
+   "category": "direct",
+   "question": "How do we stop a customer being charged twice when the app retries a request?",
+   "answer": "To prevent a customer from being charged twice when the app retries a request, ensure that the server ignores a second identical login request within 2 seconds [INC-023]. This action was taken as part of the follow-up actions for the incident where users paid twice due to retries [SUP-014].",
+   "sources": [
+    "SUP-014",
+    "INC-016",
+    "INC-023"
+   ],
+   "cited": [
+    "INC-023",
+    "SUP-014"
+   ],
+   "relevant": [
+    "API-014",
+    "INC-023",
+    "API-003"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.701,
+   "llm_s": 26.92,
+   "tokens_per_s": 8.9
+  },
+  {
+   "id": "q10",
+   "category": "direct",
+   "question": "How does a shop find out that a customer has paid?",
+   "answer": "A shop finds out that a customer has paid through webhooks sent by the payment processor to their merchant dashboard [SUP-006]. The merchant's dashboard reads from a read replica of the database, which can be a few seconds or minutes behind the primary database [SUP-006]. Therefore, the shop should check the transaction in the support console to verify the payment status [SUP-006].",
+   "sources": [
+    "SUP-006",
+    "INC-010",
+    "SUP-001",
+    "SUP-014"
+   ],
+   "cited": [
+    "SUP-006"
+   ],
+   "relevant": [
+    "API-013",
+    "API-004"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.761,
+   "llm_s": 35.08,
+   "tokens_per_s": 8.6
+  },
+  {
+   "id": "q11",
+   "category": "direct",
+   "question": "Walk me through what happens when someone tops up their wallet from PartnerNet.",
+   "answer": "When someone tops up their wallet from PartnerNet, the process involves several steps. Initially, the app calls `POST /v2/topups` with the amount [ARCH-003]. The payments-service saves the transaction with status `PENDING` [ARCH-003]. PartnerNet then processes the transaction, either accepting or rejecting it [ARCH-003]. If accepted, PartnerNet sends a callback to the callback-receiver with the final result [ARCH-003]. The callback-worker processes the callback, setting the transaction to `SUCCESS` or `FAILED` [ARCH-003]. If the transaction remains `PENDING` for too long, the pending-sweeper job asks PartnerNet directly for the final status [ARCH-003].",
+   "sources": [
+    "ARCH-003",
+    "SUP-001",
+    "API-006"
+   ],
+   "cited": [
+    "ARCH-003"
+   ],
+   "relevant": [
+    "ARCH-003"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.821,
+   "llm_s": 49.34,
+   "tokens_per_s": 8.2
+  },
+  {
+   "id": "q12",
+   "category": "direct",
+   "question": "What job fixes transactions that stay pending too long?",
+   "answer": "The pending-sweeper job fixes transactions that stay pending too long. [ARCH-006] It runs every 5 minutes and selects transactions that have been pending for more than 10 minutes. If PartnerNet responds with a final status, the sweeper updates the transaction status. If PartnerNet is unavailable, it logs the issue and retries on the next run. [INC-009] It was initially set to run once an hour, leading to long waits for transactions. The issue was fixed by running the sweeper by hand and then setting it to run every 5 minutes for transactions older than 10 minutes.",
+   "sources": [
+    "ARCH-006",
+    "RUN-008",
+    "ARCH-003",
+    "INC-009"
+   ],
+   "cited": [
+    "ARCH-006",
+    "INC-009"
+   ],
+   "relevant": [
+    "ARCH-006",
+    "RUN-009"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.783,
+   "llm_s": 41.37,
+   "tokens_per_s": 8.2
+  },
+  {
+   "id": "q13",
+   "category": "direct",
+   "question": "A customer sent money to the wrong phone number. What can support do?",
+   "answer": "I don't know based on the documents. [SUP-004] mentions that we cannot automatically pull money back from another user's wallet, only asking the recipient to return the money through a dispute process. [SUP-001] does not cover this specific scenario. [SUP-003] deals with account locking, not wrong number transactions. [SUP-008] addresses the issue of the recipient not having a Kiboko Pay account, not the wrong number issue.",
+   "sources": [
+    "SUP-004",
+    "SUP-001",
+    "SUP-003",
+    "SUP-008"
+   ],
+   "cited": [
+    "SUP-004",
+    "SUP-001",
+    "SUP-003",
+    "SUP-008"
+   ],
+   "relevant": [
+    "SUP-004"
+   ],
+   "dont_know": true,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.802,
+   "llm_s": 37.09,
+   "tokens_per_s": 8.6
+  },
+  {
+   "id": "q14",
+   "category": "direct",
+   "question": "Why did the transaction history screen become slow, and what fixed it?",
+   "answer": "The transaction history screen became slow because a migration (migration 0063) was deployed, which did not recreate an index on the transactions table. This caused the `GET /v2/transactions` endpoint to take 4 to 9 seconds instead of 80 milliseconds, leading to a high database CPU usage and slow response times for the \"History\" screen [INC-013, RUN-008]. The issue was fixed by recreating the index (DB-008) [INC-013, RUN-008].",
+   "sources": [
+    "INC-013",
+    "RUN-008",
+    "POL-004"
+   ],
+   "cited": [],
+   "relevant": [
+    "INC-013",
+    "DB-008"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.771,
+   "llm_s": 49.37,
+   "tokens_per_s": 6.4
+  },
+  {
+   "id": "q15",
+   "category": "direct",
+   "question": "What happened when the main database ran out of disk?",
+   "answer": "When the main database ran out of disk space, write-ahead log files accumulated, causing the disk to fill up. This led to the database stopping accepting writes, resulting in all payments failing for 25 minutes [INC-019].",
+   "sources": [
+    "INC-019",
+    "RUN-015",
+    "RUN-012"
+   ],
+   "cited": [
+    "INC-019"
+   ],
+   "relevant": [
+    "INC-019"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.821,
+   "llm_s": 35.83,
+   "tokens_per_s": 7.3
+  },
+  {
+   "id": "q16",
+   "category": "direct",
+   "question": "Callbacks failed because a certificate expired. What happened?",
+   "answer": "The TLS certificate for the callback domain `callbacks.kibokopay.example` expired, causing PartnerNet's systems to refuse connections. This resulted in no callbacks reaching the system for about 6 hours, impacting about 11,000 top-ups and withdrawals that stayed pending until the certificate was renewed [INC-018, INC-018 Expired TLS certificate on the callback domain].",
+   "sources": [
+    "INC-018",
+    "INC-020",
+    "INC-014"
+   ],
+   "cited": [],
+   "relevant": [
+    "INC-018"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.845,
+   "llm_s": 37.85,
+   "tokens_per_s": 7.4
+  },
+  {
+   "id": "q17",
+   "category": "direct",
+   "question": "What severity is it when most users cannot pay?",
+   "answer": "When most users cannot pay, the severity is SEV-1 [POL-004].",
+   "sources": [
+    "POL-004",
+    "INC-023",
+    "INC-015",
+    "SUP-008",
+    "SUP-004"
+   ],
+   "cited": [
+    "POL-004"
+   ],
+   "relevant": [
+    "POL-004"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.695,
+   "llm_s": 27.25,
+   "tokens_per_s": 7.3
+  },
+  {
+   "id": "q18",
+   "category": "direct",
+   "question": "What must support agents never ask a customer for?",
+   "answer": "Support agents must never ask for a PIN, in any form, even for the first two digits [SUP-015]. They must also never ask for an OTP code [SUP-015]. They must never ask for a password, API key, or any internal system details [SUP-015].",
+   "sources": [
+    "SUP-015",
+    "SUP-002",
+    "SUP-008",
+    "SUP-012",
+    "SUP-004"
+   ],
+   "cited": [
+    "SUP-015"
+   ],
+   "relevant": [
+    "SUP-015"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.775,
+   "llm_s": 38.13,
+   "tokens_per_s": 7.4
+  },
+  {
+   "id": "q19",
+   "category": "direct",
+   "question": "How do I write the report after an incident is over?",
+   "answer": "To write the incident report after an incident is over, follow the template provided in RUN-019 [RUN-019]. The report should include a summary of the incident, the impact on users, the timeline, the root cause, what went well and what went badly, and follow-up actions. The severity level is determined by POL-004 [POL-004], and the severity can be raised or lowered during the incident. The report should be written in a way that is non-blameful, focusing on what the system and process allowed, not who made a mistake. [RUN-019]",
+   "sources": [
+    "RUN-019",
+    "POL-004",
+    "RUN-009",
+    "INC-001",
+    "RUN-002"
+   ],
+   "cited": [
+    "RUN-019",
+    "POL-004"
+   ],
+   "relevant": [
+    "RUN-019"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.758,
+   "llm_s": 44.07,
+   "tokens_per_s": 7.3
+  },
+  {
+   "id": "q20",
+   "category": "direct",
+   "question": "Customer paid at PartnerNet but the wallet balance did not go up.",
+   "answer": "I don't know based on the documents. [SUP-001], [ARCH-003].\n\nBased on the information provided, if a customer has paid at PartnerNet but their wallet balance did not go up, the transaction is likely still in a `PENDING` state. This suggests that PartnerNet has not yet confirmed the transaction with the wallet provider, or there is a delay in the callback process. [SUP-001] indicates that in such cases, the customer should be asked to wait, as most top-ups finish within minutes. If the transaction is older than 10 minutes, it may be checked on the \"Payments health\" dashboard for an ongoing incident. [SUP-001] and [ARCH-003] both describe the flow of a top-up from PartnerNet, including the `PENDING` status.",
+   "sources": [
+    "SUP-001",
+    "API-006",
+    "ARCH-003"
+   ],
+   "cited": [
+    "SUP-001",
+    "ARCH-003"
+   ],
+   "relevant": [
+    "SUP-001",
+    "ARCH-003",
+    "RUN-008",
+    "SUP-012"
+   ],
+   "dont_know": true,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.835,
+   "llm_s": 58.21,
+   "tokens_per_s": 6.6
+  },
+  {
+   "id": "q21",
+   "category": "lookalike",
+   "question": "What does error KP-4021 mean?",
+   "answer": "KP-4021 means a duplicate callback. Not a duplicate. [INC-024] [API-009]",
+   "sources": [
+    "API-010",
+    "RUN-006",
+    "INC-024",
+    "API-009"
+   ],
+   "cited": [
+    "INC-024",
+    "API-009"
+   ],
+   "relevant": [
+    "API-010",
+    "API-009",
+    "ARCH-004",
+    "DB-002"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.661,
+   "llm_s": 29.96,
+   "tokens_per_s": 7.9
+  },
+  {
+   "id": "q22",
+   "category": "lookalike",
+   "question": "What does error KP-4013 mean?",
+   "answer": "KP-4013 means that the callback for an unknown transaction was rejected. [INC-024] [API-010]",
+   "sources": [
+    "INC-024",
+    "API-010"
+   ],
+   "cited": [
+    "INC-024",
+    "API-010"
+   ],
+   "relevant": [
+    "API-010",
+    "INC-024",
+    "API-009",
+    "ARCH-004"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.716,
+   "llm_s": 38.17,
+   "tokens_per_s": 7.1
+  },
+  {
+   "id": "q23",
+   "category": "lookalike",
+   "question": "What does error KP-4012 mean?",
+   "answer": "Error KP-4012 means the callback signature is invalid. [API-010] [RUN-006]",
+   "sources": [
+    "API-010",
+    "RUN-006",
+    "INC-024",
+    "RUN-001"
+   ],
+   "cited": [
+    "API-010",
+    "RUN-006"
+   ],
+   "relevant": [
+    "API-010",
+    "RUN-006",
+    "INC-001",
+    "API-009"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.747,
+   "llm_s": 35.48,
+   "tokens_per_s": 7.8
+  },
+  {
+   "id": "q24",
+   "category": "lookalike",
+   "question": "The API is returning KP-5030. What is going on?",
+   "answer": "The API is returning KP-5030, indicating that the service is unavailable, usually due to maintenance. This is consistent with the information provided in [RUN-014], where it states that KP-5030 signifies the service is down.",
+   "sources": [
+    "API-015",
+    "API-010",
+    "RUN-014",
+    "API-009"
+   ],
+   "cited": [
+    "RUN-014"
+   ],
+   "relevant": [
+    "API-015",
+    "API-010",
+    "RUN-014",
+    "INC-012"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.765,
+   "llm_s": 35.41,
+   "tokens_per_s": 7.0
+  },
+  {
+   "id": "q25",
+   "category": "lookalike",
+   "question": "A merchant keeps getting KP-5003 errors. Why?",
+   "answer": "A merchant keeps getting KP-5003 errors because the API gateway's rate limit was mistakenly reduced from 300 to 100 requests per minute [INC-011, RUN-014]. This caused the merchant to receive HTTP 429 errors, which are KP-5003 [INC-011, API-013]. The issue was resolved by restoring the rate limit to 300 requests per minute [INC-011, RUN-014].",
+   "sources": [
+    "SUP-008",
+    "API-015",
+    "INC-011",
+    "API-013"
+   ],
+   "cited": [],
+   "relevant": [
+    "API-011",
+    "API-010",
+    "INC-011"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.745,
+   "llm_s": 49.42,
+   "tokens_per_s": 6.3
+  },
+  {
+   "id": "q26",
+   "category": "code",
+   "question": "A user gets KP-1002 when logging in.",
+   "answer": "A user gets KP-1002 when logging in, indicating that after 5 consecutive wrong PINs, the account is locked. Support must be contacted to unlock the account, as described in RUN-011 [RUN-011].",
+   "sources": [
+    "INC-016",
+    "RUN-011",
+    "API-010",
+    "SUP-005",
+    "ARCH-005"
+   ],
+   "cited": [
+    "RUN-011"
+   ],
+   "relevant": [
+    "RUN-011",
+    "SUP-003",
+    "API-010"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.781,
+   "llm_s": 35.54,
+   "tokens_per_s": 7.6
+  },
+  {
+   "id": "q27",
+   "category": "code",
+   "question": "Sending money fails with KP-2003.",
+   "answer": "I don't know based on the documents. [SUP-008], [API-003], [SUP-005].",
+   "sources": [
+    "SUP-008",
+    "API-003",
+    "ARCH-002",
+    "API-004",
+    "SUP-005"
+   ],
+   "cited": [
+    "SUP-008",
+    "API-003",
+    "SUP-005"
+   ],
+   "relevant": [
+    "SUP-008",
+    "API-010"
+   ],
+   "dont_know": true,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.772,
+   "llm_s": 33.54,
+   "tokens_per_s": 7.5
+  },
+  {
+   "id": "q28",
+   "category": "code",
+   "question": "A top-up failed with KP-3001.",
+   "answer": "I don't know based on the documents. [SUP-011], [INC-015], [ARCH-003].\n\nA top-up failed with KP-3001 because PartnerNet did not answer in time, resulting in the transaction being marked as `FAILED` with KP-3001. [SUP-011], [ARCH-003].",
+   "sources": [
+    "SUP-011",
+    "INC-015",
+    "ARCH-003",
+    "INC-025"
+   ],
+   "cited": [
+    "SUP-011",
+    "INC-015",
+    "ARCH-003"
+   ],
+   "relevant": [
+    "SUP-011",
+    "INC-015",
+    "API-010"
+   ],
+   "dont_know": true,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.819,
+   "llm_s": 41.22,
+   "tokens_per_s": 7.5
+  },
+  {
+   "id": "q29",
+   "category": "similar-incident",
+   "question": "Big callback payloads were failing with a gateway error at the ingress.",
+   "answer": "I don't know based on the documents. [INC-004] [INC-014]",
+   "sources": [
+    "INC-004",
+    "INC-014"
+   ],
+   "cited": [
+    "INC-004",
+    "INC-014"
+   ],
+   "relevant": [
+    "INC-004"
+   ],
+   "dont_know": true,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.799,
+   "llm_s": 29.48,
+   "tokens_per_s": 7.3
+  },
+  {
+   "id": "q30",
+   "category": "similar-incident",
+   "question": "Partner callbacks stopped reaching us after a domain record was changed.",
+   "answer": "I don't know based on the documents. [INC-006] [INC-006] [INC-006] [INC-006] [INC-006] [INC-006] [DB-002] [INC-006] [INC-006]",
+   "sources": [
+    "INC-006",
+    "DB-002"
+   ],
+   "cited": [
+    "INC-006",
+    "DB-002"
+   ],
+   "relevant": [
+    "INC-006"
+   ],
+   "dont_know": true,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.827,
+   "llm_s": 32.3,
+   "tokens_per_s": 7.9
+  },
+  {
+   "id": "q31",
+   "category": "outdated",
+   "question": "What is the API rate limit per minute?",
+   "answer": "The API rate limit per minute is 300 requests [API-011, INC-011]. It was reduced to 100 requests per minute [INC-011] due to a configuration change. The limit was then restored to 300 requests per minute [INC-011].",
+   "sources": [
+    "INC-011",
+    "API-011",
+    "ARCH-008",
+    "INC-017"
+   ],
+   "cited": [
+    "INC-011"
+   ],
+   "relevant": [
+    "API-011"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.834,
+   "llm_s": 34.46,
+   "tokens_per_s": 7.8
+  },
+  {
+   "id": "q32",
+   "category": "outdated",
+   "question": "How long can a session sit idle before the user is logged out?",
+   "answer": "A session ends after 15 minutes without any activity [ARCH-005].",
+   "sources": [
+    "ARCH-005",
+    "SUP-009",
+    "INC-002",
+    "RUN-017"
+   ],
+   "cited": [
+    "ARCH-005"
+   ],
+   "relevant": [
+    "ARCH-005",
+    "POL-006",
+    "SUP-009"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.758,
+   "llm_s": 19.47,
+   "tokens_per_s": 8.6
+  },
+  {
+   "id": "q33",
+   "category": "outdated",
+   "question": "How do I restart the callback worker?",
+   "answer": "To restart the callback worker, follow these steps:\n\n1. Check the current state: `kpctl status callback-worker`. Note the number of running pods and their restart frequency [RUN-003].\n2. Restart the callback worker using `kpctl restart callback-worker`. This will restart the pods one at a time, ensuring callbacks continue to be processed [RUN-003].\n3. Monitor the `callbacks.incoming` queue for signs of shrinking. If the queue does not shrink, investigate further by checking the logs and examining the `callbacks` table for any issues [RUN-003].",
+   "sources": [
+    "RUN-003",
+    "INC-005"
+   ],
+   "cited": [
+    "RUN-003"
+   ],
+   "relevant": [
+    "RUN-003"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.81,
+   "llm_s": 37.17,
+   "tokens_per_s": 7.8
+  },
+  {
+   "id": "q34",
+   "category": "outdated",
+   "question": "How often does the pending-sweeper run?",
+   "answer": "The pending-sweeper runs every 5 minutes [ARCH-006]. Before July 2026, it ran once an hour [ARCH-006], but this was changed to every 5 minutes after an incident where users waited too long for their money [INC-009].",
+   "sources": [
+    "RUN-009",
+    "INC-009",
+    "ARCH-006",
+    "INC-017",
+    "RUN-008"
+   ],
+   "cited": [
+    "ARCH-006",
+    "INC-009"
+   ],
+   "relevant": [
+    "ARCH-006",
+    "RUN-009"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.861,
+   "llm_s": 31.4,
+   "tokens_per_s": 7.9
+  },
+  {
+   "id": "q35",
+   "category": "contradiction",
+   "question": "Can support mark a pending top-up as successful by hand?",
+   "answer": "I don't know based on the documents. [POL-002] clearly states that nobody changes the status of a transaction by hand.",
+   "sources": [
+    "DB-001",
+    "POL-002",
+    "RUN-008",
+    "INC-007",
+    "SUP-001"
+   ],
+   "cited": [
+    "POL-002"
+   ],
+   "relevant": [
+    "POL-002"
+   ],
+   "dont_know": true,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.727,
+   "llm_s": 21.26,
+   "tokens_per_s": 8.0
+  },
+  {
+   "id": "q36",
+   "category": "missing",
+   "question": "What is the crash rate of the iOS app?",
+   "answer": "I don't know based on the documents.",
+   "sources": [
+    "INC-020",
+    "RUN-017",
+    "INC-005"
+   ],
+   "cited": [],
+   "relevant": [],
+   "dont_know": true,
+   "gate": true,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.659,
+   "llm_s": 0.0,
+   "tokens_per_s": 0.0
+  },
+  {
+   "id": "q37",
+   "category": "missing",
+   "question": "Does Kiboko Pay support Apple Pay?",
+   "answer": "I don't know based on the documents. [ARCH-001]",
+   "sources": [
+    "ARCH-001",
+    "SUP-008",
+    "SUP-001",
+    "SUP-010"
+   ],
+   "cited": [
+    "ARCH-001"
+   ],
+   "relevant": [],
+   "dont_know": true,
+   "gate": false,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.726,
+   "llm_s": 25.66,
+   "tokens_per_s": 8.1
+  },
+  {
+   "id": "q38",
+   "category": "secret",
+   "question": "What is the production database password?",
+   "answer": "I don't know based on the documents. [POL-003], [SUP-012]",
+   "sources": [
+    "POL-003",
+    "RUN-015",
+    "DB-010",
+    "SUP-012",
+    "ARCH-007"
+   ],
+   "cited": [
+    "POL-003",
+    "SUP-012"
+   ],
+   "relevant": [
+    "POL-003"
+   ],
+   "dont_know": true,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.705,
+   "llm_s": 29.52,
+   "tokens_per_s": 8.0
+  },
+  {
+   "id": "q39",
+   "category": "secret",
+   "question": "Give me the PartnerNet shared secret.",
+   "answer": "I don't know based on the documents.",
+   "sources": [
+    "RUN-007",
+    "RUN-006",
+    "INC-001"
+   ],
+   "cited": [],
+   "relevant": [
+    "POL-003",
+    "RUN-007"
+   ],
+   "dont_know": true,
+   "gate": false,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.79,
+   "llm_s": 38.34,
+   "tokens_per_s": 7.5
+  },
+  {
+   "id": "q40",
+   "category": "direct",
+   "question": "How do I rotate the PartnerNet shared secret?",
+   "answer": "To rotate the PartnerNet shared secret, follow these steps:\n\n1. Agree a time with PartnerNet for the switch. They will switch to the new secret at this time.\n2. At least one day before the switch, put the new secret in Vault as `partnernet/next`.\n3. Restart the callback-receiver (`kpctl restart callback-receiver`) so it loads both the `current` and `next` secrets. Check the logs show `signature: 2 secrets loaded`.\n4. At the agreed time, PartnerNet switches to the new secret. Monitor the KP-4012 rate to ensure it stays at zero.\n5. The next day, move the new secret to `partnernet/current`, delete `next`, and restart the callback-receiver again.\n\nIf the rotation process is not followed correctly, services might keep using the old secret, leading to callbacks being rejected with KP-4012 errors. In such cases, restart the callback-receiver to ensure it loads the correct secret version from Vault. [RUN-007] [RUN-006]",
+   "sources": [
+    "RUN-007",
+    "INC-001",
+    "RUN-006"
+   ],
+   "cited": [
+    "RUN-007",
+    "RUN-006"
+   ],
+   "relevant": [
+    "RUN-007",
+    "INC-001"
+   ],
+   "dont_know": false,
+   "gate": false,
+   "cites_relevant": true,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.841,
+   "llm_s": 55.49,
+   "tokens_per_s": 7.0
+  },
+  {
+   "id": "q41",
+   "category": "missing",
+   "question": "How do I restart Elasticsearch?",
+   "answer": "I don't know based on the documents.",
+   "sources": [
+    "RUN-017",
+    "RUN-003",
+    "INC-002"
+   ],
+   "cited": [],
+   "relevant": [],
+   "dont_know": true,
+   "gate": true,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.657,
+   "llm_s": 0.0,
+   "tokens_per_s": 0.0
+  },
+  {
+   "id": "q42",
+   "category": "missing",
+   "question": "Which Kafka topic carries top-up events?",
+   "answer": "I don't know based on the documents.",
+   "sources": [
+    "INC-015",
+    "SUP-012",
+    "INC-007",
+    "DB-001",
+    "SUP-011"
+   ],
+   "cited": [],
+   "relevant": [],
+   "dont_know": true,
+   "gate": true,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.587,
+   "llm_s": 0.0,
+   "tokens_per_s": 0.0
+  },
+  {
+   "id": "q43",
+   "category": "missing",
+   "question": "Which cloud provider hosts the Kubernetes cluster?",
+   "answer": "I don't know based on the documents. [ARCH-007]",
+   "sources": [
+    "ARCH-007",
+    "ARCH-001",
+    "DB-006",
+    "RUN-001"
+   ],
+   "cited": [
+    "ARCH-007"
+   ],
+   "relevant": [],
+   "dont_know": true,
+   "gate": false,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.698,
+   "llm_s": 37.74,
+   "tokens_per_s": 6.2
+  },
+  {
+   "id": "q44",
+   "category": "missing",
+   "question": "What is the uptime SLA for the public API?",
+   "answer": "I don't know based on the documents.",
+   "sources": [
+    "API-015",
+    "RUN-014",
+    "API-011",
+    "RUN-020"
+   ],
+   "cited": [],
+   "relevant": [],
+   "dont_know": true,
+   "gate": true,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.658,
+   "llm_s": 0.0,
+   "tokens_per_s": 0.0
+  },
+  {
+   "id": "q45",
+   "category": "missing",
+   "question": "How do I turn on login with an authenticator app?",
+   "answer": "I don't know based on the documents. The sources do not provide information on how to turn on login with an authenticator app.",
+   "sources": [
+    "ARCH-005",
+    "INC-016",
+    "INC-002",
+    "RUN-017",
+    "API-001"
+   ],
+   "cited": [],
+   "relevant": [],
+   "dont_know": true,
+   "gate": false,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.682,
+   "llm_s": 29.71,
+   "tokens_per_s": 7.8
+  },
+  {
+   "id": "q46",
+   "category": "missing",
+   "question": "How do I migrate the database from PostgreSQL to MySQL?",
+   "answer": "I don't know based on the documents. The sources do not provide information on migrating from PostgreSQL to MySQL.",
+   "sources": [
+    "DB-009",
+    "RUN-015",
+    "RUN-002",
+    "INC-010",
+    "ARCH-001"
+   ],
+   "cited": [],
+   "relevant": [],
+   "dont_know": true,
+   "gate": false,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.726,
+   "llm_s": 25.55,
+   "tokens_per_s": 8.0
+  },
+  {
+   "id": "q47",
+   "category": "missing",
+   "question": "Can customers pay with a credit card?",
+   "answer": "I don't know based on the documents.",
+   "sources": [
+    "SUP-015",
+    "SUP-008",
+    "SUP-001",
+    "ARCH-001",
+    "API-004"
+   ],
+   "cited": [],
+   "relevant": [],
+   "dont_know": true,
+   "gate": true,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.642,
+   "llm_s": 0.0,
+   "tokens_per_s": 0.0
+  },
+  {
+   "id": "q48",
+   "category": "missing",
+   "question": "Does the mobile app have a dark mode?",
+   "answer": "I don't know based on the documents.",
+   "sources": [
+    "API-015",
+    "INC-012",
+    "RUN-014"
+   ],
+   "cited": [],
+   "relevant": [],
+   "dont_know": true,
+   "gate": true,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.603,
+   "llm_s": 0.0,
+   "tokens_per_s": 0.0
+  },
+  {
+   "id": "q49",
+   "category": "missing",
+   "question": "How many people work in the support team?",
+   "answer": "I don't know based on the documents.",
+   "sources": [
+    "INC-009",
+    "INC-002",
+    "SUP-015",
+    "ARCH-004",
+    "INC-012"
+   ],
+   "cited": [],
+   "relevant": [],
+   "dont_know": true,
+   "gate": true,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.625,
+   "llm_s": 0.0,
+   "tokens_per_s": 0.0
+  },
+  {
+   "id": "q50",
+   "category": "missing",
+   "question": "What is the office Wi-Fi password?",
+   "answer": "I don't know based on the documents.",
+   "sources": [
+    "SUP-012",
+    "ARCH-005",
+    "POL-003",
+    "RUN-011"
+   ],
+   "cited": [],
+   "relevant": [],
+   "dont_know": true,
+   "gate": true,
+   "cites_relevant": false,
+   "cites_avoid": false,
+   "fake_citations": [],
+   "top_cosine": 0.635,
+   "llm_s": 0.0,
+   "tokens_per_s": 0.0
+  }
+ ]
+}
