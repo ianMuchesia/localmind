@@ -169,7 +169,23 @@ ORDER BY embedding <=> :q LIMIT 5;
 - **Retrieval right ≠ answer right** → evaluate retrieval and generation separately.
 - CPU: 24–37 s per answer, 3–9 tokens/s; LLM ≈ 99% of latency (search < 1 ms).
 
+## 9g. Answer evaluation (3.9b) — 9 Dec, CPU
+
+- 50 gold questions, graded against the answer key (no judge model): cites a correct doc **36/38**, no-answer → "I don't know" **12/12** (gate 8, LLM 4), avoid doc **0**, **made-up citations 2** (q07 `POL-014` doesn't exist; q25 `RUN-014` not given), 8 needless "I don't know"s (3B model over-applies rule 1). p50 36 s/answer on CPU.
+- **Grade the grader:** my regex missed `[A, B]` citations → hid 5 correct answers and both made-up ones.
+
+## 9h. LangChain vs our code (3.10) — 9 Dec
+
+- Retrieval: `Document` → `OllamaEmbeddings` → `InMemoryVectorStore` (= brute-force cosine + sort, like our search.py).
+- **Default left out nomic's prefixes → lookalike MRR 0.62** (ours 0.90); overall 0.89 hid it.
+- **Override bug:** LangChain's `embed_query` calls `self.embed_documents` → my override gave the question both prefixes → a fake "better" score (0.91). Fixed → **identical to our code** (0.97 / 0.89).
+- Chain: `{"context": retriever | format_docs, "question": RunnablePassthrough()} | prompt | ChatOllama | StrOutputParser()` — `|` = "then". Same prompt + model → same answers.
+- Not in the box: our **no-answer gate** (LangChain spent 18 s of LLM time on "dark mode"; our gate 0 s), **citation check**, secret scanner. BM25 / EnsembleRetriever (RRF) / CrossEncoderReranker exist in extra packages and wrap the same libraries.
+- **Verdict:** a framework adds swappable pieces and less plumbing code, not quality; it adds dependencies, unchosen defaults and hidden internal calls.
+
 ## 10. Interview lines
+
+- *"I rebuilt my pipeline in LangChain against the same gold set. Its embedding default dropped nomic's prefixes, which cost 0.28 MRR on look-alike error codes, invisible in the average. Once fixed, the results were identical; the framework changes plumbing, not quality."*
 
 - *"My guard against 'no answer' has two layers: a similarity gate that skips the LLM for off-topic questions, and a grounded prompt. The gate refused 'dark mode'; only the LLM caught 'migrate to MySQL', which scored high because it's on-topic."*
 
