@@ -1,0 +1,80 @@
+"""Run requests through the agent with the REAL tools: Ollama (qwen2.5:3b) + our Phase 3 RAG.
+
+Run from agent-runtime/ (Ollama running, rag-engine/data has the embeddings):
+  python -m state_machine.cli "How do I restart Redis safely?"
+"""
+
+
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "rag-engine"))   # reuse the Phase 3 code
+
+from rag.embeddings import embed  # noqa: E402
+from rag.generate import RAG, chat  # noqa: E402
+
+from .engine import Engine  # noqa: E402
+from .handlers import Tools, make_handlers  # noqa: E402
+from .states import Run  # noqa: E402
+
+STEP_TIMEOUT_S = 300.0   # CPU: a report can take 1-2 min; the Ollama call itself gives up at 300 s
+
+
+
+
+def real_tools() -> Tools:
+    rag = RAG()                                       # loads chunks + vectors once
+
+    def retrieve(request: str) -> tuple[float, list[tuple[str, float, str]]]:
+        q = embed([request], "query")[0]
+        top = float((rag.current_vectors @ q).max())  # best cosine over all current chunks
+        return top, rag.search(request, q, rag.k)     # hybrid top 5, current docs only
+
+    return Tools(llm=lambda system, user: chat(system, user)[0], retrieve=retrieve)
+
+
+
+def print_run(run: Run, seconds: float) -> None:
+    start = datetime.fromisoformat(run.trace[0].at)
+    for s in run.trace:
+        t = (datetime.fromisoformat(s.at) - start).total_seconds()
+        print(f"{t:6.1f} s  {s.from_state.value:>10} -> {s.to_state.value:<10} {s.reason}")
+    print(f"\nrun {run.run_id}: {run.state.value} in {seconds:.1f} s")
+    if "answer" in run.data:
+        print("\n" + run.data["answer"])
+        
+        
+        
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="agent")
+    p.add_argument("requests", nargs="+", help="one or more requests, each in quotes")
+    args = p.parse_args(argv)
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")   # shows retries
+    engine = Engine(make_handlers(real_tools()), timeout_s=STEP_TIMEOUT_S)
+    for request in args.requests:
+        print(f"\n=== {request}")
+        t = time.perf_counter()
+        run = engine.run(request)
+        print_run(run, time.perf_counter() - t)
+    return 0
+
+
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+
+
+
+
+
+

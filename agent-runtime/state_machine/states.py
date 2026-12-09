@@ -81,6 +81,6 @@ class Run:
                 raise TransitionError(f"{self.state.value} -> {to.value} is not allowed")
             if self.visits(to) >= MAX_VISITS:
                 raise TransitionError(f"{to.value} already ran {MAX_VISITS} times")
-        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        now = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
         self.trace.append(Step(self.state, to, reason, now))
         self.state = to
