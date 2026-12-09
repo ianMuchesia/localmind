@@ -75,6 +75,31 @@ def test_made_up_citation_is_flagged():
     assert "MADE-UP" in run.trace[-1].reason
 
 
+def test_answer_with_no_citations_is_not_grounded():
+    run = go(Tools(FakeLLM(answer="Summary: the replica was slow."), lambda q: (0.70, REDIS)))
+    assert run.state == State.DONE
+    assert run.data["grounded"] is False
+    assert "NOT GROUNDED" in run.trace[-1].reason
+
+
+def test_made_up_citation_is_not_grounded_either():
+    run = go(Tools(FakeLLM(answer="Restart it [POL-999]."), lambda q: (0.81, REDIS)))
+    assert run.data["grounded"] is False
+
+
+def test_good_answer_and_dont_know_are_grounded():
+    assert go(Tools(FakeLLM(), lambda q: (0.81, REDIS))).data["grounded"] is True
+    assert go(Tools(FakeLLM(answer=DONT_KNOW), lambda q: (0.81, REDIS))).data["grounded"] is True
+    assert go(Tools(FakeLLM(), lambda q: (0.50, REDIS))).data["grounded"] is True   # gate said don't know
+
+
+def test_retrieve_trace_lists_the_doc_ids():
+    found = REDIS + [("INC-002", 0.75, "..."), ("RUN-017", 0.70, "second chunk, same doc")]
+    run = go(Tools(FakeLLM(), lambda q: (0.81, found)))
+    retrieve_step = next(s for s in run.trace if s.from_state == State.RETRIEVE)
+    assert "3 chunks from RUN-017, INC-002," in retrieve_step.reason
+
+
 def test_search_without_permission_is_refused():
     handlers = make_handlers(Tools(FakeLLM(), lambda q: (0.81, REDIS), search=lambda q: []))
     run = Run("How do I restart Redis?")

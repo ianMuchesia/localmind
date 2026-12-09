@@ -46,6 +46,8 @@ def print_run(run: Run, seconds: float) -> None:
         t = (datetime.fromisoformat(s.at) - start).total_seconds()
         print(f"{t:6.1f} s  {s.from_state.value:>10} -> {s.to_state.value:<10} {s.reason}")
     print(f"\nrun {run.run_id}: {run.state.value} in {seconds:.1f} s")
+    if not run.data.get("grounded", True):
+        print("WARNING: this answer cites no valid source - do not trust it")
     if "answer" in run.data:
         print("\n" + run.data["answer"])
         

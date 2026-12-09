@@ -62,7 +62,8 @@ def retrieve(run: Run, tools: Tools) -> tuple[State, str]:
     top, found = tools.retrieve(run.request)
     run.data["top_cosine"] = top
     run.data["found"] = found
-    return State.VERIFY, f"{len(found)} chunks, best cosine {top:.3f}"
+    ids = ", ".join(dict.fromkeys(i for i, *_ in found))   # which docs, best first, no repeats
+    return State.VERIFY, f"{len(found)} chunks from {ids}, best cosine {top:.3f}"
 
 
 def search(run: Run, tools: Tools) -> tuple[State, str]:
@@ -93,14 +94,19 @@ def synthesize(run: Run, tools: Tools) -> tuple[State, str]:
     d = run.data
     if not d["evidence"]:
         d["answer"], d["cited"], d["fake_citations"] = DONT_KNOW, [], []
+        d["grounded"] = True                           # claims nothing, so nothing to back up
         return State.DONE, "no evidence: I don't know (no LLM call)"
     system = SYSTEM + ("\n\n" + REPORT if d["task"] == "investigation" else "")
     sources = "\n\n".join(f"[{i}]\n{text}" for i, _, text in d["evidence"])
     d["answer"] = tools.llm(system, f"SOURCES:\n\n{sources}\n\nREQUEST: {run.request}")
     given = list(dict.fromkeys(i for i, *_ in d["evidence"]))
     d["cited"], d["fake_citations"] = check_citations(d["answer"], given)
+    # grounded = every claim can be traced to a source we gave: at least 1 citation, none made up
+    said_dont_know = d["answer"].strip() == DONT_KNOW
+    d["grounded"] = said_dont_know or (bool(d["cited"]) and not d["fake_citations"])
     fake = f", MADE-UP {d['fake_citations']}" if d["fake_citations"] else ""
-    return State.DONE, f"answer written, cites {d['cited']}{fake}"
+    warn = "" if d["grounded"] else " - NOT GROUNDED, do not trust"
+    return State.DONE, f"answer written, cites {d['cited']}{fake}{warn}"
 
 
 def make_handlers(tools: Tools) -> dict[State, Handler]:
