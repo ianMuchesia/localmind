@@ -1,0 +1,70 @@
+# Kaggle cells — block 3.9b (answer evaluation on GPU)
+
+Platform: Kaggle notebook, **Accelerator: GPU T4 x2**, **Internet: On**. Run the cells in order.
+Same Ollama setup as Phase 2 ([kaggle-cells-2.1-2.2](../gpu-and-quantization-lab/cuda/kaggle-cells-2.1-2.2.md)).
+
+## Cell A — install (pinned) + start Ollama on GPU 0 (safe to re-run)
+
+```python
+import os, subprocess, time, json, urllib.request, shutil
+
+def ollama_up():
+    try:
+        return json.loads(urllib.request.urlopen("http://127.0.0.1:11434/api/version", timeout=2).read())["version"]
+    except Exception:
+        return None
+
+if shutil.which("ollama") is None:
+    subprocess.run("apt-get -qq install -y zstd pciutils lshw > /dev/null; "
+                   "curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=0.40.16 sh", shell=True)
+
+if ollama_up() is None:
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES="0")
+    log = open("/kaggle/working/ollama.log", "a")
+    server = subprocess.Popen(["ollama", "serve"], stdout=log, stderr=subprocess.STDOUT, env=env)
+    for _ in range(30):
+        if ollama_up(): break
+        time.sleep(1)
+
+print("Ollama server version:", ollama_up() or "NOT RUNNING")
+!grep -iE "inference compute" /kaggle/working/ollama.log | tail -1
+```
+
+## Cell B — models (same tags as the laptop)
+
+```python
+!ollama pull qwen2.5:3b
+!ollama pull nomic-embed-text
+!ollama list
+```
+
+## Cell C — clone, rebuild chunks + embeddings (data/ is not in git)
+
+```python
+!rm -rf /kaggle/working/localmind && git clone -q https://github.com/ianMuchesia/localmind.git /kaggle/working/localmind
+%cd /kaggle/working/localmind/rag-engine
+!python -m rag.chunk_stats | head -4
+!python -m rag.embed_corpus --strategy recursive
+```
+
+## Cell D — quick check (3 questions), then all 50 with a GPU log
+
+```python
+!python -m rag.answer_eval --limit 3 --no-save
+```
+
+```python
+import subprocess, csv
+gpu_log = open("/kaggle/working/gpu_log.csv", "w")
+mon = subprocess.Popen(["nvidia-smi", "--query-gpu=timestamp,index,memory.used,utilization.gpu,power.draw,clocks.sm",
+                        "--format=csv,noheader", "-l", "1"], stdout=gpu_log)
+!python -m rag.answer_eval --label kaggle-t4
+mon.terminate()
+rows = [r for r in csv.reader(open("/kaggle/working/gpu_log.csv")) if len(r) == 6 and r[1].strip() == "0"]
+print("GPU0 peak memory:", max(int(r[2].split()[0]) for r in rows), "MiB")
+print("GPU0 peak util  :", max(int(r[3].split()[0]) for r in rows), "%")
+print("GPU0 peak power :", max(float(r[4].split()[0]) for r in rows), "W")
+!cd /kaggle/working && zip -qr answers-kaggle-t4.zip localmind/rag-engine/results/answers-* gpu_log.csv && ls -la answers-kaggle-t4.zip
+```
+
+Download `answers-kaggle-t4.zip` from the Output panel (or paste the printed summary) — the JSON has every answer text for reading by hand.
