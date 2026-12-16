@@ -15,8 +15,10 @@ def ollama_up():
         return None
 
 if shutil.which("ollama") is None:
-    subprocess.run("apt-get -qq install -y zstd pciutils lshw > /dev/null; "
-                   "curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=0.40.16 sh", shell=True)
+    # apt-get update first: Kaggle's package list can be stale (zstd 404), and the Ollama installer needs zstd
+    subprocess.run("apt-get update -qq && apt-get install -qq -y zstd pciutils lshw > /dev/null", shell=True, check=True)
+    subprocess.run("curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=0.40.16 sh", shell=True, check=True)
+    assert shutil.which("ollama"), "ollama did not install - read the messages above"
 
 if ollama_up() is None:
     env = dict(os.environ, CUDA_VISIBLE_DEVICES="0")
