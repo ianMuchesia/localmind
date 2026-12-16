@@ -9,6 +9,7 @@ Also: was the task type right (question / investigation / vague)? how long did i
 Run from agent-runtime/ (Ollama running):
   python -m evaluation.agent_eval --label baseline
   python -m evaluation.agent_eval --only c          (only the ids starting with c)
+  python -m evaluation.agent_eval --classify-only   (fast, ~30 s: only the task type)
   python -m evaluation.agent_eval --regrade evaluation/results/FILE.json
 """
 
@@ -88,13 +89,40 @@ def run_exam(items: list[dict]) -> list[dict]:
     return rows
 
 
+def classify_exam(items: list[dict]) -> int:
+    """Fast check (~1 s per request on CPU): run ONLY the CLASSIFY desk and compare the task type."""
+    from state_machine.cli import real_tools   # also puts rag-engine on the path
+    from state_machine.handlers import classify
+    from state_machine.states import Run
+
+    tools = real_tools()
+    rows = []
+    for item in items:
+        run, t = Run(item["request"]), time.perf_counter()
+        classify(run, tools)
+        got = run.data["task"]
+        ok = got == item["task"] or (item["expect"] == "dont_know" and got != "vague")
+        rows.append({"id": item["id"], "ok": ok, "s": time.perf_counter() - t})
+        print(f"{item['id']:4} {'OK' if ok else '--':3} want {item['task']:14} got {got:14} {rows[-1]['s']:4.1f} s"
+              f"  {item['request'][:55]}")
+    print(f"\n{'group':16} task right")
+    for key, name in [*GROUPS.items(), ("", "ALL")]:
+        g = [r for r in rows if r["id"].startswith(key)]
+        if g:
+            print(f"{name:16} {sum(r['ok'] for r in g):>3}/{len(g)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="agent_eval")
     p.add_argument("--label", default="run")
     p.add_argument("--only", default="", help="only exam ids starting with this, e.g. c")
     p.add_argument("--regrade", help="grade a saved results file again (no LLM calls)")
+    p.add_argument("--classify-only", action="store_true", help="fast: only the CLASSIFY desk, task type only")
     args = p.parse_args(argv)
 
+    if args.classify_only:
+        return classify_exam(load_exam(args.only))
     if args.regrade:
         saved = json.loads(Path(args.regrade).read_text(encoding="utf-8"))
         exam = {i["id"]: i for i in load_exam()}
