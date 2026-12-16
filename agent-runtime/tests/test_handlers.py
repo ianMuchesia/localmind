@@ -229,3 +229,79 @@ def test_dont_know_gets_the_ask_back_hint():
     assert llm.data["hint"] == HINT and "+ hint" in llm.trace[-1].reason
     good = go(Tools(FakeLLM(), lambda q: (0.81, REDIS)))
     assert "hint" not in good.data
+
+
+# --- reports as forced JSON: the model fills boxes, code checks the ids and writes the text ---
+
+SPECIFIC = {"system": "callback-receiver", "error": "KP-4012", "symptom": "every callback fails", "scope": None}
+DOCS = [("RUN-006", 0.85, "restart callback-receiver after a secret rotation"), ("INC-001", 0.80, "secret rotated")]
+
+
+def report_llm(report: dict):
+    """Fake JSON model: the CLASSIFY schema gets the details, the REPORT schema gets `report`."""
+    def call(system, user, schema):
+        if "summary" in schema["properties"]:
+            call.report_schema = schema
+            return report
+        return SPECIFIC
+    return call
+
+
+def run_report(report: dict) -> Run:
+    tools = Tools(FakeLLM(task="investigation"), lambda q: (0.85, DOCS), llm_json=report_llm(report))
+    return go(tools, "every callback fails with KP-4012 on callback-receiver")
+
+
+GOOD = {"summary": {"text": "Every callback fails KP-4012.", "sources": ["INC-001"]},
+        "likely_cause": {"text": "Secret was rotated.", "sources": ["RUN-006", "INC-001"]},
+        "next_steps": [{"text": "Restart callback-receiver.", "sources": ["RUN-006"]}]}
+
+
+def test_json_report_is_written_by_code_with_every_id():
+    run = run_report(GOOD)
+    assert run.data["grounded"] is True
+    assert run.data["cited"] == ["INC-001", "RUN-006"]
+    assert run.data["answer"].splitlines() == [
+        "Summary: Every callback fails KP-4012. [INC-001]",
+        "Likely cause: Secret was rotated. [RUN-006][INC-001]",
+        "Step 1: Restart callback-receiver. [RUN-006]"]
+
+
+def test_part_with_only_a_made_up_id_is_unsupported_and_not_grounded():
+    bad = {**GOOD, "next_steps": [{"text": "Run the sweeper.", "sources": ["RUN-009"]}]}   # RUN-009 never given
+    run = run_report(bad)
+    assert run.data["fake_citations"] == ["RUN-009"] and run.data["unsupported"] == ["Step 1"]
+    assert run.data["grounded"] is False
+    assert "Step 1: Run the sweeper. (no source)" in run.data["answer"]
+    assert "NOT GROUNDED" in run.trace[-1].reason
+
+
+def test_sources_written_as_one_string_still_count():
+    odd = {**GOOD, "summary": {"text": "Fails.", "sources": "inc-001, RUN-006"}}
+    assert run_report(odd).data["grounded"] is True
+
+
+def test_report_that_says_dont_know_gets_the_hint():
+    run = run_report({"summary": {"text": DONT_KNOW, "sources": []},
+                      "likely_cause": {"text": "", "sources": []}, "next_steps": []})
+    assert run.data["answer"] == DONT_KNOW and "hint" in run.data and run.data["grounded"] is True
+
+
+def test_a_part_that_says_dont_know_is_dropped_not_the_whole_report():
+    """Real case (laptop, 2026-12-16): summary 'I don't know', but cause + 4 steps cited correctly."""
+    mixed = {**GOOD, "summary": {"text": DONT_KNOW, "sources": []}}
+    run = run_report(mixed)
+    assert run.data["dropped_dont_know"] == ["Summary"]
+    assert run.data["answer"].splitlines()[0].startswith("Likely cause:")
+    assert run.data["grounded"] is True and "hint" not in run.data
+
+
+def test_report_schema_allows_only_the_given_ids():
+    from state_machine.handlers import report_schema
+    sch = report_schema(["RUN-006", "INC-001"])
+    assert sch["properties"]["summary"]["properties"]["sources"]["items"]["enum"] == ["RUN-006", "INC-001"]
+    assert sch["properties"]["next_steps"]["items"]["required"] == ["text", "sources"]
+    fake = report_llm(GOOD)
+    go(Tools(FakeLLM(task="investigation"), lambda q: (0.85, DOCS), llm_json=fake), "KP-4012 on callback-receiver")
+    assert fake.report_schema["properties"]["likely_cause"]["properties"]["sources"]["items"]["enum"] == \
+        ["RUN-006", "INC-001"]                                     # built from the evidence of THIS run

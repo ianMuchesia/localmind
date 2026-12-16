@@ -48,6 +48,20 @@ EXTRACT_SCHEMA = {"type": "object", "required": list(DETAIL_KEYS),
 HINT = ("If you are reporting a problem, tell me which system or integration is failing, "
         "what error or symptom you see, and since when.")   # added by code to every "I don't know"
 
+REPORT_JSON = """For this request ignore the sentence limit and write a short report as JSON:
+summary: what is happening; likely_cause: the most likely cause; next_steps: the steps to take, in order.
+Every part has "sources": the ids of the SOURCES that part comes from. Use only ids from the SOURCES.
+Put ids only in "sources", not in the text. Only if the sources do not help at all, set every text to: """ + DONT_KNOW
+def report_schema(given: list[str]) -> dict:
+    """Built per request: 'sources' is REQUIRED in every part, and may only hold the ids we gave (enum).
+    Ollama blocks any token that breaks this shape, so the model cannot skip sources or write an unknown id."""
+    part = {"type": "object", "required": ["text", "sources"],
+            "properties": {"text": {"type": "string"},
+                           "sources": {"type": "array", "items": {"type": "string", "enum": given}}}}
+    return {"type": "object", "required": ["summary", "likely_cause", "next_steps"],
+            "properties": {"summary": part, "likely_cause": part, "next_steps": {"type": "array", "items": part}}}
+_ID = re.compile(r"\b[A-Z]+-\d+\b")
+
 REPORT = """For this request ignore the sentence limit and write a short report with these headings:
 Summary, Likely cause, Next steps. Every fact still needs its [ID]."""
 
@@ -160,10 +174,13 @@ def synthesize(run: Run, tools: Tools) -> tuple[State, str]:
         d["grounded"] = True                           # claims nothing, so nothing to back up
         d["hint"] = HINT                               # a dead end becomes a next step (no LLM)
         return State.DONE, "no evidence: I don't know (no LLM call) + hint"
-    system = SYSTEM + ("\n\n" + REPORT if d["task"] == "investigation" else "")
     sources = "\n\n".join(f"[{i}]\n{text}" for i, _, text in d["evidence"])
-    d["answer"] = tools.llm(system, f"SOURCES:\n\n{sources}\n\nREQUEST: {run.request}")
+    user = f"SOURCES:\n\n{sources}\n\nREQUEST: {run.request}"
     given = list(dict.fromkeys(i for i, *_ in d["evidence"]))
+    if d["task"] == "investigation" and tools.llm_json is not None:
+        return _json_report(run, tools, user, given)
+    system = SYSTEM + ("\n\n" + REPORT if d["task"] == "investigation" else "")
+    d["answer"] = tools.llm(system, user)
     d["cited"], d["fake_citations"] = check_citations(d["answer"], given)
     # grounded = every claim can be traced to a source we gave: at least 1 citation, none made up
     said_dont_know = d["answer"].strip() == DONT_KNOW
@@ -174,6 +191,39 @@ def synthesize(run: Run, tools: Tools) -> tuple[State, str]:
         d["hint"] = HINT                               # e.g. a vague complaint that slipped past CLASSIFY
         warn += " + hint"
     return State.DONE, f"answer written, cites {d['cited']}{fake}{warn}"
+
+
+def _json_report(run: Run, tools: Tools, user: str, given: list[str]) -> tuple[State, str]:
+    """The model fills a forced JSON shape (every part MUST have 'sources'); code checks ids and writes the report."""
+    d = run.data
+    got = tools.llm_json(SYSTEM + "\n\n" + REPORT_JSON, user, report_schema(given))
+    parts = [("Summary", got.get("summary") or {}), ("Likely cause", got.get("likely_cause") or {})]
+    parts += [(f"Step {n}", step) for n, step in enumerate(got.get("next_steps") or [], 1)]
+    said_no = [n for n, p in parts if str(p.get("text", "")).strip().lower().startswith("i don't know")]
+    parts = [(n, p) for n, p in parts if n not in said_no and str(p.get("text", "")).strip()]   # claims only
+    if not parts:
+        d.update(answer=DONT_KNOW, cited=[], fake_citations=[], grounded=True, hint=HINT, unsupported=[])
+        return State.DONE, "report: the model said I don't know + hint"
+    d["dropped_dont_know"] = said_no                   # e.g. the summary, when the request says little
+    lines, cited, fake, unsupported = [], [], [], []
+    for name, part in parts:
+        raw = part.get("sources") or []
+        ids = [m for x in ([raw] if isinstance(raw, str) else raw) for m in _ID.findall(str(x).upper())]
+        good = [i for i in dict.fromkeys(ids) if i in given]        # only ids we really gave the model
+        fake += [i for i in ids if i not in given]
+        cited += good
+        if not good:
+            unsupported.append(name)
+        refs = "".join(f"[{i}]" for i in good) or "(no source)"
+        lines.append(f"{name}: {str(part.get('text', '')).strip()} {refs}")
+    d["answer"] = "\n".join(lines)
+    d["cited"], d["fake_citations"] = list(dict.fromkeys(cited)), list(dict.fromkeys(fake))
+    d["unsupported"] = unsupported
+    d["grounded"] = bool(d["cited"]) and not d["fake_citations"] and not unsupported   # every part backed
+    warn = "" if d["grounded"] else " - NOT GROUNDED, do not trust"
+    extra = (f", MADE-UP {d['fake_citations']}" if d["fake_citations"] else "") + \
+            (f", no source: {', '.join(unsupported)}" if unsupported else "")
+    return State.DONE, f"report written, cites {d['cited']}{extra}{warn}"
 
 
 def make_handlers(tools: Tools) -> dict[State, Handler]:
