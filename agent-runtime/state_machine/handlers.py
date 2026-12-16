@@ -34,12 +34,12 @@ vague - asks to investigate or fix a problem but does NOT say which system, serv
 ASK_BACK = ("I need more details before I investigate: which system or integration is failing, "
             "what error or symptom do you see, and since when?")
 
-EXTRACT_PROMPT = """Copy details from this problem report. Use only words that appear in the report; never guess.
+EXTRACT_PROMPT = """Copy details from this request. Use only words that appear in the request; never guess.
 Reply as JSON with these keys:
 system: the specific service, integration, component, endpoint or platform that has the problem (null if none;
         the company name, "the app" or "the system" alone do not count)
-error: an error code or quoted error message (null if none)
-symptom: what exactly goes wrong (null if not described)
+error: an error code or quoted error message that is happening now (null if none)
+symptom: what is going wrong right now (null if nothing is reported as wrong, e.g. a how-to question)
 scope: who or how many are affected, or since when (null if not said)"""
 DETAIL_KEYS = ("system", "error", "symptom", "scope")
 EXTRACT_SCHEMA = {"type": "object", "required": list(DETAIL_KEYS),
@@ -59,26 +59,40 @@ class Tools:
     
     
 def classify(run: Run, tools: Tools) -> tuple[State, str]:
-    reply = tools.llm(CLASSIFY_PROMPT, run.request).strip().lower()
-    task = next((t for t in TASK_TYPES if t in reply), "question")   # odd reply -> plain question
-    if task == "investigation" and tools.llm_json is not None:   # the model EXTRACTS, code decides
-        got = tools.llm_json(EXTRACT_PROMPT, run.request, EXTRACT_SCHEMA)
-        details = {k: v for k in DETAIL_KEYS if (v := _value(got.get(k)))}
-        run.data["invented"] = {k: v for k, v in details.items() if not copied(v, run.request)}
-        details = {k: v for k, v in details.items() if copied(v, run.request)}   # copied, not invented
-        run.data["details"] = details
-        if not is_specific(details):
-            task, reply = "vague", f"{reply} / details {details}"
-    elif task == "investigation":                      # catalogue: names a known system or an error code
-        run.data["names"] = named_systems(run.request)
-        if not run.data["names"]:
-            task, reply = "vague", f"{reply} / names no known system or error"
+    if tools.llm_json is not None:
+        task, why = _classify_by_details(run, tools)
+    else:
+        task, why = _classify_by_word(run, tools)
     run.data["task"] = task
     if task == "vague":                                # don't guess: ask back, stop here
         run.data["ask_back"] = ASK_BACK
-        return State.NEEDS_INPUT, f"request too vague, asked for details (LLM said {reply[:40]!r})"
-    names = f", names {', '.join(run.data['names'])}" if run.data.get("names") else ""
-    return State.PLAN, f"task type: {task} (LLM said {reply[:30]!r}){names}"
+        return State.NEEDS_INPUT, f"request too vague, asked for details ({why})"
+    return State.PLAN, f"task type: {task} ({why})"
+
+
+def _classify_by_details(run: Run, tools: Tools) -> tuple[str, str]:
+    """The model only COPIES details into JSON; code decides everything:
+    nothing wrong (no symptom, no error) -> question;  wrong + enough detail -> investigation;  else vague."""
+    got = tools.llm_json(EXTRACT_PROMPT, run.request, EXTRACT_SCHEMA)
+    details = {k: v for k in DETAIL_KEYS if (v := _value(got.get(k)))}
+    run.data["invented"] = {k: v for k, v in details.items() if not copied(v, run.request)}
+    details = {k: v for k, v in details.items() if copied(v, run.request)}   # copied, not invented
+    run.data["details"] = details
+    if not (details.get("symptom") or details.get("error")):
+        return "question", f"nothing reported as wrong, details {details}"
+    return ("investigation" if is_specific(details) else "vague"), f"details {details}"
+
+
+def _classify_by_word(run: Run, tools: Tools) -> tuple[str, str]:
+    """Old way (kept for comparison): the LLM picks one word, the catalogue decides specific vs vague."""
+    reply = tools.llm(CLASSIFY_PROMPT, run.request).strip().lower()
+    task = next((t for t in TASK_TYPES if t in reply), "question")   # odd reply -> plain question
+    if task == "investigation":
+        run.data["names"] = named_systems(run.request)
+        if not run.data["names"]:
+            return "vague", f"LLM said {reply[:30]!r}, names no known system or error"
+        return task, f"LLM said {reply[:30]!r}, names {', '.join(run.data['names'])}"
+    return task, f"LLM said {reply[:30]!r}"
 
 
 def _value(v: object) -> str:
