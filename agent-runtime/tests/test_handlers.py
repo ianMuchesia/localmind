@@ -180,21 +180,12 @@ def test_symptom_with_scope_is_specific_but_symptom_alone_is_vague():
     assert run.state == State.NEEDS_INPUT and run.data["details"] == {"symptom": "not working"}
 
 
-def test_every_request_is_extracted_and_no_one_word_call():
-    llm, fake = FakeLLM(), json_llm({})
-    run = go(Tools(llm, lambda q: (0.81, REDIS), llm_json=fake))
+def test_schema_is_sent_and_questions_skip_extraction():
+    fake = json_llm({})
+    go(Tools(FakeLLM(), lambda q: (0.81, REDIS), llm_json=fake))
+    assert fake.seen == []                                          # question: no extraction call
+    go(Tools(FakeLLM(task="investigation"), lambda q: (0.81, REDIS), llm_json=fake))
     assert fake.seen[0]["required"] == ["system", "error", "symptom", "scope"]
-    assert CLASSIFY_PROMPT not in llm.calls                         # qwen no longer picks a word
-    assert run.data["task"] == "question"                           # nothing wrong -> question
-
-
-def test_problem_without_detail_is_vague_and_how_to_is_a_question():
-    vague = {"system": None, "error": None, "symptom": "not working", "scope": None}
-    run = go(Tools(FakeLLM(), lambda q: (0.81, REDIS), llm_json=json_llm(vague)), "cashout not working")
-    assert run.state == State.NEEDS_INPUT
-    how_to = {"system": None, "error": None, "symptom": None, "scope": None}
-    run = go(Tools(FakeLLM(), lambda q: (0.81, REDIS), llm_json=json_llm(how_to)), "How do I restart Redis?")
-    assert run.data["task"] == "question"
 
 
 def test_invented_details_do_not_count():
@@ -214,13 +205,11 @@ def test_copied_counts_words_not_one_exact_piece():
     assert not copied("happy", "what happened")                         # whole words only
 
 
-def test_system_alone_is_not_an_investigation():
-    """Known weakness: with no symptom extracted, 'a problem on KopaSwitch' counts as 'nothing wrong' -> question.
-    It goes to RETRIEVE (the gate decides) instead of asking back."""
+def test_system_alone_is_vague_now():
     only_system = {"system": "KopaSwitch", "error": None, "symptom": None, "scope": None}
-    run = go(Tools(FakeLLM(), lambda q: (0.81, REDIS), llm_json=json_llm(only_system)),
+    run = go(Tools(FakeLLM(task="investigation"), lambda q: (0.81, REDIS), llm_json=json_llm(only_system)),
              "we have a problem on KopaSwitch, please look into it")
-    assert run.data["task"] == "question"
+    assert run.state == State.NEEDS_INPUT
 
 
 def test_error_alone_or_symptom_with_system_is_specific():
