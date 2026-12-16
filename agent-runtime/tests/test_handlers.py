@@ -195,3 +195,27 @@ def test_invented_details_do_not_count():
     assert run.state == State.NEEDS_INPUT
     assert run.data["invented"] == {"system": "the app"}           # not in the request -> dropped
     assert run.data["details"] == {"symptom": "Something is broken"}
+
+
+def test_copied_counts_words_not_one_exact_piece():
+    from state_machine.handlers import copied
+    req = "all requests from the west region have been stuck at pending since lunch"
+    assert copied("west region stuck at pending", req)                 # shortened, all words there
+    assert not copied("the app", "Something is broken, fix it")         # 'app' not in the request
+    assert not copied("happy", "what happened")                         # whole words only
+
+
+def test_system_alone_is_vague_now():
+    only_system = {"system": "KopaSwitch", "error": None, "symptom": None, "scope": None}
+    run = go(Tools(FakeLLM(task="investigation"), lambda q: (0.81, REDIS), llm_json=json_llm(only_system)),
+             "we have a problem on KopaSwitch, please look into it")
+    assert run.state == State.NEEDS_INPUT
+
+
+def test_error_alone_or_symptom_with_system_is_specific():
+    from state_machine.handlers import is_specific
+    assert is_specific({"error": "WLT-409"})
+    assert is_specific({"system": "PesaLinker", "symptom": "acting weird"})
+    assert is_specific({"symptom": "can't withdraw", "scope": "26 users"})
+    assert not is_specific({"system": "KopaSwitch"})
+    assert not is_specific({"symptom": "not working"})

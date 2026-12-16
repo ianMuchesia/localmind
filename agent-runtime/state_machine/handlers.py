@@ -6,6 +6,7 @@ tests pass fakes, the real run passes Ollama + rag-engine.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -62,10 +63,9 @@ def classify(run: Run, tools: Tools) -> tuple[State, str]:
     task = next((t for t in TASK_TYPES if t in reply), "question")   # odd reply -> plain question
     if task == "investigation" and tools.llm_json is not None:   # the model EXTRACTS, code decides
         got = tools.llm_json(EXTRACT_PROMPT, run.request, EXTRACT_SCHEMA)
-        text = run.request.lower()
         details = {k: v for k in DETAIL_KEYS if (v := _value(got.get(k)))}
-        run.data["invented"] = {k: v for k, v in details.items() if v.lower() not in text}
-        details = {k: v for k, v in details.items() if v.lower() in text}   # copied, not invented
+        run.data["invented"] = {k: v for k, v in details.items() if not copied(v, run.request)}
+        details = {k: v for k, v in details.items() if copied(v, run.request)}   # copied, not invented
         run.data["details"] = details
         if not is_specific(details):
             task, reply = "vague", f"{reply} / details {details}"
@@ -87,10 +87,24 @@ def _value(v: object) -> str:
     return "" if text.lower() in ("", "null", "none", "n/a", "unknown") else text
 
 
+_WORDS = re.compile(r"[a-z0-9_]+")
+COPY_SHARE = 0.7   # at least 70% of a value's words must be in the request
+
+
+def copied(value: str, request: str) -> bool:
+    """Did the model copy this from the request? Word by word, so a shortened phrase still counts.
+    'cashouts from west region stuck at pending' -> 7/7 words in the request -> copied.
+    'the app' -> 'app' is not in the request -> 1/2 -> invented."""
+    words = _WORDS.findall(value.lower())
+    in_request = set(_WORDS.findall(request.lower()))
+    return bool(words) and sum(w in in_request for w in words) / len(words) >= COPY_SHARE
+
+
 def is_specific(details: dict[str, str]) -> bool:
-    """Enough to start looking: a component, OR an error, OR a symptom together with its scope."""
-    return bool(details.get("system") or details.get("error")
-                or (details.get("symptom") and details.get("scope")))
+    """We must know WHAT is wrong: an error, or a symptom with a where (system) or a who/when (scope).
+    A system alone ('a problem on KopaSwitch') is not enough -> ask back."""
+    symptom = details.get("symptom")
+    return bool(details.get("error") or (symptom and (details.get("system") or details.get("scope"))))
 
 
 def plan(run: Run, tools: Tools) -> tuple[State, str]:
