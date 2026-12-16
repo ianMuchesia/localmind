@@ -29,8 +29,8 @@ RESULTS = HERE / "results"
 GROUPS = {"a": "questions", "b": "investigations", "c": "vague", "d": "not in docs"}
 
 
-def load_exam(only: str = "") -> list[dict]:
-    items = [json.loads(line) for line in EXAM.read_text(encoding="utf-8").splitlines() if line.strip()]
+def load_exam(only: str = "", path: Path = EXAM) -> list[dict]:
+    items = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
     return [i for i in items if i["id"].startswith(only)]
 
 
@@ -119,18 +119,19 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--only", default="", help="only exam ids starting with this, e.g. c")
     p.add_argument("--regrade", help="grade a saved results file again (no LLM calls)")
     p.add_argument("--classify-only", action="store_true", help="fast: only the CLASSIFY desk, task type only")
+    p.add_argument("--exam", default=str(EXAM), help="exam file (default: requests.jsonl)")
     args = p.parse_args(argv)
 
     if args.classify_only:
-        return classify_exam(load_exam(args.only))
+        return classify_exam(load_exam(args.only, args.exam))
     if args.regrade:
         saved = json.loads(Path(args.regrade).read_text(encoding="utf-8"))
-        exam = {i["id"]: i for i in load_exam()}
+        exam = {i["id"]: i for i in load_exam(path=args.exam)}
         keys = ("state", "task", "answer", "grounded", "cited", "seconds", "top_cosine", "path", "last_reason")
         report([grade(exam[r["id"]], {k: r.get(k) for k in keys}) for r in saved["rows"]])
         return 0
 
-    rows = run_exam(load_exam(args.only))
+    rows = run_exam(load_exam(args.only, args.exam))
     report(rows)
     from rag.generate import LLM
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
