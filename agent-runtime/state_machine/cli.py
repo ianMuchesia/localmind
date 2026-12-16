@@ -48,6 +48,8 @@ def print_run(run: Run, seconds: float) -> None:
     print(f"\nrun {run.run_id}: {run.state.value} in {seconds:.1f} s")
     if not run.data.get("grounded", True):
         print("WARNING: this answer cites no valid source - do not trust it")
+    if "ask_back" in run.data:
+        print("\nAGENT ASKS: " + run.data["ask_back"])
     if "answer" in run.data:
         print("\n" + run.data["answer"])
         

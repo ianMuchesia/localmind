@@ -100,6 +100,17 @@ def test_retrieve_trace_lists_the_doc_ids():
     assert "3 chunks from RUN-017, INC-002," in retrieve_step.reason
 
 
+def test_vague_request_asks_back_and_stops():
+    llm = FakeLLM(task="vague")
+    calls_to_rag = []
+    run = go(Tools(llm, lambda q: calls_to_rag.append(q) or (0.81, REDIS)), "Investigate failing payments")
+    assert states(run) == ["CLASSIFY", "NEEDS_INPUT"]
+    assert run.finished
+    assert "which system" in run.data["ask_back"]
+    assert "answer" not in run.data
+    assert len(llm.calls) == 1 and calls_to_rag == []   # no RAG, no answer call: nothing guessed
+
+
 def test_search_without_permission_is_refused():
     handlers = make_handlers(Tools(FakeLLM(), lambda q: (0.81, REDIS), search=lambda q: []))
     run = Run("How do I restart Redis?")

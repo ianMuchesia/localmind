@@ -19,6 +19,7 @@ class State(str, Enum):
     SEARCH = "SEARCH"           # search the web (Phase 5, SearXNG)
     VERIFY = "VERIFY"           # enough evidence? if not, go back
     SYNTHESIZE = "SYNTHESIZE"   # write the answer / report
+    NEEDS_INPUT = "NEEDS_INPUT" # stopped: request too vague, waiting for the user to add details
     DONE = "DONE"               # finished
     FAILED = "FAILED"           # stopped with an error
 
@@ -27,12 +28,13 @@ class State(str, Enum):
 # The only moves allowed. FAILED is not listed: any working state may fail.
 ALLOWED: dict[State, set[State]] = {
     State.RECEIVED: {State.CLASSIFY},
-    State.CLASSIFY: {State.PLAN},
+    State.CLASSIFY: {State.PLAN, State.NEEDS_INPUT},                    # vague request = ask back, don't guess
     State.PLAN: {State.RETRIEVE, State.SEARCH},
     State.RETRIEVE: {State.SEARCH, State.VERIFY},
     State.SEARCH: {State.VERIFY},
     State.VERIFY: {State.RETRIEVE, State.SEARCH, State.SYNTHESIZE},   # going back = "not enough evidence"
     State.SYNTHESIZE: {State.DONE},
+    State.NEEDS_INPUT: set(),
     State.DONE: set(),
     State.FAILED: set(),
 }
@@ -65,7 +67,7 @@ class Run:
     
     @property
     def finished(self) -> bool:
-        return self.state in (State.DONE, State.FAILED)
+        return self.state in (State.DONE, State.FAILED, State.NEEDS_INPUT)
 
     def visits(self, state: State) -> int:
         """How many times the run has entered this state."""

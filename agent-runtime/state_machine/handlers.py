@@ -16,7 +16,7 @@ from .states import Run, State
 
 Found = list[tuple[str, float, str]]   # (id, score, text) - same shape as rag-engine search results
 
-TASK_TYPES = ("investigation", "question")
+TASK_TYPES = ("vague", "investigation", "question")   # checked in this order
 TOOLS_FOR = {                          # tool permissions: what each task type may use
     "question": {"retrieve"},
     "investigation": {"retrieve", "search"},
@@ -26,7 +26,11 @@ TOOLS_FOR = {                          # tool permissions: what each task type m
 
 CLASSIFY_PROMPT = """Classify the request. Reply with ONE word only:
 question - asks how something works, or what a rule or value is
-investigation - asks to investigate a failure or incident, or to prepare a report"""
+investigation - asks to investigate a failure or incident, or to prepare a report, AND names the system, service or error
+vague - asks to investigate or fix a problem but does NOT say which system, service or error"""
+
+ASK_BACK = ("I need more details before I investigate: which system or integration is failing, "
+            "what error or symptom do you see, and since when?")
 
 REPORT = """For this request ignore the sentence limit and write a short report with these headings:
 Summary, Likely cause, Next steps. Every fact still needs its [ID]."""
@@ -44,6 +48,9 @@ def classify(run: Run, tools: Tools) -> tuple[State, str]:
     reply = tools.llm(CLASSIFY_PROMPT, run.request).strip().lower()
     task = next((t for t in TASK_TYPES if t in reply), "question")   # odd reply -> plain question
     run.data["task"] = task
+    if task == "vague":                                # don't guess: ask back, stop here
+        run.data["ask_back"] = ASK_BACK
+        return State.NEEDS_INPUT, f"request too vague, asked for details (LLM said {reply[:30]!r})"
     return State.PLAN, f"task type: {task} (LLM said {reply[:30]!r})"
 
 

@@ -62,7 +62,7 @@ def test_verify_can_send_the_run_back_but_not_forever():
 def test_every_state_has_rules_and_every_working_state_can_reach_done():
     assert set(ALLOWED) == set(State)
     for start in State:
-        if start in (State.DONE, State.FAILED):
+        if start in (State.DONE, State.FAILED, State.NEEDS_INPUT):
             assert ALLOWED[start] == set()            # terminal: no way out
             continue
         seen, todo = set(), [start]
