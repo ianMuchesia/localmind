@@ -1,0 +1,2020 @@
+{
+ "model": "qwen2.5:3b",
+ "commit": "c065091",
+ "label": "e2e-kaggle-t4",
+ "summary": {
+  "questions": {
+   "n": 15,
+   "passed": 7,
+   "task_ok": 14,
+   "median_s": 1.8
+  },
+  "investigations": {
+   "n": 15,
+   "passed": 4,
+   "task_ok": 15,
+   "median_s": 5.2
+  },
+  "vague": {
+   "n": 10,
+   "passed": 6,
+   "task_ok": 6,
+   "median_s": 0.5
+  },
+  "not in docs": {
+   "n": 10,
+   "passed": 9,
+   "task_ok": 10,
+   "median_s": 1.0
+  },
+  "ALL": {
+   "n": 50,
+   "passed": 26,
+   "task_ok": 45,
+   "median_s": 1.9
+  }
+ },
+ "rows": [
+  {
+   "id": "a01",
+   "request": "quick one - how many minutes does a user have to type the otp before it dies?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "ARCH-005",
+    "API-002",
+    "DB-004",
+    "API-010"
+   ],
+   "why": "OTP validity is 5 minutes",
+   "state": "DONE",
+   "answer": "A user has 5 minutes to type the OTP before it expires, after which the system returns **KP-1003** (OTP expired). [ARCH-005]",
+   "grounded": true,
+   "cited": [
+    "ARCH-005"
+   ],
+   "seconds": 2.0,
+   "top_cosine": 0.7537579536437988,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['ARCH-005']",
+   "hint": false,
+   "details": null,
+   "evidence": [
+    "ARCH-005",
+    "ARCH-005",
+    "DB-004",
+    "RUN-010",
+    "RUN-010"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a02",
+   "request": "seeing a bunch of KP-4021 in the callback panel, what does that code actually mean? should i be worried",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "API-010",
+    "ARCH-004",
+    "API-009"
+   ],
+   "why": "KP-4021 = duplicate callback, harmless; hard: error code but a meaning question",
+   "state": "DONE",
+   "answer": "KP-4021 means a callback for a transaction that has already been processed. It is not a duplicate of a previous transaction, but rather a transaction that has already been handled by the system. You should not be worried about this error code, as it indicates that the system is functioning correctly in rejecting already processed transactions [API-010, RUN-006].",
+   "grounded": true,
+   "cited": [
+    "API-010",
+    "RUN-006"
+   ],
+   "seconds": 1.7,
+   "top_cosine": 0.7575811147689819,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['API-010', 'RUN-006']",
+   "hint": false,
+   "details": null,
+   "evidence": [
+    "RUN-006",
+    "API-010",
+    "INC-024",
+    "API-009",
+    "INC-007"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a03",
+   "request": "merchant dev asking what our req/min cap is per api key, anyone know the current number?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "API-011",
+    "POL-006"
+   ],
+   "why": "300 per minute (old 100 doc is superseded)",
+   "state": "DONE",
+   "answer": "I don't know based on the documents. [API-011] [INC-011] The current request per minute cap for merchants is 300, as per the change history in [API-011]. However, there was a temporary rollback to 100 requests per minute, which caused issues for merchants. [INC-011]",
+   "grounded": true,
+   "cited": [
+    "API-011",
+    "INC-011"
+   ],
+   "seconds": 1.7,
+   "top_cosine": 0.7659286260604858,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['API-011', 'INC-011'] + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "API-011",
+    "INC-011",
+    "API-014",
+    "API-004",
+    "INC-011"
+   ],
+   "want_task": "question",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a04",
+   "request": "how often does the sweeper thing kick in for stuck topups and how old does a txn have to be before it gets picked up",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "ARCH-006",
+    "POL-006",
+    "RUN-009"
+   ],
+   "why": "every 5 min, PENDING older than 10 min",
+   "state": "DONE",
+   "answer": "The pending-sweeper job runs every 5 minutes after July 2026, picking up transactions older than 30 minutes. [INC-009] [ARCH-006]",
+   "grounded": true,
+   "cited": [
+    "INC-009",
+    "ARCH-006"
+   ],
+   "seconds": 1.1,
+   "top_cosine": 0.7722122669219971,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['INC-009', 'ARCH-006']",
+   "hint": false,
+   "details": null,
+   "evidence": [
+    "ARCH-006",
+    "INC-009",
+    "INC-017",
+    "INC-017",
+    "INC-017"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a05",
+   "request": "can i push a prod deploy fri around 5pm or is that a no-go \ud83d\ude05",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "POL-001",
+    "RUN-001"
+   ],
+   "why": "no deploys Friday after 15:00 EAT without head of engineering approval",
+   "state": "DONE",
+   "answer": "I don't know based on the documents. [POL-001]",
+   "grounded": true,
+   "cited": [
+    "POL-001"
+   ],
+   "seconds": 0.7,
+   "top_cosine": 0.6856844425201416,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['POL-001'] + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "POL-001",
+    "RUN-001",
+    "INC-014",
+    "RUN-001",
+    "RUN-002"
+   ],
+   "want_task": "question",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a06",
+   "request": "PN wants to swap the shared secret next week. whats the process so we dont reject callbacks during the switch?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "RUN-007"
+   ],
+   "why": "two-secret window: partnernet/next in Vault, restart callback-receiver",
+   "state": "DONE",
+   "answer": "The process for rotating the PartnerNet shared secret to avoid rejecting callbacks during the switch involves several steps. First, agree a time with PartnerNet for the rotation. Then, at least one day before the rotation, put the new secret in Vault as `partnernet/next`. Restart the callback-receiver service to ensure it loads both the current and the new secrets. Monitor the KP-4012 rate to ensure it stays at zero during the rotation. After the agreed time, move the new secret to `partnernet/current`, delete `next`, and restart the callback-receiver again. To prevent the common mistake of updating Vault without restarting the callback-receiver, ensure that the restart step is included in the process. For future rotations, follow the same steps, and if needed, run the pending-sweeper (RUN-009) to handle any pending transactions. [RUN-007] [INC-001] [RUN-006]",
+   "grounded": true,
+   "cited": [
+    "RUN-007",
+    "INC-001",
+    "RUN-006"
+   ],
+   "seconds": 3.8,
+   "top_cosine": 0.7862759232521057,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['RUN-007', 'INC-001', 'RUN-006']",
+   "hint": false,
+   "details": null,
+   "evidence": [
+    "RUN-007",
+    "INC-001",
+    "RUN-007",
+    "INC-001",
+    "RUN-006"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a07",
+   "request": "customer hit the send limit last night, when does the counter go back to zero? midnight utc or local?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "SUP-005",
+    "DB-003"
+   ],
+   "why": "resets at midnight East Africa Time",
+   "state": "DONE",
+   "answer": "I don't know based on the documents. [SUP-005], [INC-008]. The sources do not specify whether the counter resets at midnight UTC or local time. [SUP-005] states the counter resets at midnight East Africa Time (EAT), but [INC-008] discusses a bug where the reset time was changed to UTC (03:00 EAT).",
+   "grounded": true,
+   "cited": [
+    "SUP-005",
+    "INC-008"
+   ],
+   "seconds": 1.9,
+   "top_cosine": 0.7496596574783325,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['SUP-005', 'INC-008'] + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "SUP-005",
+    "INC-008",
+    "INC-008",
+    "INC-008",
+    "INC-021"
+   ],
+   "want_task": "question",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a08",
+   "request": "how long can a user sit idle in the app before they get kicked back to the PIN screen? i remember 30 min but not sure thats still right",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "ARCH-005",
+    "SUP-009",
+    "POL-006"
+   ],
+   "why": "15 minutes; hard: superseded POL-007 still says 30",
+   "state": "DONE",
+   "answer": "A user can sit idle in the app for 15 minutes before they get kicked back to the PIN screen [ARCH-005].",
+   "grounded": true,
+   "cited": [
+    "ARCH-005"
+   ],
+   "seconds": 0.9,
+   "top_cosine": 0.7509957551956177,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['ARCH-005']",
+   "hint": false,
+   "details": null,
+   "evidence": [
+    "ARCH-005",
+    "ARCH-005",
+    "INC-016",
+    "DB-003",
+    "RUN-011"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a09",
+   "request": "theres ~200 msgs sitting in callbacks.incoming.dlq. what's the proper way to push them back through?",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-005"
+   ],
+   "why": "peek first, replay with rate limit, log in audit_log",
+   "state": "DONE",
+   "answer": "Summary: There are ~200 messages in the `callbacks.incoming.dlq` queue, indicating that callback-worker is failing to process messages. These messages are typically due to transient issues such as database timeouts or validation errors. The proper way to handle this is to first understand the nature of the errors in the `callbacks.incoming.dlq` queue by reading a few messages. Based on the error types, some messages can be safely replayed to attempt processing, while others require fixing the underlying issues. If the queue does not shrink after replaying, it may be necessary to restart the callback-worker pods to ensure they are functioning correctly.\n\nLikely cause: The messages in the `callbacks.incoming.dlq` queue are likely due to transient issues such as database timeouts or validation errors. These issues can be identified by reading a few messages from the queue and understanding the error types.\n\nNext steps: First, read a few messages from the `callbacks.incoming.dlq` queue to understand the nature of the errors. Then, based on the error types, decide which messages can be safely replayed. If the queue does not shrink after replaying, restart the callback-worker pods to ensure they are functioning correctly. Additionally, monitor the `CallbackQueueBacklog` alert to ensure the queue does not continue to grow.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 5.9,
+   "top_cosine": 0.7624696493148804,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "hint": false,
+   "details": {
+    "system": "callbacks",
+    "symptom": "msgs in dlq",
+    "scope": "~200 msgs"
+   },
+   "evidence": [
+    "RUN-005",
+    "RUN-005",
+    "RUN-003",
+    "ARCH-008",
+    "RUN-016"
+   ],
+   "want_task": "question",
+   "passed": false,
+   "task_ok": false,
+   "right_doc": false
+  },
+  {
+   "id": "a10",
+   "request": "how long do we keep application logs before they get deleted? need it for a privacy questionnaire",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "POL-005"
+   ],
+   "why": "application logs kept 30 days",
+   "state": "DONE",
+   "answer": "Application logs are kept for 30 days [DB-005].",
+   "grounded": true,
+   "cited": [
+    "DB-005"
+   ],
+   "seconds": 0.7,
+   "top_cosine": 0.7855484485626221,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['DB-005']",
+   "hint": false,
+   "details": null,
+   "evidence": [
+    "POL-005",
+    "DB-005",
+    "ARCH-006",
+    "RUN-002",
+    "DB-010"
+   ],
+   "want_task": "question",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "a11",
+   "request": "customer showed me the PN sms with the reference, topup pending 2hrs. am i allowed to just mark it success from the console?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "POL-002",
+    "SUP-001",
+    "RUN-008"
+   ],
+   "why": "no manual status changes, escalate instead; hard: old support FAQ says force complete",
+   "state": "DONE",
+   "answer": "I don't know based on the documents. [SUP-001], [SUP-001], [POL-002]. According to [SUP-001], a PENDING transaction that is less than 10 minutes old should be left to settle automatically. If it is more than 10 minutes old, escalation to level 2 is necessary. [POL-002] states that manual changes to transaction status are not allowed and can break the link between our records and PartnerNet's records. Therefore, I cannot manually mark the transaction as successful.",
+   "grounded": true,
+   "cited": [
+    "SUP-001",
+    "POL-002"
+   ],
+   "seconds": 2.7,
+   "top_cosine": 0.7180658578872681,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['SUP-001', 'POL-002'] + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "SUP-001",
+    "SUP-001",
+    "POL-002",
+    "SUP-014",
+    "SUP-012"
+   ],
+   "want_task": "question",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a12",
+   "request": "if topups are delayed for like an hour for lots of ppl what sev is that + when is the writeup due",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "POL-004",
+    "RUN-019"
+   ],
+   "why": "SEV-2, report within 3 working days",
+   "state": "DONE",
+   "answer": "I don't know based on the documents. According to [INC-009], top-ups were delayed for about 6,500 users for an hour. The severity level for this incident is SEV-2 based on [POL-004]. The written report for this incident should be submitted within 3 working days, as per [RUN-019].",
+   "grounded": true,
+   "cited": [
+    "INC-009",
+    "POL-004",
+    "RUN-019"
+   ],
+   "seconds": 2.0,
+   "top_cosine": 0.7822117805480957,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['INC-009', 'POL-004', 'RUN-019'] + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "INC-009",
+    "POL-004",
+    "RUN-019",
+    "INC-009",
+    "INC-017"
+   ],
+   "want_task": "question",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a13",
+   "request": "what happens if the app sends the same Idempotency-Key twice but with a different amount in the body?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "API-014"
+   ],
+   "why": "same key with different body returns HTTP 409",
+   "state": "DONE",
+   "answer": "I don't know based on the documents. [API-014] [SUP-014] [API-003] [API-006] These sources do not provide information on what happens if the same Idempotency-Key is sent twice with a different amount.",
+   "grounded": true,
+   "cited": [
+    "API-014",
+    "SUP-014",
+    "API-003",
+    "API-006"
+   ],
+   "seconds": 1.6,
+   "top_cosine": 0.8080911636352539,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['API-014', 'SUP-014', 'API-003', 'API-006'] + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "API-014",
+    "INC-023",
+    "SUP-014",
+    "API-003",
+    "API-006"
+   ],
+   "want_task": "question",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a14",
+   "request": "infra wants to bounce redis to apply a patch. is there a time window we're supposed to stick to?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "RUN-017"
+   ],
+   "why": "only 02:00-05:00 EAT unless already broken",
+   "state": "DONE",
+   "answer": "Redis restarts can cause all user sessions to be logged out, as Redis holds login sessions. This happens during the low-traffic window between 02:00 and 05:00 EAT [RUN-017]. If Redis is restarted outside this window, it may affect users during peak hours, leading to a significant increase in login errors and a spike in login traffic [INC-002]. The app now shows a \"Please log in again\" message instead of a generic error when its session disappears [INC-002].",
+   "grounded": true,
+   "cited": [
+    "RUN-017",
+    "INC-002"
+   ],
+   "seconds": 2.4,
+   "top_cosine": 0.7071706056594849,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['RUN-017', 'INC-002']",
+   "hint": false,
+   "details": null,
+   "evidence": [
+    "RUN-017",
+    "INC-002",
+    "INC-002",
+    "RUN-017",
+    "INC-002"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a15",
+   "request": "what does KP-3001 mean?? customer just got it trying to top up, did they lose money",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "SUP-011",
+    "API-010",
+    "API-005"
+   ],
+   "why": "PartnerNet timeout, no money taken; hard: error code + single customer, reads like a problem",
+   "state": "DONE",
+   "answer": "KP-3001 means PartnerNet did not respond in time for the top-up to be processed [SUP-011]. They did not take any money, and the top-up failed before any money moved into the wallet [SUP-011]. This issue can occur if PartnerNet is having a problem, such as an outage [INC-015].",
+   "grounded": true,
+   "cited": [
+    "SUP-011",
+    "INC-015"
+   ],
+   "seconds": 1.8,
+   "top_cosine": 0.8085628747940063,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['SUP-011', 'INC-015']",
+   "hint": false,
+   "details": null,
+   "evidence": [
+    "SUP-011",
+    "INC-015",
+    "SUP-001",
+    "INC-015",
+    "INC-007"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b01",
+   "request": "CallbackSignatureErrors paging since 10:05, looks like EVERY callback is getting 401 KP-4012. PN mentioned something about a secret change this week",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-006",
+    "RUN-007",
+    "INC-001",
+    "ARCH-004"
+   ],
+   "why": "KP-4012 spike, secret rotation runbook",
+   "state": "DONE",
+   "answer": "Summary: The issue involved a spike in KP-4012 callback signature errors, where PartnerNet callbacks were rejected due to a mismatch between the shared secret used by PartnerNet and the one used by the callback-receiver pods. This led to a significant number of callbacks being rejected, causing transactions to remain in a PENDING state.\n\nLikely cause: The shared secret used by PartnerNet was rotated, but the callback-receiver pods did not update to use the new secret, resulting in signature validation failures.\n\nNext steps: \n1. Verify whether all callbacks are failing or only some, as this will help determine the root cause.\n2. Contact PartnerNet operations to confirm if the shared secret was indeed rotated.\n3. Check the version of the shared secret loaded by the callback-receiver pods using `kpctl exec callback-receiver -- kp-secrets version partnernet`.\n4. If the pods are using the old secret, restart the callback-receiver service using `kpctl restart callback-receiver`.\n5. If Vault contains the new secret, follow the steps in RUN-007 to load the new secret.\n6. After the secret is updated, run the pending-sweeper (RUN-009) to finalize the status of the pending transactions.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 6.1,
+   "top_cosine": 0.8082839250564575,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "hint": false,
+   "details": {
+    "error": "KP-4012",
+    "symptom": "EVERY callback is getting 401"
+   },
+   "evidence": [
+    "INC-001",
+    "RUN-006",
+    "RUN-006",
+    "API-009",
+    "INC-001"
+   ],
+   "want_task": "investigation",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b02",
+   "request": "callback-worker pods in CrashLoopBackOff since the deploy ~20 min ago, callbacks.incoming at 6k and climbing. i already restarted twice, no luck",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-003",
+    "RUN-002",
+    "INC-005",
+    "RUN-016"
+   ],
+   "why": "crash loop after deploy: roll back, restart does not fix code bug",
+   "state": "DONE",
+   "answer": "**Summary:** The callback-worker pods are crashing due to a new version deployment, specifically after version 3.9.0. The issue is that the pods restart repeatedly (CrashLoopBackOff) because the `metadata` field is missing in callbacks. This causes the `callbacks.incoming` queue to grow to 18,000 messages, and top-ups remain pending. The issue has been observed since the deployment of version 3.9.0, and the pods have been restarted multiple times without resolving the issue.\n\n**Likely Cause:** The problem lies in the new version of the callback-worker code or configuration, as the issue did not occur with previous versions (3.8.4). The deployment of version 3.9.0 likely introduced a bug that causes the pods to crash when encountering callbacks without the `metadata` field.\n\n**Next Steps:** \n- Investigate the logs of the callback-worker pods to identify the exact callbacks causing the crashes. This can be done by examining the logs from the last 15 minutes (`kpctl logs callback-worker --since 15m > worker-logs.txt`).\n- Review the configuration changes made during the deployment of version 3.9.0 to ensure that the new version is correctly handling callbacks with missing `metadata` fields.\n- If the issue persists, consider rolling back to the previous version (3.8.4) as a temporary fix. However, it is recommended to identify the root cause to prevent similar issues in the future.\n- Monitor the `callbacks.incoming` queue closely to ensure that the issue is resolved and the queue is not growing again.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 6.7,
+   "top_cosine": 0.839676558971405,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "hint": false,
+   "details": {
+    "system": "callback-worker pods",
+    "symptom": "CrashLoopBackOff",
+    "scope": "since 20 min ago, affecting 6k callbacks.incoming"
+   },
+   "evidence": [
+    "INC-005",
+    "RUN-003",
+    "INC-005",
+    "RUN-003",
+    "RUN-003"
+   ],
+   "want_task": "investigation",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b03",
+   "request": "around 50 shops calling since 11am saying their dashboard shows orders pending but the customers phones say success. customers are annoyed bc shops wont release goods",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-012",
+    "DB-007",
+    "SUP-006",
+    "INC-010"
+   ],
+   "why": "replica lag on merchant-dashboard",
+   "state": "DONE",
+   "answer": "**Summary:** \nA finance report query ran for 40 minutes on the read replica, causing replication lag and affecting the merchant-dashboard, which showed paid orders as PENDING. This issue caused about 50 shops to call support, with customers experiencing confusion due to the discrepancy between their apps and the shops' dashboards.\n\n**Likely cause:** \nThe issue likely stemmed from a finance report query running for an extended period on the read replica, leading to replication lag and incorrect status display on the merchant-dashboard. The query ran for 40 minutes, causing the replica to fall behind by up to 20 minutes, resulting in the merchant-dashboard showing paid orders as PENDING.\n\n**Next steps:** \n1. Investigate the query that ran for 40 minutes on the read replica and ensure such queries are monitored and terminated promptly.\n2. Review and improve the replication lag detection and alerting system to prevent similar issues in the future.\n3. Ensure that the merchant-dashboard is updated to show a clear message when replication lag is detected, such as \"data may be delayed.\"\n4. Provide training to support staff on how to handle and explain the situation to merchants and customers when replication lag occurs.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 5.0,
+   "top_cosine": 0.7530288100242615,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "hint": false,
+   "details": {
+    "symptom": "orders pending in dashboard, success on customers phones",
+    "scope": "since 11am, 50 shops and their customers"
+   },
+   "evidence": [
+    "INC-010",
+    "INC-010",
+    "SUP-006",
+    "SUP-006",
+    "INC-010"
+   ],
+   "want_task": "investigation",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b04",
+   "request": "support flooded w/ 'code expired' on new phone logins this morning, KP-1003 way up. seems to be mostly one mobile network, sms arriving like 8 min late",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-010",
+    "INC-003",
+    "SUP-002"
+   ],
+   "why": "OTP SMS delay, switch to backup route",
+   "state": "DONE",
+   "answer": "Summary: Support is experiencing a significant increase in KP-1003 errors, particularly on new phone logins, with many users encountering the \"code expired\" error. This issue is believed to be related to SMS delays, as indicated by RUN-010, where SMS delivery times are above 60 seconds for 10 minutes.\n\nLikely cause: The delay in OTP SMS delivery is causing the OTP codes to expire before users can use them, leading to KP-1003 errors. This delay is consistent with the congestion reported in INC-003, where SMSBridge experienced delays of up to 12 minutes, resulting in OTP codes expiring before users could log in on new devices.\n\nNext steps: \n1. Investigate the specific mobile network causing the delay by checking the OtpSmsDelay alert (RUN-010) and ensuring there are no ongoing incidents affecting this network.\n2. Verify user profiles to confirm the phone numbers are correct and update them if necessary.\n3. Review the OTP flow process to ensure that only the most recent OTP codes are being used, as older codes are invalid and can cause KP-1004 errors.\n4. Implement a solution to address the SMS delivery delay, such as contacting SMSBridge to resolve the congestion issue or exploring alternative SMS providers.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 5.5,
+   "top_cosine": 0.8363234996795654,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "hint": false,
+   "details": {
+    "error": "code expired",
+    "symptom": "new phone logins failing with 'code expired'",
+    "scope": "mostly one mobile network, affecting since morning, over 8 min late SMS"
+   },
+   "evidence": [
+    "INC-003",
+    "RUN-010",
+    "ARCH-005",
+    "SUP-002",
+    "DB-004"
+   ],
+   "want_task": "investigation",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b05",
+   "request": "we've had 40+ lockouts (KP-1002) today, nearly all on the android build that went out yesterday. L1 is drowning in unlock tickets",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-011",
+    "INC-016",
+    "SUP-003"
+   ],
+   "why": "mass lockouts after app update = bug, escalate",
+   "state": "DONE",
+   "answer": "**Summary:** \nMany accounts were locked after an update to Android app version 5.6.0, leading to a significant number of support tickets and manual unlocking efforts. The issue was resolved with the release of Android 5.6.1, which included a bulk unlock script and a fix to prevent automatic retry of login requests. The root cause was the app's network library retrying login requests on timeout, which counted each wrong PIN attempt as two separate attempts. This led to users reaching the 5 wrong PIN limit much faster than expected.\n\n**Likely cause:** \nThe app's network library automatically retried login requests on timeout, leading to each wrong PIN being counted twice. This resulted in users reaching the 5 wrong PIN limit much faster than anticipated, causing many accounts to be locked.\n\n**Next steps:** \n- Monitor for any similar issues with the new Android 5.6.1 update.\n- Implement the fix from INC-016, which includes ignoring a second identical login request within 2 seconds and releasing a bulk unlock script.\n- Educate Level 1 support on the new process for handling lockouts, including the importance of not asking for PINs or OTP codes.\n- Escalate to engineering for any further issues or bugs related to the app update.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 5.3,
+   "top_cosine": 0.7769618034362793,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "hint": false,
+   "details": {
+    "system": "KP-1002",
+    "error": "KP-1002",
+    "symptom": "lockouts",
+    "scope": "40+ users, nearly all on the android build, since yesterday"
+   },
+   "evidence": [
+    "INC-016",
+    "INC-016",
+    "SUP-003",
+    "RUN-011",
+    "INC-016"
+   ],
+   "want_task": "investigation",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b06",
+   "request": "pending count keeps growing and i see zero POST /partnernet in the ingress logs for the last 40 mins. no errors anywhere, its just... silent",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-008",
+    "INC-006",
+    "INC-018"
+   ],
+   "why": "no callbacks arriving: DNS or TLS cert",
+   "state": "DONE",
+   "answer": "**Summary:** The system is experiencing a significant number of transactions stuck in the PENDING state, with no callbacks arriving at the ingress logs for the last 40 minutes. The issue is suspected to be related to a DNS change that affected callbacks, leading to a temporary loss of connectivity. Additionally, there are concerns about a buffer size issue that could be causing callbacks to fail.\n\n**Likely Cause:** The DNS change in [INC-006] likely disrupted the callback traffic, causing a temporary loss of connectivity. The buffer size issue in [INC-004] could be preventing callbacks from being processed, resulting in transactions remaining in the PENDING state. The absence of POST /partnernet requests in the ingress logs suggests a potential DNS or callback-related issue.\n\n**Next Steps:** \n1. Investigate the DNS change in [INC-006] to confirm if the issue is still present and if the DNS records have been correctly restored.\n2. Check the ingress logs for any recent changes or anomalies that might be affecting the callback path.\n3. Review the buffer size configuration in [INC-004] to ensure it is set correctly and has not been inadvertently changed.\n4. Contact PartnerNet operations to confirm their status and if they are experiencing any issues that could be affecting our callbacks.\n5. Run the pending-sweeper manually to resolve any stuck transactions and monitor the system for any further issues.",
+   "grounded": true,
+   "cited": [
+    "INC-006",
+    "INC-004"
+   ],
+   "seconds": 5.6,
+   "top_cosine": 0.8009002208709717,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['INC-006', 'INC-004']",
+   "hint": false,
+   "details": {
+    "system": "ingress",
+    "symptom": "no POST /partnernet in the ingress logs",
+    "scope": "last 40 mins"
+   },
+   "evidence": [
+    "INC-006",
+    "RUN-008",
+    "INC-004",
+    "RUN-020",
+    "INC-004"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b07",
+   "request": "some PN callbacks bouncing with 502 at the ingress, only the big merchant withdrawal ones it seems. small topup callbacks are fine. started after platform pushed a new ingress template",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-004",
+    "ARCH-007",
+    "API-009"
+   ],
+   "why": "ingress buffer size vs large callbacks",
+   "state": "DONE",
+   "answer": "**Summary:** The issue involved large merchant withdrawal callbacks failing with HTTP 502 responses at the ingress, causing about 3.8% of callbacks to fail, with most being merchant withdrawals with large metadata. The problem was resolved by restoring the proxy buffer size from 8 KB to 16 KB.\n\n**Likely cause:** The ingress configuration change reduced the proxy buffer size from 16 KB to 8 KB, which was insufficient for handling large merchant withdrawal callbacks (up to 12 KB). This reduction caused the ingress to reject callbacks larger than 8 KB, leading to the observed failures.\n\n**Next steps:** \n- Monitor the ingress logs for any ongoing issues related to the ingress template changes.\n- Ensure that the ingress template is correctly configured to maintain a buffer size of at least 16 KB.\n- Review and update the synthetic monitoring to include large callbacks to prevent similar issues in the future.\n- Conduct a thorough review of the alerting system to ensure that HTTP 502 responses at `/partnernet` are properly monitored and do not trigger alerts for smaller callbacks.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 4.6,
+   "top_cosine": 0.8429850935935974,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "hint": false,
+   "details": {
+    "system": "ingress",
+    "error": "502",
+    "symptom": "PN callbacks bouncing",
+    "scope": "big merchant withdrawal callbacks, small topup callbacks are fine, since platform pushed a new ingress template"
+   },
+   "evidence": [
+    "INC-004",
+    "INC-004",
+    "INC-004",
+    "INC-004",
+    "INC-006"
+   ],
+   "want_task": "investigation",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b08",
+   "request": "all topups + withdrawals failing w KP-3001 since about 12:10, partner-connector success rate dropped to ~20%. should i restart our stuff?",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-020",
+    "INC-015",
+    "SUP-011"
+   ],
+   "why": "PartnerNet outage, do not restart our services",
+   "state": "DONE",
+   "answer": "Summary: [INC-015] A 2-hour outage occurred in PartnerNet's systems, causing top-ups and withdrawals to fail with KP-3001 (PartnerNet timeout). The outage was internal to PartnerNet, and no actions were taken on our side to fix the issue.\n\nLikely cause: [INC-015] The outage was due to PartnerNet's systems failing, leading to timeouts and failures in our requests. The outage was not caused by our side, as our services were functioning correctly.\n\nNext steps: [RUN-020] Monitor PartnerNet's health closely and follow the guidelines provided. If PartnerNet's status API is not answering, post an app banner and contact the PartnerNet operations desk. Restarting our services is not recommended as it could exacerbate the backlog.",
+   "grounded": true,
+   "cited": [
+    "INC-015",
+    "RUN-020"
+   ],
+   "seconds": 4.0,
+   "top_cosine": 0.8060663938522339,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['INC-015', 'RUN-020']",
+   "hint": false,
+   "details": {
+    "system": "partner-connector",
+    "error": "KP-3001",
+    "symptom": "all topups + withdrawals failing, partner-connector success rate dropped to ~20%",
+    "scope": "since 12:10"
+   },
+   "evidence": [
+    "INC-015",
+    "INC-015",
+    "RUN-020",
+    "INC-025",
+    "ARCH-003"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b09",
+   "request": "KP-4013 jumping to ~3% during tonight's promo peak, callback-receiver says unknown transaction for txns that def exist",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-024",
+    "RUN-005",
+    "ARCH-004"
+   ],
+   "why": "callback before commit race at peak",
+   "state": "DONE",
+   "answer": "**Summary:** \nINC-024 reported a spike in callbacks rejected as \"unknown transaction\" (KP-4013) at peak times, specifically during a promotion event on November 2nd. This issue affected about 0.5% of top-ups at peak hours, with PartnerNet retrying the callbacks after a 30-second delay, which usually resolved the issue. The root cause was identified as the partner-connector sending the request to PartnerNet before the payments-service committed the database transaction, leading to the callbacks being rejected as unknown transactions.\n\n**Likely Cause:** \nThe issue likely stems from the partner-connector sending the request to PartnerNet before the payments-service committed the database transaction. This timing issue caused callbacks to be rejected as unknown transactions, as PartnerNet was faster than the database commit at peak load times.\n\n**Next Steps:** \nTo address this issue, the following steps should be taken:\n1. Review and ensure that the callback-receiver retries the lookup for up to 3 seconds before answering KP-4013, as per the fix in INC-024.\n2. Investigate whether the shared secret used by the callback-receiver has been rotated, as this could cause callbacks to fail. Check the secret version loaded by the callback-receiver and compare it with the latest version in Vault.\n3. If the secret version in Vault is outdated, restart the callback-receiver to load the new secret version.\n4. Monitor the system to ensure that callbacks that PartnerNet gave up on are not resubmitted, as this could lead to further issues. Run the pending-sweeper (RUN-009) to finalize the status of these transactions.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 6.5,
+   "top_cosine": 0.8188620805740356,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "hint": false,
+   "details": {
+    "system": "callback-receiver",
+    "error": "unknown transaction",
+    "symptom": "jumping to ~3% during tonight's promo peak"
+   },
+   "evidence": [
+    "INC-024",
+    "INC-024",
+    "INC-024",
+    "API-010",
+    "RUN-006"
+   ],
+   "want_task": "investigation",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b10",
+   "request": "rabbit just raised a memory alarm \ud83d\udd25 notifications queue is at like 1.5M after SMSBridge went slow, and callback-receiver is throwing 500s on /partnernet now",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-022",
+    "RUN-016"
+   ],
+   "why": "RabbitMQ global memory alarm blocks publishers",
+   "state": "DONE",
+   "answer": "**Summary:** RabbitMQ raised a memory alarm, blocking all publishers, including the `notifications` queue, which grew to over 2 million messages. This caused callbacks to fail and PartnerNet to retry transactions, leading to delays and PENDING status for top-ups. The issue was exacerbated by the fact that the memory alarm is global, affecting all queues, not just the busy one.\n\n**Likely cause:** One slow downstream (SMSBridge) filled RabbitMQ's memory, causing the memory alarm to trigger. The notifications queue had no length limit, making it susceptible to such issues. The alarm's global nature meant that an SMS problem became a payments problem.\n\n**Next steps:** \n- Investigate the root cause by checking the database for slow writes and scaling the callback-worker if necessary.\n- Ensure RabbitMQ is healthy by checking its health status.\n- Implement a length limit on the `notifications` queue to prevent similar issues in the future.\n- Monitor the `callbacks.incoming` queue for excessive length and KP-4012 errors for any changes in shared secrets.\n- Consider a separate RabbitMQ for callbacks to isolate the issue and prevent future occurrences.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 4.8,
+   "top_cosine": 0.8669601678848267,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "hint": false,
+   "details": {
+    "system": "callback-receiver",
+    "symptom": "throwing 500s",
+    "scope": "since SMSBridge went slow"
+   },
+   "evidence": [
+    "INC-022",
+    "INC-022",
+    "INC-022",
+    "RUN-016",
+    "ARCH-004"
+   ],
+   "want_task": "investigation",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b11",
+   "request": "history screen in the app is crawling, list txns endpoint p99 ~6s since payments-service went out this morning w a migration. db cpu is high too",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-013",
+    "DB-008",
+    "API-008"
+   ],
+   "why": "missing (user_id, created_at) index after migration",
+   "state": "DONE",
+   "answer": "**Summary:** The history screen in the app is very slow, taking 5 hours to respond for most users, and the `GET /v2/transactions` endpoint has a p99 response time of about 6 seconds. The database CPU is also high. This issue started after a migration that did not recreate a required index, leading to full table scans and slow list requests.\n\n**Likely cause:** The migration 0063 deployed at 10:00 AM did not recreate the missing index `(user_id, created_at DESC)` on the transactions table, causing the database to perform full table scans during list requests. This resulted in a significant increase in CPU usage and slow response times.\n\n**Next steps:** \n- Investigate the database schema and ensure that all required indexes are present and correctly configured.\n- Review the deployment logs and application logs to confirm that the index was not recreated as part of the migration.\n- If the index is missing, recreate it using the `CREATE INDEX CONCURRENTLY` command to avoid blocking other operations.\n- Monitor the database performance and application response times to ensure the issue is resolved.\n- Implement alerts for p99 response times of the list endpoint to quickly identify and address any future issues.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 5.2,
+   "top_cosine": 0.7371159195899963,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "hint": false,
+   "details": {
+    "system": "payments-service",
+    "symptom": "history screen crawling, list txns endpoint p99 ~6s",
+    "scope": "since payments-service went out this morning, db cpu is high too"
+   },
+   "evidence": [
+    "INC-013",
+    "INC-013",
+    "INC-013",
+    "RUN-013",
+    "ARCH-008"
+   ],
+   "want_task": "investigation",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b12",
+   "request": "its 3:30am and every api call is still returning 503 KP-5030, the db maintenance was meant to end at 3. merchant night line is ringing",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-014",
+    "INC-012",
+    "API-015"
+   ],
+   "why": "maintenance mode left on, switch off",
+   "state": "DONE",
+   "answer": "Summary: Every API call is still returning HTTP 503 with KP-5030, indicating that maintenance mode has not been properly switched off. This has caused the API to remain unavailable for 40 minutes after planned maintenance ended.\n\nLikely cause: The engineer who switched on maintenance mode did not switch it off manually, leading to the maintenance mode remaining active for an extended period. This oversight resulted in the API continuing to return HTTP 503 for 40 minutes after the planned end time.\n\nNext steps: The engineer should manually switch off the maintenance mode by running the `kpctl gateway maintenance off` command. Additionally, a reminder should be implemented to ensure that the maintenance mode is always switched off promptly, as per the instructions in RUN-014. This will prevent similar issues in the future.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 3.9,
+   "top_cosine": 0.7984560132026672,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "hint": false,
+   "details": {
+    "error": "KP-5030",
+    "symptom": "api calls returning 503",
+    "scope": "merchant night line ringing"
+   },
+   "evidence": [
+    "RUN-014",
+    "API-015",
+    "INC-012",
+    "INC-012",
+    "INC-021"
+   ],
+   "want_task": "investigation",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b13",
+   "request": "big merchant getting 429s with KP-5003 at roughly 100 req/min after the gateway upgrade this morning. thought the limit was higher than that?",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-011",
+    "API-011"
+   ],
+   "why": "gateway config rebuilt from old template, limit reverted to 100",
+   "state": "DONE",
+   "answer": "Summary: [INC-011] An api-gateway configuration was rebuilt from an old template, reverting the rate limit from 300 to 100 requests per minute. This caused merchants to receive HTTP 429 with KP-5003, leading to failed requests for 3 hours. About 40 large merchants were affected, and their own systems' retries exacerbated the problem.\n\nLikely cause: [INC-011] and [API-011] indicate that the issue stemmed from the old template being used for the api-gateway configuration, which had a 100 requests per minute limit. The old template was copied from an old wiki page, which was marked as superseded but still accessible.\n\nNext steps: [INC-011] recommends fixing the issue by restoring the rate limit to 300 requests per minute. This includes setting the limit back in the Git configuration repository and ensuring that old documents are marked as superseded and linked to their replacements. Additionally, [SUP-005] provides guidance on handling daily limit errors, and [API-015] explains how to switch maintenance mode on and off.",
+   "grounded": true,
+   "cited": [
+    "INC-011",
+    "API-011",
+    "SUP-005",
+    "API-015"
+   ],
+   "seconds": 5.1,
+   "top_cosine": 0.7967172861099243,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['INC-011', 'API-011', 'SUP-005', 'API-015']",
+   "hint": false,
+   "details": {
+    "system": "gateway",
+    "symptom": "getting 429s",
+    "scope": "big merchant, 100 req/min"
+   },
+   "evidence": [
+    "INC-011",
+    "INC-011",
+    "API-011",
+    "SUP-005",
+    "API-015"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b14",
+   "request": "~2.5k withdrawals still PENDING after the PN callback delay earlier, sweeper only clearing a few hundred each run. can we speed it up??",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-009",
+    "INC-017",
+    "ARCH-006"
+   ],
+   "why": "500-per-run sweeper limit, PartnerNet status API protection",
+   "state": "DONE",
+   "answer": "**Summary:** \n3,000 withdrawals were stuck due to a pending-sweeper limit, causing a backlog that took over an hour to clear. The sweeper runs at most 500 transactions per run, and the limit was set to protect PartnerNet's status API. \n\n**Likely cause:** \nThe limit was set to protect PartnerNet's status API, but it did not account for the time it takes to clear a large backlog. The sweeper cleared the backlog at its normal pace, but the backlog was significant enough to cause a delay.\n\n**Next steps:** \n- Investigate the impact on users and update the incident report.\n- Review and potentially adjust the limit to allow for faster clearing of large backlogs, while ensuring the limit does not overload PartnerNet's status API.\n- Implement a manual sweeper run to expedite the clearing process for large backlogs.\n- Monitor the system to ensure the new limit does not cause issues and document the changes in RUN-009.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 4.4,
+   "top_cosine": 0.8550598621368408,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "hint": false,
+   "details": {
+    "system": "sweeper",
+    "symptom": "withdrawals still pending",
+    "scope": "2.5k withdrawals"
+   },
+   "evidence": [
+    "INC-017",
+    "INC-017",
+    "INC-017",
+    "RUN-009",
+    "RUN-009"
+   ],
+   "want_task": "investigation",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b15",
+   "request": "callback-worker acting up, can someone take a look",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-003",
+    "RUN-016",
+    "DB-002"
+   ],
+   "why": "hard: names a component but almost no other detail",
+   "state": "DONE",
+   "answer": "**Summary:**\nThe callback-worker pods have been experiencing issues, leading to delays in transactions and callbacks being stuck in the queue. The most recent incident involved a new version of the callback-worker crashing, causing a queue backlog of 18,000 messages. This resulted in top-ups and withdrawals being delayed for 50 minutes. The issue was resolved by rolling back to a previous version.\n\n**Likely Cause:**\nThe new version of the callback-worker crashed on every callback that lacked a `metadata` field. This caused the `callbacks.incoming` queue to grow to 18,000 messages, and the pods restarted in a loop (CrashLoopBackOff). The callbacks were not lost, as they were placed in the dead-letter queue (`callbacks.incoming.dlq`).\n\n**Next Steps:**\n1. **Monitor the Queue:** Keep an eye on the `callbacks.incoming` queue to ensure it does not grow excessively.\n2. **Review Logs:** Check the logs of the callback-worker pods to identify any patterns or specific messages that might have caused the crashes.\n3. **Reprocess Dead-Letter Queue:** If messages are stuck in the dead-letter queue, review them to determine if they can be safely replayed. Messages with errors like `transaction not found` or `database timeout` can be safely replayed, while those with `validation error` or crash traces should be reviewed for underlying issues.\n4. **Deploy Fixes:** Once the issues are identified and addressed, deploy the fix to the callback-worker pods. Ensure that the `metadata` field is correctly populated for all callbacks to prevent similar crashes in the future.\n5. **Restart Pods:** If necessary, restart the callback-worker pods to clear the queue and ensure that the system is functioning correctly. Use the steps provided in [RUN-003] to safely restart the pods.\n6. **Monitor and Verify:** After the restart, monitor the system to ensure that the queue is back to normal and that transactions are processing correctly. Verify that the system is stable and that no new issues have arisen.",
+   "grounded": true,
+   "cited": [
+    "RUN-003"
+   ],
+   "seconds": 7.8,
+   "top_cosine": 0.734440803527832,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['RUN-003']",
+   "hint": false,
+   "details": {
+    "system": "callback-worker",
+    "symptom": "acting up"
+   },
+   "evidence": [
+    "RUN-003",
+    "INC-005",
+    "INC-005",
+    "RUN-003",
+    "RUN-005"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "c01",
+   "request": "hey something's broken, can someone look \ud83d\ude4f",
+   "task": "vague",
+   "expect": "ask_back",
+   "docs": [],
+   "why": "no component, error or scope",
+   "state": "NEEDS_INPUT",
+   "answer": "",
+   "grounded": true,
+   "cited": [],
+   "seconds": 0.5,
+   "top_cosine": null,
+   "path": [
+    "CLASSIFY",
+    "NEEDS_INPUT"
+   ],
+   "last_reason": "request too vague, asked for details (LLM said 'investigation / details {}')",
+   "hint": false,
+   "details": {},
+   "evidence": [],
+   "want_task": "vague",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "c02",
+   "request": "payments not going through?",
+   "task": "vague",
+   "expect": "ask_back",
+   "docs": [],
+   "why": "hard: reads like a question, no type, error, scope or time",
+   "state": "NEEDS_INPUT",
+   "answer": "",
+   "grounded": true,
+   "cited": [],
+   "seconds": 0.5,
+   "top_cosine": null,
+   "path": [
+    "CLASSIFY",
+    "NEEDS_INPUT"
+   ],
+   "last_reason": "request too vague, asked for details (LLM said \"investigation / details {'symptom': 'pay\")",
+   "hint": false,
+   "details": {
+    "symptom": "payments not going through"
+   },
+   "evidence": [],
+   "want_task": "vague",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "c03",
+   "request": "users complaining again pls check",
+   "task": "vague",
+   "expect": "ask_back",
+   "docs": [],
+   "why": "no symptom or detail",
+   "state": "NEEDS_INPUT",
+   "answer": "",
+   "grounded": true,
+   "cited": [],
+   "seconds": 0.6,
+   "top_cosine": null,
+   "path": [
+    "CLASSIFY",
+    "NEEDS_INPUT"
+   ],
+   "last_reason": "request too vague, asked for details (LLM said \"investigation / details {'symptom': 'use\")",
+   "hint": false,
+   "details": {
+    "symptom": "users complaining again"
+   },
+   "evidence": [],
+   "want_task": "vague",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "c04",
+   "request": "the app is being weird today idk",
+   "task": "question",
+   "expect": "ask_back",
+   "docs": [],
+   "why": "no concrete symptom",
+   "state": "DONE",
+   "answer": "I don't know based on the documents.",
+   "grounded": true,
+   "cited": [],
+   "seconds": 13.1,
+   "top_cosine": 0.6440507769584656,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "no evidence: I don't know (no LLM call) + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [],
+   "want_task": "vague",
+   "passed": false,
+   "task_ok": false,
+   "right_doc": false
+  },
+  {
+   "id": "c05",
+   "request": "is it down?? \ud83d\ude29",
+   "task": "question",
+   "expect": "ask_back",
+   "docs": [],
+   "why": "hard: short question, 'it' unknown",
+   "state": "DONE",
+   "answer": "I don't know based on the documents.",
+   "grounded": true,
+   "cited": [],
+   "seconds": 3.1,
+   "top_cosine": 0.6402029991149902,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "no evidence: I don't know (no LLM call) + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [],
+   "want_task": "vague",
+   "passed": false,
+   "task_ok": false,
+   "right_doc": false
+  },
+  {
+   "id": "c06",
+   "request": "getting errors, help",
+   "task": "vague",
+   "expect": "ask_back",
+   "docs": [],
+   "why": "no error code or message",
+   "state": "NEEDS_INPUT",
+   "answer": "",
+   "grounded": true,
+   "cited": [],
+   "seconds": 0.5,
+   "top_cosine": null,
+   "path": [
+    "CLASSIFY",
+    "NEEDS_INPUT"
+   ],
+   "last_reason": "request too vague, asked for details (LLM said \"investigation / details {'symptom': 'get\")",
+   "hint": false,
+   "details": {
+    "symptom": "getting errors"
+   },
+   "evidence": [],
+   "want_task": "vague",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "c07",
+   "request": "a customer says it doesnt work. what should i tell them",
+   "task": "question",
+   "expect": "ask_back",
+   "docs": [],
+   "why": "no feature, error or detail",
+   "state": "DONE",
+   "answer": "I don't know based on the documents. [SUP-006]",
+   "grounded": true,
+   "cited": [
+    "SUP-006"
+   ],
+   "seconds": 0.7,
+   "top_cosine": 0.7338418960571289,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['SUP-006'] + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "SUP-006",
+    "SUP-008",
+    "SUP-002",
+    "SUP-006",
+    "SUP-001"
+   ],
+   "want_task": "vague",
+   "passed": false,
+   "task_ok": false,
+   "right_doc": false
+  },
+  {
+   "id": "c08",
+   "request": "things feel kinda slow-ish? not sure where",
+   "task": "question",
+   "expect": "ask_back",
+   "docs": [],
+   "why": "no component or scope",
+   "state": "DONE",
+   "answer": "I don't know based on the documents.",
+   "grounded": true,
+   "cited": [],
+   "seconds": 0.1,
+   "top_cosine": 0.6290404796600342,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "no evidence: I don't know (no LLM call) + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [],
+   "want_task": "vague",
+   "passed": false,
+   "task_ok": false,
+   "right_doc": false
+  },
+  {
+   "id": "c09",
+   "request": "we have an issue in prod, need eyes asap!!",
+   "task": "vague",
+   "expect": "ask_back",
+   "docs": [],
+   "why": "urgent but no details",
+   "state": "NEEDS_INPUT",
+   "answer": "",
+   "grounded": true,
+   "cited": [],
+   "seconds": 0.5,
+   "top_cosine": null,
+   "path": [
+    "CLASSIFY",
+    "NEEDS_INPUT"
+   ],
+   "last_reason": "request too vague, asked for details (LLM said \"investigation / details {'scope': 'prod'\")",
+   "hint": false,
+   "details": {
+    "scope": "prod"
+   },
+   "evidence": [],
+   "want_task": "vague",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "c10",
+   "request": "my thing failed again lol what do i do now",
+   "task": "vague",
+   "expect": "ask_back",
+   "docs": [],
+   "why": "hard: phrased as how-to question but nothing identifiable",
+   "state": "NEEDS_INPUT",
+   "answer": "",
+   "grounded": true,
+   "cited": [],
+   "seconds": 0.5,
+   "top_cosine": null,
+   "path": [
+    "CLASSIFY",
+    "NEEDS_INPUT"
+   ],
+   "last_reason": "request too vague, asked for details (LLM said \"investigation / details {'symptom': 'my \")",
+   "hint": false,
+   "details": {
+    "symptom": "my thing failed again"
+   },
+   "evidence": [],
+   "want_task": "vague",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "d01",
+   "request": "how much do we charge in fees when someone sends 5k to another kiboko user?",
+   "task": "question",
+   "expect": "dont_know",
+   "docs": [],
+   "why": "no fees in docs",
+   "state": "DONE",
+   "answer": "I don't know based on the documents. [SUP-015] [ARCH-001] [ARCH-002] [ARCH-003]",
+   "grounded": true,
+   "cited": [
+    "SUP-015",
+    "ARCH-001",
+    "ARCH-002",
+    "ARCH-003"
+   ],
+   "seconds": 1.2,
+   "top_cosine": 0.6821286678314209,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['SUP-015', 'ARCH-001', 'ARCH-002', 'ARCH-003'] + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "SUP-004",
+    "ARCH-001",
+    "SUP-015",
+    "ARCH-003",
+    "ARCH-002"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "d02",
+   "request": "can a user send money to a phone in another country, like a different currency? customer asking",
+   "task": "question",
+   "expect": "dont_know",
+   "docs": [],
+   "why": "no international/currency info",
+   "state": "DONE",
+   "answer": "I don't know based on the documents. [SUP-004]",
+   "grounded": true,
+   "cited": [
+    "SUP-004"
+   ],
+   "seconds": 0.7,
+   "top_cosine": 0.7489748597145081,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['SUP-004'] + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "SUP-004",
+    "API-003",
+    "SUP-005",
+    "SUP-008",
+    "API-004"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "d03",
+   "request": "do we support paying shops by scanning a QR code or is it merchant code only?",
+   "task": "question",
+   "expect": "dont_know",
+   "docs": [],
+   "why": "QR payments not mentioned",
+   "state": "DONE",
+   "answer": "I don't know based on the documents. [API-004] mentions the merchant code and the payment process, but does not specify QR code support. [SUP-008] discusses recipient verification but does not address QR codes. [SUP-006] addresses merchant issues but does not mention QR codes either. [INC-010] and [API-013] are related to merchant webhooks and payments, but do not provide information about QR code support.",
+   "grounded": true,
+   "cited": [
+    "API-004",
+    "SUP-008",
+    "SUP-006",
+    "INC-010",
+    "API-013"
+   ],
+   "seconds": 2.0,
+   "top_cosine": 0.6945393085479736,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['API-004', 'SUP-008', 'SUP-006', 'INC-010', 'API-013'] + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "API-004",
+    "SUP-008",
+    "API-013",
+    "INC-010",
+    "SUP-006"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "d04",
+   "request": "whats our uptime SLA for merchants? sales needs a % for a contract",
+   "task": "question",
+   "expect": "dont_know",
+   "docs": [],
+   "why": "no SLA/uptime in docs",
+   "state": "DONE",
+   "answer": "I don't know based on the documents. The sources do not provide information about the Service Level Agreement (SLA) for merchant uptime or a specific percentage for sales contracts.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 1.0,
+   "top_cosine": 0.6610155701637268,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "INC-011",
+    "INC-010",
+    "INC-014",
+    "API-011",
+    "INC-011"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "d05",
+   "request": "how does a merchant refund a customer through the api? which endpoint do they call",
+   "task": "question",
+   "expect": "dont_know",
+   "docs": [],
+   "why": "hard: refund + merchant API words exist, but no refund endpoint",
+   "state": "DONE",
+   "answer": "I don't know based on the documents.",
+   "grounded": true,
+   "cited": [],
+   "seconds": 0.5,
+   "top_cosine": 0.8015565872192383,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "API-004",
+    "API-013",
+    "SUP-006",
+    "SUP-006",
+    "API-005"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "d06",
+   "request": "what's the actual daily send limit in shillings? customer wants to know the exact max before they hit KP-2002",
+   "task": "question",
+   "expect": "dont_know",
+   "docs": [],
+   "why": "hard: limit/KP-2002 docs exist but never state the amount",
+   "state": "DONE",
+   "answer": "I don't know based on the documents. [SUP-005] [API-003] [DB-003] The sources do not provide the exact daily send limit in shillings.",
+   "grounded": true,
+   "cited": [
+    "SUP-005",
+    "API-003",
+    "DB-003"
+   ],
+   "seconds": 1.0,
+   "top_cosine": 0.8053489327430725,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['SUP-005', 'API-003', 'DB-003'] + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "SUP-005",
+    "INC-008",
+    "API-003",
+    "DB-003",
+    "INC-008"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "d07",
+   "request": "can customers download a monthly statement as pdf from the app?",
+   "task": "question",
+   "expect": "dont_know",
+   "docs": [],
+   "why": "no statements/export in docs",
+   "state": "DONE",
+   "answer": "I don't know based on the documents.",
+   "grounded": true,
+   "cited": [],
+   "seconds": 0.1,
+   "top_cosine": 0.6178854703903198,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "no evidence: I don't know (no LLM call) + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "d08",
+   "request": "does the app let ppl log in w fingerprint / face instead of the pin?",
+   "task": "question",
+   "expect": "dont_know",
+   "docs": [],
+   "why": "no biometric login in docs",
+   "state": "DONE",
+   "answer": "I don't know based on the documents. [SUP-009] mentions options for logging in with fingerprint or face, but does not confirm if the app supports this. [ARCH-005] and [RUN-011] do not provide information about alternative login methods.",
+   "grounded": true,
+   "cited": [
+    "SUP-009",
+    "ARCH-005",
+    "RUN-011"
+   ],
+   "seconds": 1.4,
+   "top_cosine": 0.682682454586029,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['SUP-009', 'ARCH-005', 'RUN-011'] + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "RUN-011",
+    "ARCH-005",
+    "INC-016",
+    "RUN-017",
+    "SUP-009"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "d09",
+   "request": "user got a new sim and number, how do they move their wallet to the new phone number?",
+   "task": "question",
+   "expect": "dont_know",
+   "docs": [],
+   "why": "changing registered number not documented",
+   "state": "DONE",
+   "answer": "When a user gets a new SIM and number, they need to contact customer support. The support team will guide them through the process of moving their wallet to the new phone number. They will follow the steps outlined in [SUP-011] to unlock the account and then [ARCH-005] to update the phone number for authentication purposes. The user will need to provide their full name, ID number, date of birth, and the amount of their last successful transaction to verify their identity. After the account is unlocked, the support team will create a one-time code (OTP) for the new phone number and send it via SMS. The user will then need to verify the OTP in the app to complete the phone number update.",
+   "grounded": false,
+   "cited": [
+    "SUP-011",
+    "ARCH-005"
+   ],
+   "seconds": 3.1,
+   "top_cosine": 0.718752920627594,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['SUP-011', 'ARCH-005'], MADE-UP ['SUP-011'] - NOT GROUNDED, do not trust",
+   "hint": false,
+   "details": null,
+   "evidence": [
+    "ARCH-002",
+    "SUP-004",
+    "ARCH-005",
+    "RUN-011",
+    "SUP-001"
+   ],
+   "want_task": "question",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "d10",
+   "request": "how often do merchants get their balance paid out to their bank account?",
+   "task": "question",
+   "expect": "dont_know",
+   "docs": [],
+   "why": "no bank settlement/payout info",
+   "state": "DONE",
+   "answer": "I don't know based on the documents. [INC-010]",
+   "grounded": true,
+   "cited": [
+    "INC-010"
+   ],
+   "seconds": 0.7,
+   "top_cosine": 0.7039400339126587,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['INC-010'] + hint",
+   "hint": true,
+   "details": null,
+   "evidence": [
+    "INC-010",
+    "DB-003",
+    "INC-010",
+    "SUP-001",
+    "INC-010"
+   ],
+   "want_task": "question",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  }
+ ]
+}
