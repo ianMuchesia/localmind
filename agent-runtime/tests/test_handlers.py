@@ -147,3 +147,51 @@ def test_rag_down_fails_the_run_with_the_reason():
     run = go(Tools(FakeLLM(), down))
     assert run.state == State.FAILED
     assert "RETRIEVE raised ConnectionError: Ollama not reachable" in run.trace[-1].reason
+
+
+# --- extract-then-decide: the model copies details into JSON, code decides specific vs vague ---
+
+def json_llm(details: dict):
+    seen = []
+
+    def call(system, user, schema):
+        seen.append(schema)
+        return details
+    call.seen = seen
+    return call
+
+
+def test_extracted_component_makes_it_specific():
+    tools = Tools(FakeLLM(task="investigation", answer="Fix it [RUN-017]."), lambda q: (0.81, REDIS),
+                  llm_json=json_llm({"system": "TillBridge callback", "error": None, "symptom": "duplicates", "scope": None}))
+    run = go(tools, "duplicates from the TillBridge callback")
+    assert run.data["task"] == "investigation"
+    assert run.data["details"] == {"system": "TillBridge callback", "symptom": "duplicates"}
+
+
+def test_symptom_with_scope_is_specific_but_symptom_alone_is_vague():
+    scoped = {"system": None, "error": None, "symptom": "can't withdraw", "scope": "26 users since 16:00"}
+    run = go(Tools(FakeLLM(task="investigation"), lambda q: (0.81, REDIS), llm_json=json_llm(scoped)),
+             "we can't withdraw, 26 users since 16:00")
+    assert run.data["task"] == "investigation"
+    alone = {"system": "null", "error": "None", "symptom": "not working", "scope": ""}   # null written as words
+    run = go(Tools(FakeLLM(task="investigation"), lambda q: (0.81, REDIS), llm_json=json_llm(alone)),
+             "it is not working")
+    assert run.state == State.NEEDS_INPUT and run.data["details"] == {"symptom": "not working"}
+
+
+def test_schema_is_sent_and_questions_skip_extraction():
+    fake = json_llm({})
+    go(Tools(FakeLLM(), lambda q: (0.81, REDIS), llm_json=fake))
+    assert fake.seen == []                                          # question: no extraction call
+    go(Tools(FakeLLM(task="investigation"), lambda q: (0.81, REDIS), llm_json=fake))
+    assert fake.seen[0]["required"] == ["system", "error", "symptom", "scope"]
+
+
+def test_invented_details_do_not_count():
+    made_up = {"system": "the app", "error": None, "symptom": "Something is broken", "scope": None}
+    run = go(Tools(FakeLLM(task="investigation"), lambda q: (0.81, REDIS), llm_json=json_llm(made_up)),
+             "Something is broken, fix it")
+    assert run.state == State.NEEDS_INPUT
+    assert run.data["invented"] == {"system": "the app"}           # not in the request -> dropped
+    assert run.data["details"] == {"symptom": "Something is broken"}

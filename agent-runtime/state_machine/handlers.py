@@ -33,6 +33,17 @@ vague - asks to investigate or fix a problem but does NOT say which system, serv
 ASK_BACK = ("I need more details before I investigate: which system or integration is failing, "
             "what error or symptom do you see, and since when?")
 
+EXTRACT_PROMPT = """Copy details from this problem report. Use only words that appear in the report; never guess.
+Reply as JSON with these keys:
+system: the specific service, integration, component, endpoint or platform that has the problem (null if none;
+        the company name, "the app" or "the system" alone do not count)
+error: an error code or quoted error message (null if none)
+symptom: what exactly goes wrong (null if not described)
+scope: who or how many are affected, or since when (null if not said)"""
+DETAIL_KEYS = ("system", "error", "symptom", "scope")
+EXTRACT_SCHEMA = {"type": "object", "required": list(DETAIL_KEYS),
+                  "properties": {k: {"type": ["string", "null"]} for k in DETAIL_KEYS}}
+
 REPORT = """For this request ignore the sentence limit and write a short report with these headings:
 Summary, Likely cause, Next steps. Every fact still needs its [ID]."""
 
@@ -42,14 +53,24 @@ class Tools:
     llm: Callable[[str, str], str]                    # (system, user) -> reply text
     retrieve: Callable[[str], tuple[float, Found]]    # request -> (best cosine, top chunks)
     search: Callable[[str], Found] | None = None      # web search - Phase 5 (SearXNG); None = not built yet
+    llm_json: Callable[[str, str, dict], dict] | None = None   # (system, user, schema) -> parsed JSON; None = use catalogue
     
     
     
 def classify(run: Run, tools: Tools) -> tuple[State, str]:
     reply = tools.llm(CLASSIFY_PROMPT, run.request).strip().lower()
     task = next((t for t in TASK_TYPES if t in reply), "question")   # odd reply -> plain question
-    if task == "investigation":                        # specific = names a system from our catalogue or an error code
-        run.data["names"] = named_systems(run.request)  # plain code, no LLM (the 3B model said "no" to everything)
+    if task == "investigation" and tools.llm_json is not None:   # the model EXTRACTS, code decides
+        got = tools.llm_json(EXTRACT_PROMPT, run.request, EXTRACT_SCHEMA)
+        text = run.request.lower()
+        details = {k: v for k in DETAIL_KEYS if (v := _value(got.get(k)))}
+        run.data["invented"] = {k: v for k, v in details.items() if v.lower() not in text}
+        details = {k: v for k, v in details.items() if v.lower() in text}   # copied, not invented
+        run.data["details"] = details
+        if not is_specific(details):
+            task, reply = "vague", f"{reply} / details {details}"
+    elif task == "investigation":                      # catalogue: names a known system or an error code
+        run.data["names"] = named_systems(run.request)
         if not run.data["names"]:
             task, reply = "vague", f"{reply} / names no known system or error"
     run.data["task"] = task
@@ -58,6 +79,18 @@ def classify(run: Run, tools: Tools) -> tuple[State, str]:
         return State.NEEDS_INPUT, f"request too vague, asked for details (LLM said {reply[:40]!r})"
     names = f", names {', '.join(run.data['names'])}" if run.data.get("names") else ""
     return State.PLAN, f"task type: {task} (LLM said {reply[:30]!r}){names}"
+
+
+def _value(v: object) -> str:
+    """The model sometimes writes null as a word: treat 'null', 'none', 'n/a' and '' as empty."""
+    text = str(v or "").strip()
+    return "" if text.lower() in ("", "null", "none", "n/a", "unknown") else text
+
+
+def is_specific(details: dict[str, str]) -> bool:
+    """Enough to start looking: a component, OR an error, OR a symptom together with its scope."""
+    return bool(details.get("system") or details.get("error")
+                or (details.get("symptom") and details.get("scope")))
 
 
 def plan(run: Run, tools: Tools) -> tuple[State, str]:

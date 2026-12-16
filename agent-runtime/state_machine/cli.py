@@ -8,6 +8,7 @@ Run from agent-runtime/ (Ollama running, rag-engine/data has the embeddings):
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
 import time
@@ -28,7 +29,7 @@ STEP_TIMEOUT_S = 300.0   # CPU: a report can take 1-2 min; the Ollama call itsel
 
 
 
-def real_tools() -> Tools:
+def real_tools(vague_check: str = "extract") -> Tools:
     rag = RAG()                                       # loads chunks + vectors once
 
     def retrieve(request: str) -> tuple[float, list[tuple[str, float, str]]]:
@@ -36,7 +37,11 @@ def real_tools() -> Tools:
         top = float((rag.current_vectors @ q).max())  # best cosine over all current chunks
         return top, rag.search(request, q, rag.k)     # hybrid top 5, current docs only
 
-    return Tools(llm=lambda system, user: chat(system, user)[0], retrieve=retrieve)
+    def llm_json(system: str, user: str, schema: dict) -> dict:
+        return json.loads(chat(system, user, fmt=schema)[0])     # Ollama forces the shape
+
+    return Tools(llm=lambda system, user: chat(system, user)[0], retrieve=retrieve,
+                 llm_json=llm_json if vague_check == "extract" else None)
 
 
 

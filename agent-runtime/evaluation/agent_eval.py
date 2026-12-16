@@ -89,13 +89,13 @@ def run_exam(items: list[dict]) -> list[dict]:
     return rows
 
 
-def classify_exam(items: list[dict]) -> int:
+def classify_exam(items: list[dict], vague_check: str) -> int:
     """Fast check (~1 s per request on CPU): run ONLY the CLASSIFY desk and compare the task type."""
     from state_machine.cli import real_tools   # also puts rag-engine on the path
     from state_machine.handlers import classify
     from state_machine.states import Run
 
-    tools = real_tools()
+    tools = real_tools(vague_check)
     rows = []
     for item in items:
         run, t = Run(item["request"]), time.perf_counter()
@@ -105,6 +105,8 @@ def classify_exam(items: list[dict]) -> int:
         rows.append({"id": item["id"], "ok": ok, "s": time.perf_counter() - t})
         print(f"{item['id']:4} {'OK' if ok else '--':3} want {item['task']:14} got {got:14} {rows[-1]['s']:4.1f} s"
               f"  {item['request'][:55]}")
+        if not ok and "details" in run.data:
+            print(f"{'':8} details {run.data['details']}  invented {run.data.get('invented', {})}")
     print(f"\n{'group':16} task right")
     for key, name in [*GROUPS.items(), ("", "ALL")]:
         g = [r for r in rows if r["id"].startswith(key)]
@@ -120,10 +122,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--regrade", help="grade a saved results file again (no LLM calls)")
     p.add_argument("--classify-only", action="store_true", help="fast: only the CLASSIFY desk, task type only")
     p.add_argument("--exam", default=str(EXAM), help="exam file (default: requests.jsonl)")
+    p.add_argument("--vague-check", choices=["extract", "catalogue"], default="extract",
+                   help="how to tell vague from specific (classify-only)")
     args = p.parse_args(argv)
 
     if args.classify_only:
-        return classify_exam(load_exam(args.only, args.exam))
+        return classify_exam(load_exam(args.only, args.exam), args.vague_check)
     if args.regrade:
         saved = json.loads(Path(args.regrade).read_text(encoding="utf-8"))
         exam = {i["id"]: i for i in load_exam(path=args.exam)}

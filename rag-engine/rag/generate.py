@@ -68,11 +68,14 @@ def check_citations(text: str, given: list[str]) -> tuple[list[str], list[str]]:
 
 
 def chat(system: str, user: str, model: str = LLM, base_url: str = OLLAMA,
-         timeout: float = 300) -> tuple[str, float]:
-    """One chat call to Ollama. temperature 0 = same question, same answer. Returns (text, tokens/s)."""
-    body = json.dumps({"model": model, "stream": False, "options": {"temperature": 0, "num_ctx": 4096},
-                       "messages": [{"role": "system", "content": system},
-                                    {"role": "user", "content": user}]}).encode()
+         timeout: float = 300, fmt: dict | None = None) -> tuple[str, float]:
+    """One chat call to Ollama. temperature 0 = same question, same answer. Returns (text, tokens/s).
+    fmt = a JSON schema: Ollama then forces the reply to be JSON of exactly that shape."""
+    payload = {"model": model, "stream": False, "options": {"temperature": 0, "num_ctx": 4096},
+               "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+    if fmt is not None:
+        payload["format"] = fmt
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(f"{base_url}/api/chat", data=body,
                                  headers={"Content-Type": "application/json"})
     try:
