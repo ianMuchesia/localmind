@@ -29,6 +29,8 @@ question - asks how something works, or what a rule or value is
 investigation - asks to investigate a failure or incident, or to prepare a report, AND names the system, service or error
 vague - asks to investigate or fix a problem but does NOT say which system, service or error"""
 
+SPECIFIC_PROMPT = """Does this request name a specific system, service or error code? Answer yes or no."""
+
 ASK_BACK = ("I need more details before I investigate: which system or integration is failing, "
             "what error or symptom do you see, and since when?")
 
@@ -47,10 +49,14 @@ class Tools:
 def classify(run: Run, tools: Tools) -> tuple[State, str]:
     reply = tools.llm(CLASSIFY_PROMPT, run.request).strip().lower()
     task = next((t for t in TASK_TYPES if t in reply), "question")   # odd reply -> plain question
+    if task == "investigation":                        # 2nd, simpler question: one yes/no is easier for a small model
+        specific = tools.llm(SPECIFIC_PROMPT, run.request).strip().lower()
+        if specific.startswith("no"):
+            task, reply = "vague", f"{reply} / names a system? {specific}"
     run.data["task"] = task
     if task == "vague":                                # don't guess: ask back, stop here
         run.data["ask_back"] = ASK_BACK
-        return State.NEEDS_INPUT, f"request too vague, asked for details (LLM said {reply[:30]!r})"
+        return State.NEEDS_INPUT, f"request too vague, asked for details (LLM said {reply[:40]!r})"
     return State.PLAN, f"task type: {task} (LLM said {reply[:30]!r})"
 
 

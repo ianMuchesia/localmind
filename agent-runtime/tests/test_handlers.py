@@ -3,21 +3,24 @@
 import pytest
 
 from state_machine.engine import Engine
-from state_machine.handlers import CLASSIFY_PROMPT, DONT_KNOW, Tools, make_handlers
+from state_machine.handlers import CLASSIFY_PROMPT, DONT_KNOW, SPECIFIC_PROMPT, Tools, make_handlers
 from state_machine.states import Run, State
 
 REDIS = [("RUN-017", 0.81, "Drain traffic, then restart Redis one node at a time.")]
 
 
 class FakeLLM:
-    """Answers CLASSIFY with a fixed word, everything else with a fixed answer. Remembers every call."""
+    """Answers CLASSIFY with a fixed word, "names a system?" with yes/no, everything else with a fixed answer."""
 
-    def __init__(self, task: str = "question", answer: str = "Restart one node at a time [RUN-017].") -> None:
-        self.task, self.answer, self.calls = task, answer, []
+    def __init__(self, task: str = "question", answer: str = "Restart one node at a time [RUN-017].",
+                 specific: str = "Yes.") -> None:
+        self.task, self.answer, self.specific, self.calls = task, answer, specific, []
 
     def __call__(self, system: str, user: str) -> str:
         self.calls.append(system)
-        return self.task if system == CLASSIFY_PROMPT else self.answer
+        if system == CLASSIFY_PROMPT:
+            return self.task
+        return self.specific if system == SPECIFIC_PROMPT else self.answer
 
 
 def states(run: Run) -> list[str]:
@@ -109,6 +112,30 @@ def test_vague_request_asks_back_and_stops():
     assert "which system" in run.data["ask_back"]
     assert "answer" not in run.data
     assert len(llm.calls) == 1 and calls_to_rag == []   # no RAG, no answer call: nothing guessed
+
+
+def test_investigation_that_names_nothing_becomes_vague():
+    llm = FakeLLM(task="investigation", specific="No.")
+    run = go(Tools(llm, lambda q: (0.81, REDIS)), "Something is broken, fix it")
+    assert states(run) == ["CLASSIFY", "NEEDS_INPUT"]
+    assert run.data["task"] == "vague"
+    assert llm.calls == [CLASSIFY_PROMPT, SPECIFIC_PROMPT]      # 2 short calls, no report
+
+
+def test_investigation_that_names_a_system_goes_on():
+    run = go(Tools(FakeLLM(task="investigation", specific="Yes, PartnerNet."), lambda q: (0.81, REDIS)))
+    assert run.data["task"] == "investigation" and run.state == State.DONE
+
+
+def test_odd_yes_no_reply_does_not_block_the_investigation():
+    run = go(Tools(FakeLLM(task="investigation", specific="It mentions callbacks"), lambda q: (0.81, REDIS)))
+    assert run.data["task"] == "investigation"
+
+
+def test_questions_skip_the_yes_no_check():
+    llm = FakeLLM()
+    go(Tools(llm, lambda q: (0.81, REDIS)))
+    assert SPECIFIC_PROMPT not in llm.calls
 
 
 def test_search_without_permission_is_refused():

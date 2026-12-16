@@ -38,6 +38,9 @@ ALLOWED: dict[State, set[State]] = {
     State.DONE: set(),
     State.FAILED: set(),
 }
+
+
+
 MAX_VISITS = 3   # no state may run more than 3 times in one run (stops endless VERIFY -> RETRIEVE loops)
 
 
