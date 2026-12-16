@@ -43,6 +43,7 @@ def test_vague_passes_only_when_it_asks_back():
     assert grade(V, out(state="NEEDS_INPUT", task="vague", answer="", cited=[]))["passed"]
     r = grade(V, out(task="investigation"))
     assert not r["passed"] and not r["task_ok"]
+    assert r["want_task"] == "vague" and r["task"] == "investigation"   # report shows both
 
 
 def test_not_in_docs_passes_with_dont_know_whatever_the_task():

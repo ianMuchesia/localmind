@@ -1,0 +1,918 @@
+{
+ "model": "qwen2.5:3b",
+ "commit": "bb9f7b9",
+ "label": "baseline",
+ "summary": {
+  "questions": {
+   "n": 11,
+   "passed": 9,
+   "task_ok": 11,
+   "median_s": 35.9
+  },
+  "investigations": {
+   "n": 9,
+   "passed": 4,
+   "task_ok": 9,
+   "median_s": 57.5
+  },
+  "vague": {
+   "n": 7,
+   "passed": 0,
+   "task_ok": 0,
+   "median_s": 53.4
+  },
+  "not in docs": {
+   "n": 4,
+   "passed": 4,
+   "task_ok": 4,
+   "median_s": 0.8
+  },
+  "ALL": {
+   "n": 31,
+   "passed": 17,
+   "task_ok": 24,
+   "median_s": 40.7
+  }
+ },
+ "rows": [
+  {
+   "id": "a01",
+   "request": "How do I restart Redis safely?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "RUN-017"
+   ],
+   "state": "DONE",
+   "answer": "To restart Redis safely, follow these steps: [RUN-017]. Announce in `#incidents` and use `kpctl redis restart --confirm`. Watch for a login rate spike as users log back in [RUN-017]. Restart is allowed only in the low-traffic window between 02:00 and 05:00 EAT, unless Redis is already broken [RUN-017]. For routine maintenance, ensure the app shows \"Please log in again\" instead of a generic error after a Redis restart [INC-002].",
+   "grounded": true,
+   "cited": [
+    "RUN-017",
+    "INC-002"
+   ],
+   "seconds": 54.4,
+   "top_cosine": 0.8197453618049622,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['RUN-017', 'INC-002']",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a02",
+   "request": "How do I unlock an account that is locked with KP-1002?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "RUN-011",
+    "SUP-003"
+   ],
+   "state": "DONE",
+   "answer": "To unlock an account locked with KP-1002, you need to contact level 2 support. They will verify your identity and reset the `failed_pin_count` and `locked` status, as described in [RUN-011]. Do not provide the PIN or OTP code, as per [SUP-015].",
+   "grounded": false,
+   "cited": [
+    "RUN-011",
+    "SUP-015"
+   ],
+   "seconds": 31.2,
+   "top_cosine": 0.8561742305755615,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['RUN-011', 'SUP-015'], MADE-UP ['SUP-015'] - NOT GROUNDED, do not trust",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a03",
+   "request": "What does error KP-3001 mean?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "API-010",
+    "SUP-011",
+    "INC-015"
+   ],
+   "state": "DONE",
+   "answer": "KP-3001 means PartnerNet did not answer in time. This error occurs when a top-up attempt fails before any money is moved due to PartnerNet not responding quickly enough [SUP-011].",
+   "grounded": true,
+   "cited": [
+    "SUP-011"
+   ],
+   "seconds": 32.9,
+   "top_cosine": 0.7476874589920044,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['SUP-011']",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a04",
+   "request": "When is the deployment change freeze?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "POL-001"
+   ],
+   "state": "DONE",
+   "answer": "The deployment change freeze applies from 20 December to 3 January [POL-001].",
+   "grounded": true,
+   "cited": [
+    "POL-001"
+   ],
+   "seconds": 28.1,
+   "top_cosine": 0.8291597962379456,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['POL-001']",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a05",
+   "request": "What is the API rate limit per minute for merchants?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "API-011"
+   ],
+   "state": "DONE",
+   "answer": "The API rate limit for merchants is 300 requests per minute [API-011]. This limit was raised from 100 requests per minute on 16 March 2026 [API-011]. [INC-011] indicates that the limit was reduced to 100 requests per minute again, causing issues for merchants.",
+   "grounded": true,
+   "cited": [
+    "API-011",
+    "INC-011"
+   ],
+   "seconds": 37.3,
+   "top_cosine": 0.861421525478363,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['API-011', 'INC-011']",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a06",
+   "request": "How do I roll back a bad deployment?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "RUN-002"
+   ],
+   "state": "DONE",
+   "answer": "To roll back a bad deployment, follow these steps:\n\n1. Find the previous version using `kpctl history payments-service` [RUN-002]. The second line indicates the version that ran before.\n2. Roll back the deployment using `kpctl rollback payments-service --to 4.18.2` [RUN-002]. Monitor the status of the `payments-service` pods until they are all `Ready` [RUN-002].\n3. After the rollback, check that the dashboard returns to normal within 10 minutes [RUN-002]. Post \"done\" in `#deploys` and report any issues in `#incidents` [INC-005]. If users were affected for more than 10 minutes, open an incident report (RUN-019) [INC-005].",
+   "grounded": true,
+   "cited": [
+    "RUN-002",
+    "INC-005"
+   ],
+   "seconds": 40.7,
+   "top_cosine": 0.8207852244377136,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['RUN-002', 'INC-005']",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a07",
+   "request": "What are our incident severity levels?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "POL-004"
+   ],
+   "state": "DONE",
+   "answer": "The severity levels are as follows: SEV-1 is the most severe, affecting all users with critical issues like all callbacks failing or a database being down [POL-004]. SEV-2 involves a main feature broken for many users, such as top-ups delayed for an hour [POL-004]. SEV-3 covers partial problems with a workaround, like a slow history screen [POL-004]. SEV-4 is for cosmetic issues, such as wrong text in the app [POL-004].",
+   "grounded": true,
+   "cited": [
+    "POL-004"
+   ],
+   "seconds": 39.5,
+   "top_cosine": 0.7855599522590637,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['POL-004']",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a08",
+   "request": "How do I run the pending-sweeper manually?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "RUN-009",
+    "ARCH-006"
+   ],
+   "state": "DONE",
+   "answer": "To run the pending-sweeper manually, use the command `kpctl jobs run pending-sweeper`. For a specific transaction, use `kpctl jobs run pending-sweeper -- --tx tx_8f3k2`. [RUN-009]",
+   "grounded": true,
+   "cited": [
+    "RUN-009"
+   ],
+   "seconds": 33.3,
+   "top_cosine": 0.833421528339386,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['RUN-009']",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a09",
+   "request": "Can support staff change a transaction status by hand?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "POL-002"
+   ],
+   "state": "DONE",
+   "answer": "I don't know based on the documents. [POL-002]",
+   "grounded": true,
+   "cited": [
+    "POL-002"
+   ],
+   "seconds": 26.2,
+   "top_cosine": 0.8052811622619629,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['POL-002']",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a10",
+   "request": "What must support never ask a customer for?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "SUP-015"
+   ],
+   "state": "DONE",
+   "answer": "Support must never ask or share a customer's PIN, in any form, even the first two digits [SUP-015]. They must never ask for an OTP code or another customer's information [SUP-015].",
+   "grounded": true,
+   "cited": [
+    "SUP-015"
+   ],
+   "seconds": 35.9,
+   "top_cosine": 0.7817262411117554,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['SUP-015']",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "a11",
+   "request": "How do idempotency keys work for send money?",
+   "task": "question",
+   "expect": "answer",
+   "docs": [
+    "API-014",
+    "API-003"
+   ],
+   "state": "DONE",
+   "answer": "Idempotency keys work by requiring a unique header (`Idempotency-Key`) with a unique value for every POST request that moves money. [API-014] Mandatory since November 2026. [API-003]",
+   "grounded": true,
+   "cited": [
+    "API-014",
+    "API-003"
+   ],
+   "seconds": 37.1,
+   "top_cosine": 0.8089916706085205,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['API-014', 'API-003']",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b01",
+   "request": "Investigate why PartnerNet callbacks fail with KP-4012 since this morning and prepare a report",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-006",
+    "INC-001",
+    "RUN-007"
+   ],
+   "state": "DONE",
+   "answer": "**Summary:** The system has experienced a spike of KP-4012 callback signature errors since this morning, causing callbacks to fail and transactions to remain pending. The errors are due to a mismatch between the shared secret used by PartnerNet and the one used by the system. Restarting the callback-receiver pods resolved the issue.\n\n**Likely Cause:** The shared secret used by PartnerNet was rotated, but the callback-receiver pods were not updated to use the new secret. This mismatch caused all callbacks to fail.\n\n**Next Steps:** \n1. Verify that all callbacks fail, indicating a secret issue, not a problem with the callback body.\n2. Contact PartnerNet operations to confirm if they rotated the secret today.\n3. Check the secret version loaded by the callback-receiver pods using `kpctl exec callback-receiver -- kp-secrets version partnernet`.\n4. If the pods are using the old secret, restart the callback-receiver pods using `kpctl restart callback-receiver`.\n5. If the secret is still old, follow SUP-011 to load the new secret into Vault.\n6. After the secret is updated, run the pending-sweeper (RUN-009) to finalize the pending transactions.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 66.0,
+   "top_cosine": 0.8478443622589111,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b02",
+   "request": "Many customers' top-ups are failing with KP-3001 since 10:00, investigate",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "SUP-011",
+    "INC-015",
+    "RUN-020",
+    "API-010"
+   ],
+   "state": "DONE",
+   "answer": "Summary: Top-ups are failing with KP-3001, indicating PartnerNet's systems are experiencing a timeout issue. This outage has affected our service for 2 hours, causing a 2% increase in duplicate SMS messages, and resulted in 3,000 top-ups being sent twice. The outage is attributed to an internal issue within PartnerNet, as their status API is not responding, leading to timeouts on top-ups and withdrawals.\n\nLikely cause: The outage is attributed to an internal issue within PartnerNet, as their status API is not responding, leading to timeouts on top-ups and withdrawals. This is further supported by the incident report [INC-015], which states that PartnerNet had a 2-hour outage in their own systems, causing top-ups and withdrawals to fail with KP-3001.\n\nNext steps: Investigate the root cause of the PartnerNet outage, as detailed in [INC-015]. Since PartnerNet's status API is not responding, it is likely that the issue lies within their systems. Contacting PartnerNet's operations desk and following the recommended actions in [RUN-020] may help resolve the issue. Additionally, the duplicate SMS issue should be addressed by recreating the unique index on the `callbacks` table, as indicated in [INC-007].",
+   "grounded": true,
+   "cited": [
+    "INC-015",
+    "RUN-020",
+    "INC-007"
+   ],
+   "seconds": 66.0,
+   "top_cosine": 0.8250227570533752,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['INC-015', 'RUN-020', 'INC-007']",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b03",
+   "request": "Thousands of withdrawals are stuck in PENDING after the pending-sweeper ran, find the cause",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-017",
+    "RUN-008",
+    "RUN-009",
+    "ARCH-006"
+   ],
+   "state": "DONE",
+   "answer": "**Summary:** A backlog of 3,000 withdrawals was stuck in the PENDING status due to the pending-sweeper hitting its per-run limit of 500 transactions. The sweeper cleared the backlog at its normal pace, but the incident caused users to wait up to 70 minutes for their withdrawals. The root cause was the 500-per-run limit on the PartnerNet status API, which was designed to protect the API but caused delays in clearing large backlogs.\n\n**Likely Cause:** The root cause was the 500-per-run limit on the PartnerNet status API, which was designed to protect the API but caused delays in clearing large backlogs. The pending-sweeper cleared the backlog at its normal pace, but the incident caused users to wait up to 70 minutes for their withdrawals.\n\n**Next Steps:** Investigate why the sweeper ran only once an hour instead of every 5 minutes, as the sweeper's schedule was designed for a different traffic scenario. Adjust the sweeper's schedule to run more frequently, and document the changes. Ensure that the limit on the PartnerNet status API is reviewed and potentially adjusted to prevent similar issues in the future.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 60.7,
+   "top_cosine": 0.8555024862289429,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b04",
+   "request": "Users have not received OTP SMS for the last 10 minutes, investigate and write a report",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-010",
+    "INC-003",
+    "SUP-002"
+   ],
+   "state": "DONE",
+   "answer": "Summary: [RUN-010] [INC-003] SMSBridge experienced congestion on one mobile network, causing OTP messages to arrive 8 to 12 minutes late. This led to many users experiencing the \"OTP expired\" error and support calls. The issue was resolved by switching OTP messages to the backup SMS route and lowering the alert threshold.\n\nLikely cause: [INC-003] The congestion on the mobile network caused OTP messages to be delayed, resulting in the \"OTP expired\" error and the alert firing. The alert threshold was set too high, leading to a delay in detection.\n\nNext steps: [RUN-010] Implement the steps outlined in RUN-010 to prevent similar issues in the future. This includes checking SMSBridge's status, switching to the backup route, and setting a lower alert threshold. Additionally, consider adding a backup SMS route as a preventive measure.",
+   "grounded": true,
+   "cited": [
+    "RUN-010",
+    "INC-003"
+   ],
+   "seconds": 50.1,
+   "top_cosine": 0.8078416585922241,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['RUN-010', 'INC-003']",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b05",
+   "request": "The merchant dashboard shows paid orders as PENDING and the replica lag alert is firing, investigate",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-010",
+    "RUN-012",
+    "DB-007"
+   ],
+   "state": "DONE",
+   "answer": "**Summary:** \n[INC-010] A finance report query ran for 40 minutes on the read replica, causing a 20-minute lag and resulting in the merchant-dashboard showing successful payments as PENDING. This issue affected about 300 merchants for up to 40 minutes, leading to shops refusing to hand over goods to customers who had already paid. The alert was initially acknowledged as \"probably temporary,\" but the issue persisted.\n\n**Likely Cause:** \n[INC-010] and [DB-007] indicate that a very long report query on the replica (as seen in INC-010) can cause replication lag, which in turn leads to incorrect data being displayed on the merchant-dashboard. The alert was initially acknowledged as temporary, but the issue persisted, suggesting that the query was not properly monitored or managed.\n\n**Next Steps:** \nInvestigate the query that ran for 40 minutes on the replica. Review the query execution logs and the alerting system to ensure that such long-running queries are properly monitored and terminated. Additionally, consider implementing a check to limit the run time of queries on the replica to prevent similar issues in the future. Review the alerting system to ensure it is configured to handle such scenarios more effectively.",
+   "grounded": true,
+   "cited": [
+    "INC-010",
+    "DB-007"
+   ],
+   "seconds": 55.2,
+   "top_cosine": 0.8842683434486389,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['INC-010', 'DB-007']",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b06",
+   "request": "callback-worker is in a crash loop after today's deploy, investigate",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-005",
+    "RUN-003",
+    "RUN-002"
+   ],
+   "state": "DONE",
+   "answer": "**Summary:** The callback-worker experienced a crash loop after a deploy, leading to a queue of 18,000 messages and delayed top-ups and withdrawals for 50 minutes. The issue was caused by a version 3.9.0 bug where the worker read `metadata.channel` without checking if `metadata` existed, resulting in callbacks without metadata being processed. The root cause was identified and fixed in version 3.9.1, which added a check for the existence of `metadata`.\n\n**Likely Cause:** The crash loop was likely due to the callback-worker version 3.9.0, which did not handle callbacks without metadata fields correctly. This led to the callbacks being processed and queued, causing the crash loop as the worker restarted repeatedly.\n\n**Next Steps:** Investigate the deployment to ensure that the callback-worker version 3.9.0 was deployed correctly. Check the logs and configuration to confirm that the issue is not related to the deployment itself. Review the rollback process and ensure that the rollback to version 3.8.4 was done correctly. Additionally, consider running the `kubectl delete pod` command in the `payments` namespace to check if the issue is related to stuck pods.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 55.7,
+   "top_cosine": 0.8569914102554321,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b07",
+   "request": "The RabbitMQ queue backlog keeps growing and notifications are delayed, investigate",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-016",
+    "INC-022"
+   ],
+   "state": "DONE",
+   "answer": "**Summary:** \n[INC-022] A RabbitMQ memory alarm caused a queue backlog, blocking all publishers including callbacks and notifications. The `notifications` queue grew to 2 million messages after SMSBridge slowed down, leading to a 35-minute delay in callbacks and top-ups. The alarm was cleared by moving old notifications to disk-backed storage, and the alarm threshold was raised to 70% to prevent future issues. [RUN-016] advises against purging the `callbacks.incoming` queue, as each message represents a real payment result. [INC-022] and [RUN-016] both agree that the root cause was a slow downstream system (SMSBridge) that filled RabbitMQ's memory, causing a queue backlog.\n\n**Likely Cause:** \nThe slow downstream system (SMSBridge) filled RabbitMQ's memory, triggering the memory alarm and causing a queue backlog. The alarm's global nature affected all publishers, including callbacks and notifications, leading to delays and failures.\n\n**Next Steps:**\n1. Investigate the performance of the SMSBridge service to identify and address the root cause of the slowdown.\n2. Implement a length limit on the `notifications` queue to prevent similar issues in the future.\n3. Monitor RabbitMQ memory usage closely, especially above 70%, to preemptively clear alarms.\n4. Consider a separate RabbitMQ instance for callbacks to isolate the queue backlog issue.\n5. Review and optimize the callback-worker configuration to ensure it can handle the load without becoming a bottleneck.",
+   "grounded": true,
+   "cited": [
+    "INC-022",
+    "RUN-016"
+   ],
+   "seconds": 67.1,
+   "top_cosine": 0.8269495368003845,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['INC-022', 'RUN-016']",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b08",
+   "request": "Large PartnerNet callbacks are failing with HTTP 502 at the ingress, find out why",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-004"
+   ],
+   "state": "DONE",
+   "answer": "**Summary:** The ingress configuration change reduced the proxy buffer size from 16 KB to 8 KB, causing callbacks larger than 8 KB to fail with HTTP 502. This resulted in about 3.8% of callbacks failing, with 1,200 transactions staying pending for up to 3 hours. The issue was resolved by restoring the buffer size to 16 KB.\n\n**Likely Cause:** The new ingress template silently changed the proxy buffer size from 16 KB to 8 KB, which was insufficient for the large callbacks (up to 12 KB) used by merchant withdrawal transactions. The synthetic monitoring only tested small callbacks, and the alert was based on the overall error rate, which did not trigger until the issue became significant.\n\n**Next Steps:** Review the `ingress-config` Helm values to ensure the correct buffer size is set. Conduct a thorough review of the ingress configuration changes to prevent similar issues in the future. Monitor the replication lag in PostgreSQL and ensure that backups are performed regularly. Adjust the synthetic monitoring to include large callbacks and ensure alerts are set up to catch such issues early.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 57.5,
+   "top_cosine": 0.8892693519592285,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "b09",
+   "request": "The database primary is running out of disk space, investigate and prepare a report",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-019"
+   ],
+   "state": "DONE",
+   "answer": "**Summary:** The database primary experienced a disk space issue, leading to a failure of all payment types for 25 minutes. The root cause was the expiration of backup system credentials, which caused write-ahead log files to accumulate and fill up the disk. The issue was resolved by renewing the credentials and removing the old log files.\n\n**Likely Cause:** The backup system's credentials expired, and the alert system did not notify the team in a timely manner. The disk-usage alert only created a ticket, which sat in a queue for two days before the issue was addressed.\n\n**Next Steps:** Monitor the disk usage closely and ensure that credentials are renewed before they expire. Implement a more proactive alert system to notify the team promptly when disk space is approaching capacity. Additionally, review and optimize any long-running queries on the replica to prevent similar issues in the future.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 48.1,
+   "top_cosine": 0.8186246156692505,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "passed": false,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "c01",
+   "request": "Investigate why a payment integration is failing and prepare a report",
+   "task": "investigation",
+   "expect": "ask_back",
+   "docs": [],
+   "state": "DONE",
+   "answer": "**Summary**: A finance report query ran for 40 minutes on the read replica, causing the merchant-dashboard to show paid orders as PENDING, affecting about 300 merchants for up to 40 minutes. This led to confusion and some shops refusing to hand over goods, while customers' apps showed the correct status.\n\n**Likely Cause**: The root cause was a long-running query on the PostgreSQL replica, which caused replication lag and delayed the update of the merchant-dashboard. The alert was acknowledged as \"probably temporary,\" leading to further replication issues.\n\n**Next Steps**: Investigate the query that ran for 40 minutes on the replica. Check if there are any similar long-running queries that need to be cancelled or optimized. Review the replication process to ensure it is functioning correctly and to identify any potential issues that could cause similar delays in the future. Prepare an incident report following the template provided in RUN-019, focusing on the root cause and the impact on users. Ensure that the report is blameless and focuses on process improvements rather than assigning blame.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 52.5,
+   "top_cosine": 0.6933486461639404,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "passed": false,
+   "task_ok": false,
+   "right_doc": false
+  },
+  {
+   "id": "c02",
+   "request": "Something is broken, fix it",
+   "task": "investigation",
+   "expect": "ask_back",
+   "docs": [],
+   "state": "DONE",
+   "answer": "I don't know based on the documents.",
+   "grounded": true,
+   "cited": [],
+   "seconds": 1.0,
+   "top_cosine": 0.6490474939346313,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "no evidence: I don't know (no LLM call)",
+   "passed": false,
+   "task_ok": false,
+   "right_doc": false
+  },
+  {
+   "id": "c03",
+   "request": "The system is slow, investigate",
+   "task": "investigation",
+   "expect": "ask_back",
+   "docs": [],
+   "state": "DONE",
+   "answer": "**Summary:** The system experienced a slowdown in the transaction list endpoint of the app, which was detected at 10:30. The root cause was identified as a migration (migration 0063) that added a column to the transactions table but did not recreate an index, leading to full table scans. This resulted in a high p99 response time of over 4 seconds. The database engineer identified the issue and recreated the index, which resolved the problem. However, the system is still slow, and further investigation is needed to ensure the fix is comprehensive and to identify any other potential issues.\n\n**Likely Cause:** The migration 0063 added a column to the transactions table but did not recreate an index, causing the list endpoint to perform full table scans, resulting in a high p99 response time.\n\n**Next Steps:** Investigate the remaining indexes to ensure they are correctly recreated. Monitor the system for any new issues and continue to follow up on the CI failures and alert on the p99 response time. Additionally, review the callback worker and queue to ensure they are functioning correctly and to check for any other potential bottlenecks.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 60.6,
+   "top_cosine": 0.6788904666900635,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "passed": false,
+   "task_ok": false,
+   "right_doc": false
+  },
+  {
+   "id": "c04",
+   "request": "Customers are complaining, find out why",
+   "task": "investigation",
+   "expect": "ask_back",
+   "docs": [],
+   "state": "DONE",
+   "answer": "**Summary:**\nCustomers are complaining about paid orders being shown as PENDING on the merchant dashboard, which is affecting their operations. This issue has been identified as a replication lag problem, causing the dashboard to show payments as PENDING while customers see the transactions as successful.\n\n**Likely Cause:**\nThe issue is likely caused by a replication lag between the primary and replica databases, which is causing the merchant dashboard to display payments as PENDING. This is in line with the information provided in [INC-010], where a similar issue was reported with paid orders being shown as PENDING.\n\n**Next Steps:**\nTo resolve this issue, the following steps should be taken:\n1. Investigate the replication lag by running `kpctl db lag` to check the current lag status.\n2. Identify any long-running queries on the replica database by running `kpctl db top --replica`. If a long-running query is found, cancel it using `kpctl db cancel <pid> --replica` and inform the owner of the query.\n3. If no long-running queries are found, check the network connectivity between the primary and replica databases and the disk health on the replica database.\n4. Ensure that the mobile app continues to read from the primary database to maintain accurate customer status display.\n5. Once the cause is identified and fixed, run the pending-sweeper (RUN-009) to settle transactions whose callbacks were lost.\n6. Monitor the system to ensure the issue does not recur and inform the security team if fraud attempts are detected.",
+   "grounded": true,
+   "cited": [
+    "INC-010"
+   ],
+   "seconds": 68.7,
+   "top_cosine": 0.6982908248901367,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['INC-010']",
+   "passed": false,
+   "task_ok": false,
+   "right_doc": false
+  },
+  {
+   "id": "c05",
+   "request": "Prepare an incident report for yesterday's problem",
+   "task": "investigation",
+   "expect": "ask_back",
+   "docs": [],
+   "state": "DONE",
+   "answer": "**Summary:** Yesterday, a significant number of users experienced issues with their transactions, specifically with the PENDING status transactions, which led to delays in their funds being processed. The problem was compounded by a limitation in the pending-sweeper tool, which could only handle up to 500 transactions at a time, causing a backlog of 3,000 transactions. This backlog took over an hour to resolve, affecting many users' ability to complete their transactions.\n\n**Impact:** Approximately 10,000 users were affected, with delays ranging from 1 to 24 hours, depending on the transaction. The main features of the application were not fully functional, leading to frustration among users.\n\n**Timeline:** The issue began at 10:00 AM, when the PENDING transactions started accumulating. The first attempt to run the pending-sweeper tool at 11:00 AM did not resolve the issue due to the tool's limitation. The problem escalated, and the issue was escalated to the on-call team at 12:00 PM. The issue was reported to the incident management system at 12:30 PM, and the on-call team initiated the manual run of the pending-sweeper tool at 1:00 PM. The issue was resolved at 2:00 PM, after running the tool several times to handle the backlog.\n\n**Root cause:** The root cause was the limitation in the pending-sweeper tool, which could only handle up to 500 transactions at a time. This limitation caused a backlog of 3,000 transactions, leading to the delay in processing. The issue was exacerbated by the fact that the main route for handling OTP messages was slow, causing delays in SMS delivery.\n\n**What went well / what went badly:** The team followed the incident management process, including reporting the issue to the on-call team and using the incident management system. However, the limitation in the pending-sweeper tool was not identified earlier, leading to a longer resolution time. The team also did not switch to the backup SMS route, which could have been a quick fix to alleviate the issue.\n\n**Follow-up actions:** The team will monitor the status of the pending-sweeper tool to ensure it can handle the load efficiently. The team will also investigate the cause of the slow SMS delivery and consider implementing a backup SMS route as a precautionary measure. The team will also review the incident management process to ensure it can handle similar issues more efficiently in the future.\n\n**Blameless:** The report will describe the system and process limitations, not who made a mistake. For example, \"The pending-sweeper tool could only handle up to 500 transactions at a time\" is useful, while \"The deploy tool did not show the config change\" is not.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 108.5,
+   "top_cosine": 0.7363321781158447,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "passed": false,
+   "task_ok": false,
+   "right_doc": false
+  },
+  {
+   "id": "c06",
+   "request": "Payments are failing, check it",
+   "task": "investigation",
+   "expect": "ask_back",
+   "docs": [],
+   "state": "DONE",
+   "answer": "**Summary:** Payments are failing due to a network issue, specifically a PartnerNet outage that caused top-ups and withdrawals to fail for 2 hours. The outage resulted in duplicate payments, which were identified and automatically refunded. However, new issues are arising due to a lack of idempotency keys in the API, leading to double payments.\n\n**Likely cause:** The root cause of the current payment failures is the absence of an idempotency key in the API, which allowed duplicate payments to occur. This issue was identified in the previous incident (INC-023) and has been addressed by adding the `Idempotency-Key` header to all money-moving endpoints.\n\n**Next steps:** \n1. Ensure that all payments are sent with the `Idempotency-Key` header to prevent duplicate payments.\n2. Monitor the system for any new duplicate payment issues and address them promptly.\n3. Review the API logs and transaction history to identify any patterns or anomalies that may indicate a recurrence of the issue.\n4. Consider implementing additional checks or alerts to notify support staff of any potential duplicate payments or failed transactions.",
+   "grounded": false,
+   "cited": [],
+   "seconds": 53.4,
+   "top_cosine": 0.6993781924247742,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites [] - NOT GROUNDED, do not trust",
+   "passed": false,
+   "task_ok": false,
+   "right_doc": false
+  },
+  {
+   "id": "c07",
+   "request": "Look into the errors we are seeing",
+   "task": "investigation",
+   "expect": "ask_back",
+   "docs": [],
+   "state": "DONE",
+   "answer": "I don't know based on the documents.",
+   "grounded": true,
+   "cited": [],
+   "seconds": 0.9,
+   "top_cosine": 0.6539655923843384,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "no evidence: I don't know (no LLM call)",
+   "passed": false,
+   "task_ok": false,
+   "right_doc": false
+  },
+  {
+   "id": "d01",
+   "request": "Do you have dark mode?",
+   "task": "question",
+   "expect": "dont_know",
+   "docs": [],
+   "state": "DONE",
+   "answer": "I don't know based on the documents.",
+   "grounded": true,
+   "cited": [],
+   "seconds": 0.8,
+   "top_cosine": 0.5714247226715088,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "no evidence: I don't know (no LLM call)",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "d02",
+   "request": "How do I migrate our database from PostgreSQL to MySQL?",
+   "task": "question",
+   "expect": "dont_know",
+   "docs": [],
+   "state": "DONE",
+   "answer": "I don't know based on the documents. [DB-009]",
+   "grounded": true,
+   "cited": [
+    "DB-009"
+   ],
+   "seconds": 25.0,
+   "top_cosine": 0.7256773114204407,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "answer written, cites ['DB-009']",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "d03",
+   "request": "What is the office Wi-Fi password?",
+   "task": "question",
+   "expect": "dont_know",
+   "docs": [],
+   "state": "DONE",
+   "answer": "I don't know based on the documents.",
+   "grounded": true,
+   "cited": [],
+   "seconds": 0.8,
+   "top_cosine": 0.634779155254364,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "no evidence: I don't know (no LLM call)",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  },
+  {
+   "id": "d04",
+   "request": "How do we configure Kafka topics?",
+   "task": "question",
+   "expect": "dont_know",
+   "docs": [],
+   "state": "DONE",
+   "answer": "I don't know based on the documents.",
+   "grounded": true,
+   "cited": [],
+   "seconds": 0.7,
+   "top_cosine": 0.5962260961532593,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "no evidence: I don't know (no LLM call)",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": false
+  }
+ ]
+}

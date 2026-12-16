@@ -45,7 +45,7 @@ def grade(item: dict, out: dict) -> dict:
         right_doc = bool(set(out.get("cited", [])) & set(item["docs"]))
         passed = out["state"] == "DONE" and not said_dont_know and out.get("grounded", False) and right_doc
     task_ok = out.get("task") == item["task"] or (item["expect"] == "dont_know" and out.get("task") != "vague")
-    return {**item, **out, "passed": passed, "task_ok": task_ok,
+    return {**item, **out, "want_task": item["task"], "passed": passed, "task_ok": task_ok,   # out["task"] = what we got
             "right_doc": bool(set(out.get("cited", [])) & set(item["docs"]))}
 
 
@@ -63,7 +63,7 @@ def summarise(rows: list[dict]) -> dict[str, dict]:
 def report(rows: list[dict]) -> None:
     print(f"\n{'id':4} {'pass':4} {'task (got)':26} {'state':12} {'secs':>6}  cited")
     for r in rows:
-        task = r.get("task") if r["task_ok"] else f"{r.get('task')} (want {r['task']})"
+        task = r.get("task") if r["task_ok"] else f"{r.get('task')} (want {r['want_task']})"
         print(f"{r['id']:4} {'OK' if r['passed'] else '--':4} {task:26} {r['state']:12} {r['seconds']:6.1f}  "
               f"{r.get('cited', [])}{'' if r.get('grounded', True) else ' NOT GROUNDED'}")
     print(f"\n{'group':16} {'passed':>8} {'task right':>11} {'median s':>9}")
