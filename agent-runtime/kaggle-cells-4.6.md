@@ -50,11 +50,11 @@ print("Ollama server version:", ollama_up() or "NOT RUNNING")
 !python -m rag.embed_corpus --strategy recursive
 ```
 
-## Cell D — the agent exam (all 31) with a GPU log
+## Cell D — the end-to-end exam (requests_e2e.jsonl, 50) with a GPU log
 
 ```python
 %cd /kaggle/working/localmind/agent-runtime
-!python -m evaluation.agent_eval --classify-only
+!python -m evaluation.agent_eval --classify-only --exam evaluation/requests_e2e.jsonl
 ```
 
 ```python
@@ -62,7 +62,7 @@ import subprocess, csv
 gpu_log = open("/kaggle/working/gpu_log.csv", "w")
 mon = subprocess.Popen(["nvidia-smi", "--query-gpu=timestamp,index,memory.used,utilization.gpu,power.draw,clocks.sm",
                         "--format=csv,noheader", "-l", "1"], stdout=gpu_log)
-!python -m evaluation.agent_eval --label kaggle-t4
+!python -m evaluation.agent_eval --exam evaluation/requests_e2e.jsonl --label e2e-kaggle-t4
 mon.terminate()
 rows = [r for r in csv.reader(open("/kaggle/working/gpu_log.csv")) if len(r) == 6 and r[1].strip() == "0"]
 print("GPU0 peak memory:", max(int(r[2].split()[0]) for r in rows), "MiB")
@@ -70,4 +70,10 @@ print("GPU0 peak util  :", max(int(r[3].split()[0]) for r in rows), "%")
 !cd /kaggle/working && zip -qr agent-kaggle-t4.zip localmind/agent-runtime/evaluation/results/agent-* gpu_log.csv && ls -la agent-kaggle-t4.zip
 ```
 
-Download `agent-kaggle-t4.zip` from the Output panel, or paste the printed table.
+Download `agent-kaggle-t4.zip` from the Output panel (the JSON has every answer, for reading by hand), or paste the printed table.
+
+## Optional Cell E — the old exam (31) on GPU, same code, to compare with the CPU baseline
+
+```python
+!python -m evaluation.agent_eval --label old-kaggle-t4
+```
