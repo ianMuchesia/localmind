@@ -26,6 +26,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 EXAM = HERE / "requests.jsonl"
 RESULTS = HERE / "results"
+STOP_AFTER = 3   # this many FAILED runs in a row = a tool is down: stop instead of failing all 50
 GROUPS = {"a": "questions", "b": "investigations", "c": "vague", "d": "not in docs"}
 
 
@@ -87,6 +88,9 @@ def run_exam(items: list[dict]) -> list[dict]:
                "hint": "hint" in d, "details": d.get("details"), "evidence": [i for i, *_ in d.get("evidence", [])]}
         rows.append(grade(item, out))
         print(f"[{n}/{len(items)}] {item['id']} {'OK' if rows[-1]['passed'] else '--'} {out['seconds']} s")
+        if len(rows) >= STOP_AFTER and all(r["state"] == "FAILED" for r in rows[-STOP_AFTER:]):
+            print(f"\nSTOPPED: {STOP_AFTER} runs in a row FAILED - is Ollama still running? last: {out['last_reason']}")
+            break
     return rows
 
 

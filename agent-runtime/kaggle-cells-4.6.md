@@ -52,6 +52,19 @@ print("Ollama server version:", ollama_up() or "NOT RUNNING")
 !python -m rag.embed_corpus --strategy recursive
 ```
 
+## Cell D0 — is Ollama alive? (run before D; if it fails, run Cell A again, then this)
+
+```python
+print("server:", ollama_up() or "DEAD - run Cell A again")
+r = urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:11434/api/chat", data=json.dumps(
+    {"model": "qwen2.5:3b", "stream": False, "messages": [{"role": "user", "content": "say ok"}]}).encode()), timeout=120)
+print("chat:", json.loads(r.read())["message"]["content"][:40])
+!tail -5 /kaggle/working/ollama.log
+```
+
+If Ollama dies again during D, look at the end of the log for the reason:
+`!tail -40 /kaggle/working/ollama.log`
+
 ## Cell D — the end-to-end exam (requests_e2e.jsonl, 50) with a GPU log
 
 ```python
