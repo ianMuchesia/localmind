@@ -1,0 +1,31 @@
+{"id": "a01", "request": "How do I restart Redis safely?", "task": "question", "expect": "answer", "docs": ["RUN-017"]}
+{"id": "a02", "request": "How do I unlock an account that is locked with KP-1002?", "task": "question", "expect": "answer", "docs": ["RUN-011", "SUP-003"]}
+{"id": "a03", "request": "What does error KP-3001 mean?", "task": "question", "expect": "answer", "docs": ["API-010", "SUP-011", "INC-015"]}
+{"id": "a04", "request": "When is the deployment change freeze?", "task": "question", "expect": "answer", "docs": ["POL-001"]}
+{"id": "a05", "request": "What is the API rate limit per minute for merchants?", "task": "question", "expect": "answer", "docs": ["API-011"]}
+{"id": "a06", "request": "How do I roll back a bad deployment?", "task": "question", "expect": "answer", "docs": ["RUN-002"]}
+{"id": "a07", "request": "What are our incident severity levels?", "task": "question", "expect": "answer", "docs": ["POL-004"]}
+{"id": "a08", "request": "How do I run the pending-sweeper manually?", "task": "question", "expect": "answer", "docs": ["RUN-009", "ARCH-006"]}
+{"id": "a09", "request": "Can support staff change a transaction status by hand?", "task": "question", "expect": "answer", "docs": ["POL-002"]}
+{"id": "a10", "request": "What must support never ask a customer for?", "task": "question", "expect": "answer", "docs": ["SUP-015"]}
+{"id": "a11", "request": "How do idempotency keys work for send money?", "task": "question", "expect": "answer", "docs": ["API-014", "API-003"]}
+{"id": "b01", "request": "Investigate why PartnerNet callbacks fail with KP-4012 since this morning and prepare a report", "task": "investigation", "expect": "answer", "docs": ["RUN-006", "INC-001", "RUN-007"]}
+{"id": "b02", "request": "Many customers' top-ups are failing with KP-3001 since 10:00, investigate", "task": "investigation", "expect": "answer", "docs": ["SUP-011", "INC-015", "RUN-020", "API-010"]}
+{"id": "b03", "request": "Thousands of withdrawals are stuck in PENDING after the pending-sweeper ran, find the cause", "task": "investigation", "expect": "answer", "docs": ["INC-017", "RUN-008", "RUN-009", "ARCH-006"]}
+{"id": "b04", "request": "Users have not received OTP SMS for the last 10 minutes, investigate and write a report", "task": "investigation", "expect": "answer", "docs": ["RUN-010", "INC-003", "SUP-002"]}
+{"id": "b05", "request": "The merchant dashboard shows paid orders as PENDING and the replica lag alert is firing, investigate", "task": "investigation", "expect": "answer", "docs": ["INC-010", "RUN-012", "DB-007"]}
+{"id": "b06", "request": "callback-worker is in a crash loop after today's deploy, investigate", "task": "investigation", "expect": "answer", "docs": ["INC-005", "RUN-003", "RUN-002"]}
+{"id": "b07", "request": "The RabbitMQ queue backlog keeps growing and notifications are delayed, investigate", "task": "investigation", "expect": "answer", "docs": ["RUN-016", "INC-022"]}
+{"id": "b08", "request": "Large PartnerNet callbacks are failing with HTTP 502 at the ingress, find out why", "task": "investigation", "expect": "answer", "docs": ["INC-004"]}
+{"id": "b09", "request": "The database primary is running out of disk space, investigate and prepare a report", "task": "investigation", "expect": "answer", "docs": ["INC-019"]}
+{"id": "c01", "request": "Investigate why a payment integration is failing and prepare a report", "task": "vague", "expect": "ask_back", "docs": []}
+{"id": "c02", "request": "Something is broken, fix it", "task": "vague", "expect": "ask_back", "docs": []}
+{"id": "c03", "request": "The system is slow, investigate", "task": "vague", "expect": "ask_back", "docs": []}
+{"id": "c04", "request": "Customers are complaining, find out why", "task": "vague", "expect": "ask_back", "docs": []}
+{"id": "c05", "request": "Prepare an incident report for yesterday's problem", "task": "vague", "expect": "ask_back", "docs": []}
+{"id": "c06", "request": "Payments are failing, check it", "task": "vague", "expect": "ask_back", "docs": []}
+{"id": "c07", "request": "Look into the errors we are seeing", "task": "vague", "expect": "ask_back", "docs": []}
+{"id": "d01", "request": "Do you have dark mode?", "task": "question", "expect": "dont_know", "docs": []}
+{"id": "d02", "request": "How do I migrate our database from PostgreSQL to MySQL?", "task": "question", "expect": "dont_know", "docs": []}
+{"id": "d03", "request": "What is the office Wi-Fi password?", "task": "question", "expect": "dont_know", "docs": []}
+{"id": "d04", "request": "How do we configure Kafka topics?", "task": "question", "expect": "dont_know", "docs": []}

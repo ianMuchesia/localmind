@@ -1,0 +1,118 @@
+"""Run the exam (evaluation/requests.jsonl) through the agent and grade every request. No judge model.
+
+Grading, per expected outcome:
+  answer    -> run DONE, not "I don't know", grounded, and cites at least one of the correct docs
+  ask_back  -> run stopped at NEEDS_INPUT
+  dont_know -> run DONE with "I don't know"
+Also: was the task type right (question / investigation / vague)? how long did it take?
+
+Run from agent-runtime/ (Ollama running):
+  python -m evaluation.agent_eval --label baseline
+  python -m evaluation.agent_eval --only c          (only the ids starting with c)
+  python -m evaluation.agent_eval --regrade evaluation/results/FILE.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import subprocess
+import time
+from datetime import datetime
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+EXAM = HERE / "requests.jsonl"
+RESULTS = HERE / "results"
+GROUPS = {"a": "questions", "b": "investigations", "c": "vague", "d": "not in docs"}
+
+
+def load_exam(only: str = "") -> list[dict]:
+    items = [json.loads(line) for line in EXAM.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [i for i in items if i["id"].startswith(only)]
+
+
+def grade(item: dict, out: dict) -> dict:
+    """item = one exam line; out = what the agent did (state, task, answer, grounded, cited, seconds)."""
+    said_dont_know = out.get("answer", "").strip().lower().startswith("i don't know")
+    if item["expect"] == "ask_back":
+        passed = out["state"] == "NEEDS_INPUT"
+    elif item["expect"] == "dont_know":
+        passed = out["state"] == "DONE" and said_dont_know
+    else:
+        right_doc = bool(set(out.get("cited", [])) & set(item["docs"]))
+        passed = out["state"] == "DONE" and not said_dont_know and out.get("grounded", False) and right_doc
+    task_ok = out.get("task") == item["task"] or (item["expect"] == "dont_know" and out.get("task") != "vague")
+    return {**item, **out, "passed": passed, "task_ok": task_ok,
+            "right_doc": bool(set(out.get("cited", [])) & set(item["docs"]))}
+
+
+def summarise(rows: list[dict]) -> dict[str, dict]:
+    out = {}
+    for key, name in [*GROUPS.items(), ("", "ALL")]:
+        g = [r for r in rows if r["id"].startswith(key)]
+        if not g:
+            continue
+        out[name] = {"n": len(g), "passed": sum(r["passed"] for r in g), "task_ok": sum(r["task_ok"] for r in g),
+                     "median_s": round(statistics.median(r["seconds"] for r in g), 1)}
+    return out
+
+
+def report(rows: list[dict]) -> None:
+    print(f"\n{'id':4} {'pass':4} {'task (got)':26} {'state':12} {'secs':>6}  cited")
+    for r in rows:
+        task = r.get("task") if r["task_ok"] else f"{r.get('task')} (want {r['task']})"
+        print(f"{r['id']:4} {'OK' if r['passed'] else '--':4} {task:26} {r['state']:12} {r['seconds']:6.1f}  "
+              f"{r.get('cited', [])}{'' if r.get('grounded', True) else ' NOT GROUNDED'}")
+    print(f"\n{'group':16} {'passed':>8} {'task right':>11} {'median s':>9}")
+    for name, s in summarise(rows).items():
+        print(f"{name:16} {s['passed']:>4}/{s['n']:<3} {s['task_ok']:>7}/{s['n']:<3} {s['median_s']:>9}")
+
+
+def run_exam(items: list[dict]) -> list[dict]:
+    from state_machine.cli import STEP_TIMEOUT_S, Engine, make_handlers, real_tools   # also puts rag-engine on the path
+
+    engine = Engine(make_handlers(real_tools()), timeout_s=STEP_TIMEOUT_S)
+    rows = []
+    for n, item in enumerate(items, 1):
+        t = time.perf_counter()
+        run = engine.run(item["request"])
+        d = run.data
+        out = {"state": run.state.value, "task": d.get("task"), "answer": d.get("answer", ""),
+               "grounded": d.get("grounded", True), "cited": d.get("cited", []),
+               "seconds": round(time.perf_counter() - t, 1), "top_cosine": d.get("top_cosine"),
+               "path": [s.to_state.value for s in run.trace], "last_reason": run.trace[-1].reason}
+        rows.append(grade(item, out))
+        print(f"[{n}/{len(items)}] {item['id']} {'OK' if rows[-1]['passed'] else '--'} {out['seconds']} s")
+    return rows
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="agent_eval")
+    p.add_argument("--label", default="run")
+    p.add_argument("--only", default="", help="only exam ids starting with this, e.g. c")
+    p.add_argument("--regrade", help="grade a saved results file again (no LLM calls)")
+    args = p.parse_args(argv)
+
+    if args.regrade:
+        saved = json.loads(Path(args.regrade).read_text(encoding="utf-8"))
+        exam = {i["id"]: i for i in load_exam()}
+        keys = ("state", "task", "answer", "grounded", "cited", "seconds", "top_cosine", "path", "last_reason")
+        report([grade(exam[r["id"]], {k: r.get(k) for k in keys}) for r in saved["rows"]])
+        return 0
+
+    rows = run_exam(load_exam(args.only))
+    report(rows)
+    from rag.generate import LLM
+    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    RESULTS.mkdir(exist_ok=True)
+    path = RESULTS / f"agent-{datetime.now():%Y%m%d-%H%M%S}-{args.label}-{LLM.replace(':', '_')}.json"
+    path.write_text(json.dumps({"model": LLM, "commit": commit, "label": args.label,
+                                "summary": summarise(rows), "rows": rows}, indent=1), encoding="utf-8")
+    print(f"\nsaved {path.relative_to(HERE.parent)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
