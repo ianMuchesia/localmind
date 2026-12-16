@@ -219,3 +219,13 @@ def test_error_alone_or_symptom_with_system_is_specific():
     assert is_specific({"symptom": "can't withdraw", "scope": "26 users"})
     assert not is_specific({"system": "KopaSwitch"})
     assert not is_specific({"symptom": "not working"})
+
+
+def test_dont_know_gets_the_ask_back_hint():
+    from state_machine.handlers import HINT
+    gate = go(Tools(FakeLLM(), lambda q: (0.50, REDIS)), "cashout not working")          # gate said no
+    assert gate.data["answer"] == DONT_KNOW and gate.data["hint"] == HINT
+    llm = go(Tools(FakeLLM(answer=DONT_KNOW + " [RUN-017]"), lambda q: (0.81, REDIS)))   # LLM said no
+    assert llm.data["hint"] == HINT and "+ hint" in llm.trace[-1].reason
+    good = go(Tools(FakeLLM(), lambda q: (0.81, REDIS)))
+    assert "hint" not in good.data

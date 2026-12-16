@@ -57,6 +57,8 @@ def print_run(run: Run, seconds: float) -> None:
         print("\nAGENT ASKS: " + run.data["ask_back"])
     if "answer" in run.data:
         print("\n" + run.data["answer"])
+    if "hint" in run.data:
+        print(run.data["hint"])
         
         
         

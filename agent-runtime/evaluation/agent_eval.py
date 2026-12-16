@@ -83,7 +83,8 @@ def run_exam(items: list[dict]) -> list[dict]:
         out = {"state": run.state.value, "task": d.get("task"), "answer": d.get("answer", ""),
                "grounded": d.get("grounded", True), "cited": d.get("cited", []),
                "seconds": round(time.perf_counter() - t, 1), "top_cosine": d.get("top_cosine"),
-               "path": [s.to_state.value for s in run.trace], "last_reason": run.trace[-1].reason}
+               "path": [s.to_state.value for s in run.trace], "last_reason": run.trace[-1].reason,
+               "hint": "hint" in d, "details": d.get("details"), "evidence": [i for i, *_ in d.get("evidence", [])]}
         rows.append(grade(item, out))
         print(f"[{n}/{len(items)}] {item['id']} {'OK' if rows[-1]['passed'] else '--'} {out['seconds']} s")
     return rows

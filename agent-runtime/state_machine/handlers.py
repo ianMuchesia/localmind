@@ -45,6 +45,9 @@ DETAIL_KEYS = ("system", "error", "symptom", "scope")
 EXTRACT_SCHEMA = {"type": "object", "required": list(DETAIL_KEYS),
                   "properties": {k: {"type": ["string", "null"]} for k in DETAIL_KEYS}}
 
+HINT = ("If you are reporting a problem, tell me which system or integration is failing, "
+        "what error or symptom you see, and since when.")   # added by code to every "I don't know"
+
 REPORT = """For this request ignore the sentence limit and write a short report with these headings:
 Summary, Likely cause, Next steps. Every fact still needs its [ID]."""
 
@@ -155,7 +158,8 @@ def synthesize(run: Run, tools: Tools) -> tuple[State, str]:
     if not d["evidence"]:
         d["answer"], d["cited"], d["fake_citations"] = DONT_KNOW, [], []
         d["grounded"] = True                           # claims nothing, so nothing to back up
-        return State.DONE, "no evidence: I don't know (no LLM call)"
+        d["hint"] = HINT                               # a dead end becomes a next step (no LLM)
+        return State.DONE, "no evidence: I don't know (no LLM call) + hint"
     system = SYSTEM + ("\n\n" + REPORT if d["task"] == "investigation" else "")
     sources = "\n\n".join(f"[{i}]\n{text}" for i, _, text in d["evidence"])
     d["answer"] = tools.llm(system, f"SOURCES:\n\n{sources}\n\nREQUEST: {run.request}")
@@ -166,6 +170,9 @@ def synthesize(run: Run, tools: Tools) -> tuple[State, str]:
     d["grounded"] = said_dont_know or (bool(d["cited"]) and not d["fake_citations"])
     fake = f", MADE-UP {d['fake_citations']}" if d["fake_citations"] else ""
     warn = "" if d["grounded"] else " - NOT GROUNDED, do not trust"
+    if d["answer"].strip().lower().startswith("i don't know"):
+        d["hint"] = HINT                               # e.g. a vague complaint that slipped past CLASSIFY
+        warn += " + hint"
     return State.DONE, f"answer written, cites {d['cited']}{fake}{warn}"
 
 
