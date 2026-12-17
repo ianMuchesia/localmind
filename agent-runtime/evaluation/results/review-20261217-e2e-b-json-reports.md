@@ -20,7 +20,14 @@ No report cites an id that was not in its evidence (the enum prevents that). No 
 
 ## Why b12 went wrong: retrieval, not only the model
 
-RUN-014 was found, but only its **"Switching on"** chunk was in the top 5. The "Switching off" chunk, with `kpctl gateway maintenance off`, was **never given to the model**. The only maintenance command in the evidence was the `on` one, so the model used it.
+RUN-014 is stored as two chunks. `RUN-014#0` ("Switching on") ranked 1 and was sent to the model. `RUN-014#1` (labelled "Safety check", but it also holds "Switching off" with `kpctl gateway maintenance off`) ranked **6**, and we only send 5. The only maintenance command in the evidence was the `on` one, so the model used it.
+
+| Chunk | Rank by meaning | Rank by words (BM25) | RRF points | Final rank |
+|---|---|---|---|---|
+| INC-021 Timeline (OTP cleanup job, off-topic) | 3 | 9 | 0.0304 | 5 (sent) |
+| RUN-014#1 (the needed one) | 10 | 5 | 0.0297 | 6 (not sent) |
+
+(Ranks measured on the laptop, 2026-12-17, hybrid search over the 192 current chunks.)
 
 - The 2026-12-16 text report said `maintenance off`. The evidence had the same doc ids, so that command was probably a lucky guess and not read from a source.
 - A check that "every command must exist in the cited source" would **not** catch this: `kpctl gateway maintenance on` does exist in RUN-014 and INC-012.
