@@ -30,5 +30,44 @@ def tools(task: str, cosine: float) -> Tools:
 def test_same_path_and_same_answer_as_our_engine(task, request_text, cosine, last):
     ours = Engine(make_handlers(tools(task, cosine))).run(request_text)
     theirs = build(tools(task, cosine)).invoke(first_state(request_text))
-    assert theirs["trace"] == [f"{s.from_state.value} -> {s.to_state.value}: {s.reason}" for s in ours.trace[1:]]
+    assert theirs["trace"] == [f"{s.from_state.value} -> {s.to_state.value}: {s.reason}" for s in ours.trace]
     assert theirs["data"] == ours.data and ours.state.value == last
+
+
+def steps(**changed):
+    """All six steps; each goes to DONE unless changed."""
+    from state_machine.states import State
+    work = (State.CLASSIFY, State.PLAN, State.RETRIEVE, State.SEARCH, State.VERIFY, State.SYNTHESIZE)
+    return {s: changed.get(s.value, lambda run: (State.DONE, "demo")) for s in work}
+
+
+def test_langgraph_follows_a_forbidden_move_unless_we_check():
+    from lg_agent.graph import build_graph
+    alone = build_graph(steps(), rules=False).invoke(first_state("x"))
+    checked = build_graph(steps()).invoke(first_state("x"))
+    assert alone["trace"][-1] == "CLASSIFY -> DONE: demo"                       # passed
+    assert "refused: CLASSIFY -> DONE is not allowed" in checked["trace"][-1]
+
+
+def test_our_visit_limit_stops_an_endless_loop():
+    from lg_agent.graph import build_graph
+    from state_machine.states import State
+    loop = steps(CLASSIFY=lambda r: (State.PLAN, "x"), PLAN=lambda r: (State.RETRIEVE, "x"),
+                 RETRIEVE=lambda r: (State.VERIFY, "x"), VERIFY=lambda r: (State.RETRIEVE, "again"))
+    trace = build_graph(loop).invoke(first_state("x"))["trace"]
+    assert trace[-1] == "VERIFY -> FAILED: refused: RETRIEVE already ran 3 times"
+
+
+def test_a_failed_step_is_retried_once_like_ours():
+    from lg_agent.graph import build_graph
+    from state_machine.states import State
+    tries = []
+    def flaky(run):
+        tries.append(1)
+        if len(tries) == 1:
+            raise RuntimeError("Ollama is down")
+        return State.NEEDS_INPUT, "worked"
+    assert build_graph(steps(CLASSIFY=flaky)).invoke(first_state("x"))["trace"][-1].endswith("worked")
+    with pytest.raises(RuntimeError):
+        tries.clear()
+        build_graph(steps(CLASSIFY=flaky), retry=None).invoke(first_state("x"))
