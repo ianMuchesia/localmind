@@ -68,7 +68,8 @@ def report(rows: list[dict]) -> None:
     for r in rows:
         task = r.get("task") if r["task_ok"] else f"{r.get('task')} (want {r['want_task']})"
         print(f"{r['id']:4} {'OK' if r['passed'] else '--':4} {task:26} {r['state']:12} {r['seconds']:6.1f}  "
-              f"{r.get('cited', [])}{'' if r.get('grounded', True) else ' NOT GROUNDED'}")
+              f"{r.get('cited', [])}{'' if r.get('grounded', True) else ' NOT GROUNDED'}"
+              f"{' INVENTED ' + str(r['invented_commands']) if r.get('invented_commands') else ''}")
     print(f"\n{'group':16} {'passed':>8} {'task right':>11} {'median s':>9}")
     for name, s in summarise(rows).items():
         print(f"{name:16} {s['passed']:>4}/{s['n']:<3} {s['task_ok']:>7}/{s['n']:<3} {s['median_s']:>9}")
@@ -87,7 +88,7 @@ def run_exam(items: list[dict]) -> list[dict]:
                "seconds": round(time.perf_counter() - t, 1), "top_cosine": d.get("top_cosine"),
                "path": [s.to_state.value for s in run.trace], "last_reason": run.trace[-1].reason,
                "hint": "hint" in d, "details": d.get("details"), "evidence": [i for i, *_ in d.get("evidence", [])],
-               "ask_back": d.get("ask_back"), "calls": calls,
+               "ask_back": d.get("ask_back"), "invented_commands": d.get("invented_commands", []), "calls": calls,
                "trace": [f"{s.from_state.value} -> {s.to_state.value}: {s.reason}" for s in run.trace]}
         rows.append(grade(item, out))
         print(f"[{n}/{len(items)}] {item['id']} {'OK' if rows[-1]['passed'] else '--'} {out['seconds']} s")

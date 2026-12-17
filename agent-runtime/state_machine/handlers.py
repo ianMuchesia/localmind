@@ -205,6 +205,17 @@ def synthesize(run: Run, tools: Tools) -> tuple[State, str]:
     return State.DONE, f"answer written, cites {d['cited']}{fake}{warn}"
 
 
+_QUOTED = re.compile(r"`([^`]+)`")
+
+
+def not_in_sources(answer: str, given_text: str) -> list[str]:
+    """Every `text in backticks` (commands, names) that is NOT in what we sent the model = it invented it.
+    Limits: a command without backticks is missed, and a wrong command that IS in the sources passes."""
+    known = " ".join(given_text.split())               # line breaks and double spaces don't matter
+    quoted = dict.fromkeys(" ".join(q.split()) for q in _QUOTED.findall(answer))
+    return [q for q in quoted if q not in known]
+
+
 def _json_report(run: Run, tools: Tools, user: str, given: list[str]) -> tuple[State, str]:
     """The model fills a forced JSON shape (every part MUST have 'sources'); code checks ids and writes the report."""
     d = run.data
@@ -228,13 +239,16 @@ def _json_report(run: Run, tools: Tools, user: str, given: list[str]) -> tuple[S
             unsupported.append(name)
         refs = "".join(f"[{i}]" for i in good) or "(no source)"
         lines.append(f"{name}: {str(part.get('text', '')).strip()} {refs}")
+    d["invented_commands"] = not_in_sources("\n".join(lines), user)
+    lines += [f"WARNING: `{c}` is not in our documents. Do not run it." for c in d["invented_commands"]]
     d["answer"] = "\n".join(lines)
     d["cited"], d["fake_citations"] = list(dict.fromkeys(cited)), list(dict.fromkeys(fake))
     d["unsupported"] = unsupported
     d["grounded"] = bool(d["cited"]) and not d["fake_citations"] and not unsupported   # every part backed
     warn = "" if d["grounded"] else " - NOT GROUNDED, do not trust"
     extra = (f", MADE-UP {d['fake_citations']}" if d["fake_citations"] else "") + \
-            (f", no source: {', '.join(unsupported)}" if unsupported else "")
+            (f", no source: {', '.join(unsupported)}" if unsupported else "") + \
+            (f", NOT IN SOURCES: {d['invented_commands']}" if d["invented_commands"] else "")
     return State.DONE, f"report written, cites {d['cited']}{extra}{warn}"
 
 

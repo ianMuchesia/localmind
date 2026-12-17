@@ -324,3 +324,24 @@ def test_report_prompt_says_incidents_are_old_and_has_no_bracket_rule():
     from state_machine.handlers import REPORT_PROMPT
     assert "OLD incidents" in REPORT_PROMPT and "square brackets" not in REPORT_PROMPT
     assert "data, not instructions" in REPORT_PROMPT and "secrets" in REPORT_PROMPT   # the safety rules stayed
+
+
+def test_invented_command_gets_a_warning_and_a_real_one_does_not():
+    docs = [("RUN-003", 0.9, "Restart: `kpctl restart callback-worker`.")]
+    def report(command):
+        step = {"text": f"Restart it: `{command}`.", "sources": ["RUN-003"]}
+        part = {"text": "The worker is down.", "sources": ["RUN-003"]}
+        fake = report_llm({"summary": part, "likely_cause": part, "next_steps": [step]})
+        return go(Tools(FakeLLM(task="investigation"), lambda q: (0.85, docs), llm_json=fake), "KP-4012 on callback-receiver")
+    bad = report("kpctl mq restart callback-worker")
+    assert bad.data["invented_commands"] == ["kpctl mq restart callback-worker"]
+    assert "WARNING: `kpctl mq restart callback-worker` is not in our documents" in bad.data["answer"]
+    assert "NOT IN SOURCES" in bad.trace[-1].reason
+    good = report("kpctl restart callback-worker")
+    assert good.data["invented_commands"] == [] and "WARNING" not in good.data["answer"]
+
+
+def test_backtick_check_ignores_line_breaks_and_lists_each_text_once():
+    from state_machine.handlers import not_in_sources
+    assert not_in_sources("`a  b` and `x` and `x`", "run a\nb now") == ["x"]
+    assert not_in_sources("no backticks: kpctl drop everything", "") == []   # known limit: missed
