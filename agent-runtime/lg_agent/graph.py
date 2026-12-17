@@ -58,18 +58,19 @@ def node(state: State, work: Handler, rules: bool = True):
 RETRY = RetryPolicy(max_attempts=1 + RETRIES, retry_on=Exception, initial_interval=0.1)
 
 
-def build(tools: Tools):
-    return build_graph(make_handlers(tools))
+def build(tools: Tools, checkpointer=None):
+    return build_graph(make_handlers(tools), checkpointer=checkpointer)
 
 
-def build_graph(handlers: dict[State, Handler], rules: bool = True, retry: RetryPolicy | None = RETRY):
+def build_graph(handlers: dict[State, Handler], rules: bool = True, retry: RetryPolicy | None = RETRY,
+                checkpointer=None):
     g = StateGraph(AgentState)
     for state, work in handlers.items():
         # 'destinations' draws the arrows. LangGraph checks that these steps exist, not that a goto follows them
         g.add_node(state.value, node(state, work, rules), retry_policy=retry,
                    destinations=tuple(sorted({target(t) for t in ALLOWED[state]})))
     g.add_edge(START, State.CLASSIFY.value)
-    return g.compile()
+    return g.compile(checkpointer=checkpointer)      # None = keep the run in memory only
 
 
 def first_state(request: str) -> AgentState:
