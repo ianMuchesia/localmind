@@ -25,7 +25,9 @@ from rag.parent import whole_documents  # noqa: E402
 from .engine import Engine  # noqa: E402
 from .handlers import Tools, make_handlers  # noqa: E402
 from .states import Run  # noqa: E402
+from .store import FileStore  # noqa: E402
 
+RUNS = Path(__file__).resolve().parents[1] / "runs"   # one file per run (not in git: it holds user requests)
 STEP_TIMEOUT_S = 300.0   # CPU: a report can take 1-2 min; the Ollama call itself gives up at 300 s
 
 
@@ -49,6 +51,14 @@ def real_tools(vague_check: str = "extract") -> Tools:
 
 
 
+class LiveStore(FileStore):
+    """The file store, but it also prints each save, so you can watch the run."""
+
+    def save(self, run: Run) -> None:
+        super().save(run)
+        print(f"  saved runs/{run.run_id}.json   next: {run.state.value}", flush=True)
+
+
 def print_run(run: Run, seconds: float) -> None:
     start = datetime.fromisoformat(run.trace[0].at)
     for s in run.trace:
@@ -69,10 +79,22 @@ def print_run(run: Run, seconds: float) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="agent")
-    p.add_argument("requests", nargs="+", help="one or more requests, each in quotes")
+    p.add_argument("requests", nargs="*", help="one or more requests, each in quotes")
+    p.add_argument("--resume", metavar="RUN_ID", help="continue a saved run after a crash")
     args = p.parse_args(argv)
+    if bool(args.requests) == bool(args.resume):
+        p.error("give a request, or --resume RUN_ID")
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")   # shows retries
-    engine = Engine(make_handlers(real_tools()), timeout_s=STEP_TIMEOUT_S)
+    engine = Engine(make_handlers(real_tools()), timeout_s=STEP_TIMEOUT_S, store=LiveStore(RUNS))
+    if args.resume:
+        t = time.perf_counter()
+        try:
+            run = engine.resume(args.resume)
+        except (FileNotFoundError, ValueError) as exc:
+            print(f"cannot continue: {exc}", file=sys.stderr)
+            return 1
+        print_run(run, time.perf_counter() - t)
+        return 0
     for request in args.requests:
         print(f"\n=== {request}")
         t = time.perf_counter()

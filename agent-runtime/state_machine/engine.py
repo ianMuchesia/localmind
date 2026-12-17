@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as StepTimeout
 
 from .states import Run, State, TransitionError
+from .store import Store
 
 log = logging.getLogger(__name__)
 
@@ -26,10 +27,17 @@ RETRIES = 1         # a step that crashes or times out is tried once more, then 
 
 class Engine:
     def __init__(self, handlers: dict[State, Handler], timeout_s: float = TIMEOUT_S,
-                 retries: int = RETRIES) -> None:
+                 retries: int = RETRIES, store: Store | None = None) -> None:
         self.handlers = handlers
         self.timeout_s = timeout_s
         self.retries = retries
+        self.store = store                                    # None = keep the run in memory only
+
+    def _move(self, run: Run, to: State, reason: str) -> None:
+        """Move, then save. The saved state is the step that must work NEXT."""
+        run.move(to, reason)
+        if self.store is not None:
+            self.store.save(run)
 
     def _call(self, handler: Handler, run: Run) -> tuple[State, str]:
         """Run one handler with a time limit. Python can't kill a thread: on timeout it is abandoned."""
@@ -42,12 +50,23 @@ class Engine:
     def run(self, request: str) -> Run:
         run = Run(request)
         log.info("run %s received", run.run_id)
-        run.move(State.CLASSIFY, "request received")
+        self._move(run, State.CLASSIFY, "request received")
+        return self._loop(run)
+
+    def resume(self, run_id: str) -> Run:
+        """Continue a saved run. The step that was cut off runs again from its start, so steps must be safe to repeat."""
+        if self.store is None:
+            raise ValueError("no store: nothing was saved")
+        run = self.store.load(run_id)
+        log.info("run %s continues at %s", run.run_id, run.state.value)
+        return self._loop(run)                                # already finished -> the loop does nothing
+
+    def _loop(self, run: Run) -> Run:
         while not run.finished:
             state = run.state
             handler = self.handlers.get(state)
             if handler is None:
-                run.move(State.FAILED, f"no handler for {state.value}")
+                self._move(run, State.FAILED, f"no handler for {state.value}")
                 break
             error = ""
             for attempt in range(1 + self.retries):
@@ -61,12 +80,12 @@ class Engine:
                     error = f"{state.value} raised {type(exc).__name__}: {exc}"
                 log.warning("run %s attempt %d failed: %s", run.run_id, attempt + 1, error)
             if error:
-                run.move(State.FAILED, error)
+                self._move(run, State.FAILED, error)
                 break
             try:
-                run.move(to, reason)                          # the RULES decide, not the handler
+                self._move(run, to, reason)                   # the RULES decide, not the handler
             except TransitionError as exc:
-                run.move(State.FAILED, f"refused: {exc}")
+                self._move(run, State.FAILED, f"refused: {exc}")
         log.info("run %s finished: %s", run.run_id, run.state.value)
         return run
 
