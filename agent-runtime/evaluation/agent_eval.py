@@ -23,6 +23,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from .trace_file import record, to_markdown
+
 HERE = Path(__file__).resolve().parent
 EXAM = HERE / "requests.jsonl"
 RESULTS = HERE / "results"
@@ -75,17 +77,18 @@ def report(rows: list[dict]) -> None:
 def run_exam(items: list[dict]) -> list[dict]:
     from state_machine.cli import STEP_TIMEOUT_S, Engine, make_handlers, real_tools   # also puts rag-engine on the path
 
-    engine = Engine(make_handlers(real_tools()), timeout_s=STEP_TIMEOUT_S)
-    rows = []
+    tools, rows = real_tools(), []
     for n, item in enumerate(items, 1):
-        t = time.perf_counter()
-        run = engine.run(item["request"])
+        t, calls = time.perf_counter(), []
+        run = Engine(make_handlers(record(tools, calls)), timeout_s=STEP_TIMEOUT_S).run(item["request"])
         d = run.data
         out = {"state": run.state.value, "task": d.get("task"), "answer": d.get("answer", ""),
                "grounded": d.get("grounded", True), "cited": d.get("cited", []),
                "seconds": round(time.perf_counter() - t, 1), "top_cosine": d.get("top_cosine"),
                "path": [s.to_state.value for s in run.trace], "last_reason": run.trace[-1].reason,
-               "hint": "hint" in d, "details": d.get("details"), "evidence": [i for i, *_ in d.get("evidence", [])]}
+               "hint": "hint" in d, "details": d.get("details"), "evidence": [i for i, *_ in d.get("evidence", [])],
+               "ask_back": d.get("ask_back"), "calls": calls,
+               "trace": [f"{s.from_state.value} -> {s.to_state.value}: {s.reason}" for s in run.trace]}
         rows.append(grade(item, out))
         print(f"[{n}/{len(items)}] {item['id']} {'OK' if rows[-1]['passed'] else '--'} {out['seconds']} s")
         if len(rows) >= STOP_AFTER and all(r["state"] == "FAILED" for r in rows[-STOP_AFTER:]):
@@ -148,7 +151,9 @@ def main(argv: list[str] | None = None) -> int:
     path = RESULTS / f"agent-{datetime.now():%Y%m%d-%H%M%S}-{args.label}-{LLM.replace(':', '_')}.json"
     path.write_text(json.dumps({"model": LLM, "commit": commit, "label": args.label,
                                 "summary": summarise(rows), "rows": rows}, indent=1), encoding="utf-8")
-    print(f"\nsaved {path.relative_to(HERE.parent)}")
+    traces = path.with_name(path.stem + "-traces.md")          # the same run, easy to read
+    traces.write_text(to_markdown(rows), encoding="utf-8")
+    print(f"\nsaved {path.relative_to(HERE.parent)}\n      {traces.relative_to(HERE.parent)}  (every prompt and reply)")
     return 0
 
 
