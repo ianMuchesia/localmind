@@ -13,13 +13,11 @@ from typing import Annotated, TypedDict
 os.environ["LANGSMITH_TRACING"] = os.environ["LANGCHAIN_TRACING_V2"] = "false"
 
 from langgraph.graph import END, START, StateGraph  # noqa: E402
-from langgraph.types import Command, RetryPolicy  # noqa: E402
+from langgraph.types import Command, RetryPolicy, interrupt  # noqa: E402
 
 from state_machine.engine import RETRIES, Handler  # noqa: E402
 from state_machine.handlers import Tools, make_handlers  # noqa: E402
 from state_machine.states import ALLOWED, MAX_VISITS, Run, State  # noqa: E402
-
-STOPS = (State.DONE, State.NEEDS_INPUT)    # for now NEEDS_INPUT just ends; waiting comes in step 4
 
 
 class AgentState(TypedDict):
@@ -29,7 +27,7 @@ class AgentState(TypedDict):
 
 
 def target(to: State) -> str:
-    return END if to in STOPS else to.value
+    return END if to == State.DONE else to.value
 
 
 def refused(state: State, to: State, trace: list[str]) -> str:
@@ -53,6 +51,20 @@ def node(state: State, work: Handler, rules: bool = True):
     return run_node
 
 
+def wait_for_reply(s: AgentState) -> Command:
+    """Ask the user, stop, and continue when Command(resume="their reply") comes.
+
+    interrupt() has a trap: on resume LangGraph runs the node AGAIN from its first line. So it sits in its own
+    small node; inside CLASSIFY every reply would also pay for the old LLM calls again.
+    """
+    if why := refused(State.NEEDS_INPUT, State.CLASSIFY, s["trace"]):
+        return Command(update={"trace": [f"NEEDS_INPUT -> FAILED: refused: {why}"]}, goto=END)
+    text = interrupt(s["data"].get("ask_back", "Please give more details."))     # stops here the first time
+    return Command(update={"request": s["request"] + "\n" + text.strip(), "data": {},
+                           "trace": [f"NEEDS_INPUT -> CLASSIFY: user replied: {text.strip()}"]},
+                   goto=State.CLASSIFY.value)
+
+
 # Like our engine: 1 retry on any error. LangGraph's default does not retry, and its default RetryPolicy
 # skips RuntimeError, which our LLMError ("Ollama is down") is.
 RETRY = RetryPolicy(max_attempts=1 + RETRIES, retry_on=Exception, initial_interval=0.1)
@@ -69,6 +81,7 @@ def build_graph(handlers: dict[State, Handler], rules: bool = True, retry: Retry
         # 'destinations' draws the arrows. LangGraph checks that these steps exist, not that a goto follows them
         g.add_node(state.value, node(state, work, rules), retry_policy=retry,
                    destinations=tuple(sorted({target(t) for t in ALLOWED[state]})))
+    g.add_node(State.NEEDS_INPUT.value, wait_for_reply, destinations=(State.CLASSIFY.value, END))
     g.add_edge(START, State.CLASSIFY.value)
     return g.compile(checkpointer=checkpointer)      # None = keep the run in memory only
 
