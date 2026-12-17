@@ -43,6 +43,7 @@ print("Ollama server version:", ollama_up() or "NOT RUNNING")
 ## Cell C — clone, rebuild chunks + embeddings (data/ is not in git)
 
 ```python
+%cd /kaggle/working
 !rm -rf /kaggle/working/localmind && git clone -q https://github.com/ianMuchesia/localmind.git /kaggle/working/localmind
 %cd /kaggle/working/localmind/rag-engine
 !python -m rag.chunk_stats | head -4
