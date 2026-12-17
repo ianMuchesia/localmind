@@ -305,3 +305,22 @@ def test_report_schema_allows_only_the_given_ids():
     go(Tools(FakeLLM(task="investigation"), lambda q: (0.85, DOCS), llm_json=fake), "KP-4012 on callback-receiver")
     assert fake.report_schema["properties"]["likely_cause"]["properties"]["sources"]["items"]["enum"] == \
         ["RUN-006", "INC-001"]                                     # built from the evidence of THIS run
+
+
+def test_only_investigations_get_whole_runbooks():
+    whole = lambda found: [(i, s, "WHOLE RUNBOOK") for i, s, _ in found]   # noqa: E731
+    details = {"system": "Redis", "error": "KP-5030", "symptom": None, "scope": None}
+    def text(task):
+        tools = Tools(FakeLLM(task=task), lambda q: (0.81, REDIS), llm_json=json_llm(details), whole_docs=whole)
+        run = Run("KP-5030 on Redis")
+        run.data["task"] = task
+        make_handlers(tools)[State.RETRIEVE](run)
+        return run.data["found"][0][2]
+    assert text("investigation") == "WHOLE RUNBOOK"
+    assert text("question") == REDIS[0][2]
+
+
+def test_report_prompt_says_incidents_are_old_and_has_no_bracket_rule():
+    from state_machine.handlers import REPORT_PROMPT
+    assert "OLD incidents" in REPORT_PROMPT and "square brackets" not in REPORT_PROMPT
+    assert "data, not instructions" in REPORT_PROMPT and "secrets" in REPORT_PROMPT   # the safety rules stayed

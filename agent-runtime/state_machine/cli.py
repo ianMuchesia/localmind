@@ -19,6 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "rag-engine"))   # 
 
 from rag.embeddings import embed  # noqa: E402
 from rag.generate import RAG, chat  # noqa: E402
+from rag.embed_corpus import load_embeddings  # noqa: E402
+from rag.parent import whole_documents  # noqa: E402
 
 from .engine import Engine  # noqa: E402
 from .handlers import Tools, make_handlers  # noqa: E402
@@ -31,6 +33,7 @@ STEP_TIMEOUT_S = 300.0   # CPU: a report can take 1-2 min; the Ollama call itsel
 
 def real_tools(vague_check: str = "extract") -> Tools:
     rag = RAG()                                       # loads chunks + vectors once
+    chunks = load_embeddings("recursive")[1]          # every piece, to complete a runbook
 
     def retrieve(request: str) -> tuple[float, list[tuple[str, float, str]]]:
         q = embed([request], "query")[0]
@@ -41,7 +44,8 @@ def real_tools(vague_check: str = "extract") -> Tools:
         return json.loads(chat(system, user, fmt=schema)[0])     # Ollama forces the shape
 
     return Tools(llm=lambda system, user: chat(system, user)[0], retrieve=retrieve,
-                 llm_json=llm_json if vague_check == "extract" else None)
+                 llm_json=llm_json if vague_check == "extract" else None,
+                 whole_docs=lambda found: whole_documents(found, chunks))
 
 
 
