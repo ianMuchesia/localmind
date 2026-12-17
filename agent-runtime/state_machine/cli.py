@@ -24,7 +24,7 @@ from rag.parent import whole_documents  # noqa: E402
 
 from .engine import Engine  # noqa: E402
 from .handlers import Tools, make_handlers  # noqa: E402
-from .states import Run  # noqa: E402
+from .states import MAX_VISITS, Run, State, TransitionError  # noqa: E402
 from .store import FileStore, Store  # noqa: E402
 
 RUNS = Path(__file__).resolve().parents[1] / "runs"   # one file per run (not in git: it holds user requests)
@@ -82,6 +82,10 @@ def print_run(run: Run, seconds: float) -> None:
         print("WARNING: this answer cites no valid source - do not trust it")
     if "ask_back" in run.data:
         print("\nAGENT ASKS: " + run.data["ask_back"])
+        if run.visits(State.CLASSIFY) < MAX_VISITS:
+            print(f'To answer:  --resume {run.run_id} --reply "your details"')
+        else:
+            print("This run was asked too many times. Please start a new one with all the details.")
     if "answer" in run.data:
         print("\n" + run.data["answer"])
     if "hint" in run.data:
@@ -94,10 +98,13 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="agent")
     p.add_argument("requests", nargs="*", help="one or more requests, each in quotes")
     p.add_argument("--resume", metavar="RUN_ID", help="continue a saved run after a crash")
+    p.add_argument("--reply", metavar="TEXT", help="answer the agent's question (with --resume)")
     p.add_argument("--store", choices=["postgres", "file"], default="postgres", help="where runs are saved")
     args = p.parse_args(argv)
     if bool(args.requests) == bool(args.resume):
         p.error("give a request, or --resume RUN_ID")
+    if args.reply is not None and not args.resume:
+        p.error("--reply needs --resume RUN_ID")
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")   # shows retries
     import psycopg
     try:
@@ -109,8 +116,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.resume:
         t = time.perf_counter()
         try:
-            run = engine.resume(args.resume)
-        except (KeyError, ValueError) as exc:
+            run = engine.resume(args.resume) if args.reply is None else engine.reply(args.resume, args.reply)
+        except (KeyError, ValueError, TransitionError) as exc:
             print(f"cannot continue: {exc}", file=sys.stderr)
             return 1
         print_run(run, time.perf_counter() - t)

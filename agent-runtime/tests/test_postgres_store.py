@@ -70,3 +70,8 @@ def test_the_engine_shows_the_winners_report(store):
 def test_unknown_run(store):
     with pytest.raises(KeyError):
         store.load("000000000000")
+
+
+def test_reply_is_saved_in_postgres_too(store):
+    from test_reply import check_reply
+    check_reply(store)

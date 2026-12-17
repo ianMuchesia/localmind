@@ -105,7 +105,7 @@ def test_vague_request_asks_back_and_stops():
     calls_to_rag = []
     run = go(Tools(llm, lambda q: calls_to_rag.append(q) or (0.81, REDIS)), "Investigate failing payments")
     assert states(run) == ["CLASSIFY", "NEEDS_INPUT"]
-    assert run.finished
+    assert run.waiting and not run.finished                   # stopped, but a reply can continue it
     assert "which system" in run.data["ask_back"]
     assert "answer" not in run.data
     assert len(llm.calls) == 1 and calls_to_rag == []   # no RAG, no answer call: nothing guessed

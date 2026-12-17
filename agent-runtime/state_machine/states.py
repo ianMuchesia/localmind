@@ -34,7 +34,7 @@ ALLOWED: dict[State, set[State]] = {
     State.SEARCH: {State.VERIFY},
     State.VERIFY: {State.RETRIEVE, State.SEARCH, State.SYNTHESIZE},   # going back = "not enough evidence"
     State.SYNTHESIZE: {State.DONE},
-    State.NEEDS_INPUT: set(),
+    State.NEEDS_INPUT: {State.CLASSIFY},                               # only when the user replies (Engine.reply)
     State.DONE: set(),
     State.FAILED: set(),
 }
@@ -70,7 +70,12 @@ class Run:
     
     @property
     def finished(self) -> bool:
-        return self.state in (State.DONE, State.FAILED, State.NEEDS_INPUT)
+        return self.state in (State.DONE, State.FAILED)
+
+    @property
+    def waiting(self) -> bool:
+        """The agent asked the user something. Nothing runs until Engine.reply()."""
+        return self.state == State.NEEDS_INPUT
 
     def visits(self, state: State) -> int:
         """How many times the run has entered this state."""

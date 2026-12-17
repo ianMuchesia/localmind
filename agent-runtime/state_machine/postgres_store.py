@@ -52,7 +52,7 @@ class PostgresStore:
                 conn.execute(
                     """INSERT INTO agent_runs (run_id, request, state, data) VALUES (%s, %s, %s, %s)
                        ON CONFLICT (run_id) DO UPDATE
-                       SET state = EXCLUDED.state, data = EXCLUDED.data, updated_at = now()""",
+                       SET request = EXCLUDED.request, state = EXCLUDED.state, data = EXCLUDED.data, updated_at = now()""",
                     (run.run_id, run.request, run.state.value, Jsonb(run.data)))
                 conn.execute(
                     "INSERT INTO agent_steps VALUES (%s, %s, %s, %s, %s, %s)",

@@ -61,6 +61,24 @@ class Engine:
         log.info("run %s continues at %s", run.run_id, run.state.value)
         return self._loop(run)                                # already finished -> the loop does nothing
 
+    def reply(self, run_id: str, text: str) -> Run:
+        """The user answers the agent's question: add it to the request and classify again.
+        MAX_VISITS lets CLASSIFY run 3 times, so a run accepts at most 2 replies (then TransitionError)."""
+        if self.store is None:
+            raise ValueError("no store: nothing was saved")
+        run = self.store.load(run_id)
+        if not run.waiting:
+            raise ValueError(f"run {run_id} is at {run.state.value}, it is not waiting for a reply")
+        if not text.strip():
+            raise ValueError("the reply is empty")
+        run.request += "\n" + text.strip()
+        run.data = {}                                         # the old notes ("vague", the question) are out of date
+        try:
+            self._move(run, State.CLASSIFY, f"user replied: {text.strip()}")
+        except AlreadySaved:                                  # the reply was sent twice
+            return self.store.load(run_id)
+        return self._loop(run)
+
     def _loop(self, run: Run) -> Run:
         try:
             return self._work(run)
@@ -69,7 +87,7 @@ class Engine:
             return self.store.load(run.run_id)
 
     def _work(self, run: Run) -> Run:
-        while not run.finished:
+        while not (run.finished or run.waiting):
             state = run.state
             handler = self.handlers.get(state)
             if handler is None:
