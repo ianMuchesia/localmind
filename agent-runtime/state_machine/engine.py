@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as StepTimeout
 
 from .states import Run, State, TransitionError
-from .store import Store
+from .store import AlreadySaved, Store
 
 log = logging.getLogger(__name__)
 
@@ -62,6 +62,13 @@ class Engine:
         return self._loop(run)                                # already finished -> the loop does nothing
 
     def _loop(self, run: Run) -> Run:
+        try:
+            return self._work(run)
+        except AlreadySaved as exc:                           # the other one won: show ITS result, not ours
+            log.warning("%s; loading the saved run", exc)
+            return self.store.load(run.run_id)
+
+    def _work(self, run: Run) -> Run:
         while not run.finished:
             state = run.state
             handler = self.handlers.get(state)

@@ -25,7 +25,7 @@ from rag.parent import whole_documents  # noqa: E402
 from .engine import Engine  # noqa: E402
 from .handlers import Tools, make_handlers  # noqa: E402
 from .states import Run  # noqa: E402
-from .store import FileStore  # noqa: E402
+from .store import FileStore, Store  # noqa: E402
 
 RUNS = Path(__file__).resolve().parents[1] / "runs"   # one file per run (not in git: it holds user requests)
 STEP_TIMEOUT_S = 300.0   # CPU: a report can take 1-2 min; the Ollama call itself gives up at 300 s
@@ -51,12 +51,25 @@ def real_tools(vague_check: str = "extract") -> Tools:
 
 
 
-class LiveStore(FileStore):
-    """The file store, but it also prints each save, so you can watch the run."""
+class LiveStore:
+    """Any store, but it also prints each save, so you can watch the run."""
+
+    def __init__(self, store: Store) -> None:
+        self.store = store
+        self.load = store.load
 
     def save(self, run: Run) -> None:
-        super().save(run)
-        print(f"  saved runs/{run.run_id}.json   next: {run.state.value}", flush=True)
+        self.store.save(run)
+        print(f"  saved run {run.run_id}   next: {run.state.value}", flush=True)
+
+
+def open_store(kind: str) -> Store:
+    if kind == "file":
+        return FileStore(RUNS)
+    from rag.pg_store import DSN
+
+    from .postgres_store import PostgresStore
+    return PostgresStore(DSN)
 
 
 def print_run(run: Run, seconds: float) -> None:
@@ -81,16 +94,23 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="agent")
     p.add_argument("requests", nargs="*", help="one or more requests, each in quotes")
     p.add_argument("--resume", metavar="RUN_ID", help="continue a saved run after a crash")
+    p.add_argument("--store", choices=["postgres", "file"], default="postgres", help="where runs are saved")
     args = p.parse_args(argv)
     if bool(args.requests) == bool(args.resume):
         p.error("give a request, or --resume RUN_ID")
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")   # shows retries
-    engine = Engine(make_handlers(real_tools()), timeout_s=STEP_TIMEOUT_S, store=LiveStore(RUNS))
+    import psycopg
+    try:
+        store = open_store(args.store)
+    except psycopg.OperationalError:
+        print("cannot reach Postgres. Start it: docker start localmind-pg   (or use --store file)", file=sys.stderr)
+        return 1
+    engine = Engine(make_handlers(real_tools()), timeout_s=STEP_TIMEOUT_S, store=LiveStore(store))
     if args.resume:
         t = time.perf_counter()
         try:
             run = engine.resume(args.resume)
-        except (FileNotFoundError, ValueError) as exc:
+        except (KeyError, ValueError) as exc:
             print(f"cannot continue: {exc}", file=sys.stderr)
             return 1
         print_run(run, time.perf_counter() - t)

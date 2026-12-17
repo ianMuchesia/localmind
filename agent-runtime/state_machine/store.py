@@ -16,9 +16,13 @@ from typing import Protocol
 from .states import Run, State, Step
 
 
+class AlreadySaved(RuntimeError):
+    """Someone else saved this step of this run first (for example a double click)."""
+
+
 class Store(Protocol):
     def save(self, run: Run) -> None: ...
-    def load(self, run_id: str) -> Run: ...
+    def load(self, run_id: str) -> Run: ...   # KeyError = no such run
 
 
 def to_dict(run: Run) -> dict:
@@ -51,4 +55,7 @@ class FileStore:
         os.replace(new, path)
 
     def load(self, run_id: str) -> Run:
-        return from_dict(json.loads(self.path(run_id).read_text(encoding="utf-8")))
+        path = self.path(run_id)
+        if not path.exists():
+            raise KeyError(f"no run {run_id}")
+        return from_dict(json.loads(path.read_text(encoding="utf-8")))
