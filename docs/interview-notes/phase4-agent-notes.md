@@ -114,7 +114,7 @@ The problem: "payments are failing" says too little. The agent should ask, not g
 
 > The sentence to remember: **qwen copies, code decides.**
 
-One vague request still went through as a question. Before "fixing" it, we traced it: the agent safely said "I don't know". So we did not rebuild the classifier. Code now adds a hint to every "I don't know": tell me which system, what error, since when.
+Some vague requests still went through as questions ("cashout not working"). Claude said the LLM would guess an answer there. I asked to trace them first. Two traces both ended in "I don't know", so Claude was wrong and we did not rebuild the classifier. Code now adds a hint to every "I don't know": tell me which system, what error, since when.
 
 ### Part B: getting honest reports (16 and 17 Dec)
 
@@ -124,6 +124,39 @@ One vague request still went through as a question. Before "fixing" it, we trace
 | 2 | 15/15, but reading showed a wrong command, old facts, leaked prompt text | Whole runbooks + one clean prompt | Those fixed; old facts 7 reports, then 4 |
 | 3 | One new report invented a command | Code checks every command against the sources | Later caught 3 more, on a new request |
 | 4 | We could go on tuning the same 15 | **We stopped** | Limits written down, moved on |
+
+### Part C: my pushbacks, and what each one changed
+
+An AI assistant (Claude) wrote most of the code. My part was to question it, choose, run the tests and say no.
+
+| I said | What was going on | What changed |
+|---|---|---|
+| "Read my postmortem from the competition" | I had already suffered with a small model | Its lessons became our rules: build the exam, let code do the checks, give the small model less to do |
+| "It is like a leakage, it will fumble in text we have not seen" | The check had just scored 31/31 | New requests from outside. Real score: 14/30 |
+| "Hardcoding words is a dubious choice and it won't work" | The check was a list of our system names | The list was dropped. qwen copies, code decides |
+| "qwen can't classify because it does not know our system" | Try 1 and 2 asked it to judge | It now only copies words that are in the request |
+| "Stricter will be good" | A system name alone counted as clear enough | Now we need an error, or a symptom with a system or a scope |
+| "We were getting questions right... we have started breaking it" | Claude's plan removed the first question | I said it before the test; the test agreed (22/30, questions broke). Undone |
+| "Let us trace one vague that went to question" | Claude wanted another fix | The trace showed there was no danger |
+| "How will you force qwen to name the sources, so code can check they exist?" | Reports had no valid sources | Sources are required in the JSON, and only the ids we sent are allowed |
+| "You are doing it without showing me" | Prompts were changed without me seeing them | Every prompt and example is shown before a change |
+| "We already ran it on Kaggle, why run again?" | The prompts had not been saved | Full traces are saved in every run |
+| "We are doing too much for a 15" | We were polishing a seen exam | Stopped, limits written down |
+| "Files are an antipattern in production" | The first plan saved runs in files | Files only to see the crash, then Postgres |
+
+**Not every idea survived.** I suggested a tree: first question or investigation, then look for vague inside "question". We traced the vague ones first and saw it wasn't needed.
+
+### Where the test data came from
+
+| Exam | Who wrote it | Why | Problem |
+|---|---|---|---|
+| 31 requests | Claude, who also wrote the code | Quick start | Leakage: 31/31 meant little |
+| 30 requests | ChatGPT, from a prompt, with invented system names | Text our code had never seen | Invented names, so only good for testing CLASSIFY. One pair of labels contradicts itself |
+| 50 requests | A separate AI agent that read **only** the documents, not our code, prompts or other exams | A full end-to-end test | Used while fixing, so now it is "seen" too |
+
+**Leakage in one line:** if the person who writes the test knows the answer key, the score lies. Every exam gets used up: once we fix things with it, it is no longer new.
+
+The documents are all synthetic. The ChatGPT requests are test data only; the agent itself uses only local models.
 
 ### Where we lost time
 
@@ -138,7 +171,7 @@ One vague request still went through as a question. Before "fixing" it, we trace
 ### If I did it again
 
 1. **Build the exam before the prompts.** We built the agent first and the exam a week later.
-2. **Save full traces from day one.**
+2. **Save full traces from day one**, and trace before fixing.
 3. **Use new test requests** from someone who hasn't seen the code.
 4. **Change one thing at a time.** We broke this once (whole runbooks + new prompt together) to save a Kaggle run, so we can't say how much each one helped.
 5. **Decide "good enough" before starting.**
