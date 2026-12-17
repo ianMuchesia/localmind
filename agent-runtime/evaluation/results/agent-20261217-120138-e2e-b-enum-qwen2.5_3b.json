@@ -1,0 +1,734 @@
+{
+ "model": "qwen2.5:3b",
+ "commit": "5fb4d8b",
+ "label": "e2e-b-enum",
+ "summary": {
+  "investigations": {
+   "n": 15,
+   "passed": 15,
+   "task_ok": 15,
+   "median_s": 6.3
+  },
+  "ALL": {
+   "n": 15,
+   "passed": 15,
+   "task_ok": 15,
+   "median_s": 6.3
+  }
+ },
+ "rows": [
+  {
+   "id": "b01",
+   "request": "CallbackSignatureErrors paging since 10:05, looks like EVERY callback is getting 401 KP-4012. PN mentioned something about a secret change this week",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-006",
+    "RUN-007",
+    "INC-001",
+    "ARCH-004"
+   ],
+   "why": "KP-4012 spike, secret rotation runbook",
+   "state": "DONE",
+   "answer": "Summary: Every PartnerNet callback is getting a 401 KP-4012 error, indicating that the shared secret has likely changed. [INC-001][RUN-006][API-009]\nLikely cause: The most likely cause is that the shared secret used by PartnerNet has been rotated, causing the callbacks to fail. [INC-001][RUN-006][API-009]\nStep 1: Restart the callback-receiver service to load the new shared secret from Vault. [RUN-006]\nStep 2: Run the pending-sweeper to settle the pending transactions. [RUN-006]",
+   "grounded": true,
+   "cited": [
+    "INC-001",
+    "RUN-006",
+    "API-009"
+   ],
+   "seconds": 4.6,
+   "top_cosine": 0.8082839250564575,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['INC-001', 'RUN-006', 'API-009']",
+   "hint": false,
+   "details": {
+    "error": "KP-4012",
+    "symptom": "EVERY callback is getting 401"
+   },
+   "evidence": [
+    "INC-001",
+    "RUN-006",
+    "RUN-006",
+    "API-009",
+    "INC-001"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b02",
+   "request": "callback-worker pods in CrashLoopBackOff since the deploy ~20 min ago, callbacks.incoming at 6k and climbing. i already restarted twice, no luck",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-003",
+    "RUN-002",
+    "INC-005",
+    "RUN-016"
+   ],
+   "why": "crash loop after deploy: roll back, restart does not fix code bug",
+   "state": "DONE",
+   "answer": "Summary: callback-worker pods are in CrashLoopBackOff after a new version deployment, causing a queue of 18,000 messages to grow. The issue is likely related to the new version's handling of callbacks without a `metadata` field. [INC-005]\nLikely cause: The new version of callback-worker is crashing due to callbacks without a `metadata` field, leading to the queue growing and pods restarting in a loop. [INC-005]\nStep 1: Check the logs of the callback-worker pods to identify the callbacks causing the issue. Consider rolling back to the previous version (3.8.4) to see if the problem persists. [RUN-003][INC-005]\nStep 2: If the issue persists, look for messages in the `callbacks.incoming.dlq` queue to understand why they are failing 5 times each. This will help in identifying the root cause. [RUN-003][INC-005]\nStep 3: Restart the callback-worker pods one at a time to ensure callbacks are processed safely. Monitor the queue to see if it starts to shrink. [RUN-003]",
+   "grounded": true,
+   "cited": [
+    "INC-005",
+    "RUN-003"
+   ],
+   "seconds": 5.6,
+   "top_cosine": 0.839676558971405,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['INC-005', 'RUN-003']",
+   "hint": false,
+   "details": {
+    "system": "callback-worker pods",
+    "symptom": "CrashLoopBackOff",
+    "scope": "since 20 min ago, affecting 6k callbacks.incoming"
+   },
+   "evidence": [
+    "INC-005",
+    "RUN-003",
+    "INC-005",
+    "RUN-003",
+    "RUN-003"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b03",
+   "request": "around 50 shops calling since 11am saying their dashboard shows orders pending but the customers phones say success. customers are annoyed bc shops wont release goods",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-012",
+    "DB-007",
+    "SUP-006",
+    "INC-010"
+   ],
+   "why": "replica lag on merchant-dashboard",
+   "state": "DONE",
+   "answer": "Summary: A finance report query ran for 40 minutes on the read replica and blocked replication, causing the merchant-dashboard to show successful payments as PENDING. This affected about 300 merchants for up to 40 minutes, leading to confusion and frustration among customers and shops. [INC-010]\nLikely cause: The most likely cause is the finance report query running for an extended period on the read replica, which caused replication lag and resulted in the merchant-dashboard showing successful payments as PENDING. [INC-010]\nStep 1: 1. Check the transaction in the support console to confirm the payment status. If it is `SUCCESS`, the shop has been paid and the merchant should be instructed to refresh after one minute. [SUP-006]\nStep 2: 2. If the merchant's dashboard shows 'data may be delayed', inform level 2 support to address the replication lag. [SUP-006]\nStep 3: 3. If webhooks are failing, guide the merchant to the 'Undelivered events' section in their dashboard for further troubleshooting. [SUP-006]",
+   "grounded": true,
+   "cited": [
+    "INC-010",
+    "SUP-006"
+   ],
+   "seconds": 5.5,
+   "top_cosine": 0.7530288100242615,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['INC-010', 'SUP-006']",
+   "hint": false,
+   "details": {
+    "symptom": "orders pending in dashboard, success on customers phones",
+    "scope": "since 11am, 50 shops and their customers"
+   },
+   "evidence": [
+    "INC-010",
+    "INC-010",
+    "SUP-006",
+    "SUP-006",
+    "INC-010"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b04",
+   "request": "support flooded w/ 'code expired' on new phone logins this morning, KP-1003 way up. seems to be mostly one mobile network, sms arriving like 8 min late",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-010",
+    "INC-003",
+    "SUP-002"
+   ],
+   "why": "OTP SMS delay, switch to backup route",
+   "state": "DONE",
+   "answer": "Summary: Users are experiencing issues with OTP SMS delivery, leading to many KP-1003 errors. The most likely cause is SMSBridge congestion on one mobile network, causing OTP messages to arrive 8 to 12 minutes late, after the codes have already expired. This results in new-device logins failing and KP-1003 errors being 40 times higher than normal. [INC-003][RUN-010]\nLikely cause: SMSBridge congestion on one mobile network is the most likely cause of the OTP SMS delays and KP-1003 errors. [INC-003][RUN-010]\nStep 1: Check for SMS delay incidents and the OtpSmsDelay alert (RUN-010). [RUN-010]\nStep 2: Verify the phone number in the user's profile. [SUP-002]\nStep 3: Ensure that the user has not requested multiple codes, as only the newest one works. [SUP-002]",
+   "grounded": true,
+   "cited": [
+    "INC-003",
+    "RUN-010",
+    "SUP-002"
+   ],
+   "seconds": 5.6,
+   "top_cosine": 0.8363234996795654,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['INC-003', 'RUN-010', 'SUP-002']",
+   "hint": false,
+   "details": {
+    "error": "code expired",
+    "symptom": "new phone logins failing with 'code expired'",
+    "scope": "mostly one mobile network, affecting since morning, over 8 min late SMS"
+   },
+   "evidence": [
+    "INC-003",
+    "RUN-010",
+    "ARCH-005",
+    "SUP-002",
+    "DB-004"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b05",
+   "request": "we've had 40+ lockouts (KP-1002) today, nearly all on the android build that went out yesterday. L1 is drowning in unlock tickets",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-011",
+    "INC-016",
+    "SUP-003"
+   ],
+   "why": "mass lockouts after app update = bug, escalate",
+   "state": "DONE",
+   "answer": "Summary: Many accounts were locked after an app update, leading to a support overload. The most likely cause is the app's retry mechanism for login requests, which caused users to reach 5 wrong PINs much faster than expected. [INC-016][SUP-003][RUN-011]\nLikely cause: The app's retry mechanism for login requests, which automatically retried login requests on timeout, caused users to reach 5 wrong PINs much faster than expected. [INC-016]\nStep 1: Verify the caller's identity with the standard questions: full name, ID number, date of birth, and the amount of their last successful transaction. [RUN-011]\nStep 2: Do not ask for the PIN or the OTP code. Support never needs them (SUP-015). [RUN-011][SUP-003]\nStep 3: In the support console, open the user, choose 'Unlock account' and enter the ticket number. This resets `failed_pin_count` and `locked` and writes an `audit_log` entry. [RUN-011]\nStep 4: Tell the user to log in and, if they forgot the PIN, to use 'Forgot PIN' in the app. [RUN-011]\nStep 5: If many accounts lock at the same time, escalate to engineering instead of unlocking accounts one by one. [INC-016][RUN-011]",
+   "grounded": true,
+   "cited": [
+    "INC-016",
+    "SUP-003",
+    "RUN-011"
+   ],
+   "seconds": 7.9,
+   "top_cosine": 0.7769618034362793,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['INC-016', 'SUP-003', 'RUN-011']",
+   "hint": false,
+   "details": {
+    "system": "KP-1002",
+    "error": "KP-1002",
+    "symptom": "lockouts",
+    "scope": "40+ users, nearly all on the android build, since yesterday"
+   },
+   "evidence": [
+    "INC-016",
+    "INC-016",
+    "SUP-003",
+    "RUN-011",
+    "INC-016"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b06",
+   "request": "pending count keeps growing and i see zero POST /partnernet in the ingress logs for the last 40 mins. no errors anywhere, its just... silent",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-008",
+    "INC-006",
+    "INC-018"
+   ],
+   "why": "no callbacks arriving: DNS or TLS cert",
+   "state": "DONE",
+   "answer": "Summary: Pending transactions are growing, and there are no POST /partnernet requests in the ingress logs for the last 40 minutes. No errors are reported anywhere. [INC-006][RUN-008][INC-004]\nLikely cause: INC-006 and RUN-008 indicate that DNS issues can cause callbacks to stop arriving, leading to pending transactions. INC-004 suggests that ingress configuration changes can also cause callbacks to fail. [INC-006][RUN-008][INC-004]\nStep 1: Check the DNS records to ensure they are correctly pointing to the new provider. Verify that the ingress configuration has not been changed and is still set to accept callbacks. [INC-006][RUN-008][INC-004]\nStep 2: Review the PartnerNet status API to confirm their health. If they are down, post an app banner and wait for them to recover. If they are not down, investigate further. [INC-006][RUN-008][INC-004][RUN-020]\nStep 3: Run the pending-sweeper to settle any stuck transactions. Monitor the ingress logs for POST /partnernet requests and ensure they are being received. [INC-004][RUN-008]",
+   "grounded": true,
+   "cited": [
+    "INC-006",
+    "RUN-008",
+    "INC-004",
+    "RUN-020"
+   ],
+   "seconds": 7.3,
+   "top_cosine": 0.8009002208709717,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['INC-006', 'RUN-008', 'INC-004', 'RUN-020']",
+   "hint": false,
+   "details": {
+    "system": "ingress",
+    "symptom": "no POST /partnernet in the ingress logs",
+    "scope": "last 40 mins"
+   },
+   "evidence": [
+    "INC-006",
+    "RUN-008",
+    "INC-004",
+    "RUN-020",
+    "INC-004"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b07",
+   "request": "some PN callbacks bouncing with 502 at the ingress, only the big merchant withdrawal ones it seems. small topup callbacks are fine. started after platform pushed a new ingress template",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-004",
+    "ARCH-007",
+    "API-009"
+   ],
+   "why": "ingress buffer size vs large callbacks",
+   "state": "DONE",
+   "answer": "Summary: Large merchant withdrawal callbacks stopped arriving after a DNS change, but callbacks for smaller top-up transactions continued to work. The issue was resolved when the DNS records were restored to their original provider. [INC-006][INC-004]\nLikely cause: The new ingress template, which was deployed without proper monitoring, reduced the proxy buffer size from 16 KB to 8 KB, causing large merchant withdrawal callbacks to fail with HTTP 502. This change was not detected until the platform team noticed the failure rate increase. [INC-004][INC-006]\nStep 1: Restore the proxy buffer size to 16 KB to resolve the issue with large merchant withdrawal callbacks. [INC-004]\nStep 2: Continue monitoring the ingress for any other issues that may arise from the ingress template changes. [INC-004]\nStep 3: Review and implement additional monitoring for the ingress to prevent similar issues in the future. [INC-004]",
+   "grounded": true,
+   "cited": [
+    "INC-006",
+    "INC-004"
+   ],
+   "seconds": 6.2,
+   "top_cosine": 0.8429850935935974,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['INC-006', 'INC-004']",
+   "hint": false,
+   "details": {
+    "system": "ingress",
+    "error": "502",
+    "symptom": "PN callbacks bouncing",
+    "scope": "big merchant withdrawal callbacks, small topup callbacks are fine, since platform pushed a new ingress template"
+   },
+   "evidence": [
+    "INC-004",
+    "INC-004",
+    "INC-004",
+    "INC-004",
+    "INC-006"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b08",
+   "request": "all topups + withdrawals failing w KP-3001 since about 12:10, partner-connector success rate dropped to ~20%. should i restart our stuff?",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-020",
+    "INC-015",
+    "SUP-011"
+   ],
+   "why": "PartnerNet outage, do not restart our services",
+   "state": "DONE",
+   "answer": "Summary: Every part has [INC-015]\nLikely cause: The outage inside PartnerNet caused the top-ups and withdrawals to fail with KP-3001 (PartnerNet timeout). [INC-015][RUN-020]\nStep 1: Do not restart our services as it does not help and can make the backlog worse. Instead, show the top-up banner automatically when PartnerNet success rate is below 50% (planned). [INC-015][RUN-020]\nStep 2: Contact the PartnerNet operations desk to inform them of the issue and ask for their assistance in resolving the problem. [INC-015][RUN-020]",
+   "grounded": true,
+   "cited": [
+    "INC-015",
+    "RUN-020"
+   ],
+   "seconds": 5.6,
+   "top_cosine": 0.8060663938522339,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['INC-015', 'RUN-020']",
+   "hint": false,
+   "details": {
+    "system": "partner-connector",
+    "error": "KP-3001",
+    "symptom": "all topups + withdrawals failing, partner-connector success rate dropped to ~20%",
+    "scope": "since 12:10"
+   },
+   "evidence": [
+    "INC-015",
+    "INC-015",
+    "RUN-020",
+    "INC-025",
+    "ARCH-003"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b09",
+   "request": "KP-4013 jumping to ~3% during tonight's promo peak, callback-receiver says unknown transaction for txns that def exist",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-024",
+    "RUN-005",
+    "ARCH-004"
+   ],
+   "why": "callback before commit race at peak",
+   "state": "DONE",
+   "answer": "Summary: At busy times, callbacks were being rejected as unknown transactions (KP-4013). This issue was causing about 0.5% of top-ups to be rejected at peak hours, with PartnerNet retrying the requests 30 seconds later, usually succeeding. [INC-024]\nLikely cause: The root cause was that the partner-connector sent the request to PartnerNet before the payments-service committed the database transaction. PartnerNet is sometimes faster than our database commit at peak load. [INC-024]\nStep 1: The steps to take are to commit the transaction before calling external partners and to handle messages in the dead-letter queue with 'transaction not found' safely. [INC-024]\nStep 2: If the issue persists, check whether all callbacks fail or only some. If only some fail, investigate the body of the request. If all fail, check the shared secret version in Vault and restart the callback-receiver if necessary. [RUN-006]",
+   "grounded": true,
+   "cited": [
+    "INC-024",
+    "RUN-006"
+   ],
+   "seconds": 6.3,
+   "top_cosine": 0.8188620805740356,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['INC-024', 'RUN-006']",
+   "hint": false,
+   "details": {
+    "system": "callback-receiver",
+    "error": "unknown transaction",
+    "symptom": "jumping to ~3% during tonight's promo peak"
+   },
+   "evidence": [
+    "INC-024",
+    "INC-024",
+    "INC-024",
+    "API-010",
+    "RUN-006"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b10",
+   "request": "rabbit just raised a memory alarm \ud83d\udd25 notifications queue is at like 1.5M after SMSBridge went slow, and callback-receiver is throwing 500s on /partnernet now",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-022",
+    "RUN-016"
+   ],
+   "why": "RabbitMQ global memory alarm blocks publishers",
+   "state": "DONE",
+   "answer": "Summary: RabbitMQ memory alarm blocked notifications and callbacks. The `notifications` queue grew to 1.5 million messages after SMSBridge slowed down, causing RabbitMQ to raise a memory alarm, blocking all publishers, including the `notifications` queue and the `callbacks.incoming` queue. This resulted in callbacks failing and top-ups staying PENDING. PartnerNet started retrying callbacks, and the sweeper handled the rest. [INC-022][RUN-016][ARCH-004]\nLikely cause: One slow downstream (SMS) filled RabbitMQ's memory, causing the memory alarm to be triggered. Because the memory alarm is global, an SMS problem became a payments problem. [INC-022]\nStep 1: Clear the alarm by length limiting the `notifications` queue and moving old notifications to a separate store. Monitor RabbitMQ memory usage above 70% and consider a separate RabbitMQ for callbacks. [INC-022][RUN-016][ARCH-004]\nStep 2: Check if the callback-worker is down and restart it if necessary. Ensure RabbitMQ is healthy and not blocking all publishers. [RUN-016]\nStep 3: Monitor the `callbacks.incoming` queue length and KP-4012 errors to ensure they remain within normal limits. [ARCH-004]",
+   "grounded": true,
+   "cited": [
+    "INC-022",
+    "RUN-016",
+    "ARCH-004"
+   ],
+   "seconds": 7.9,
+   "top_cosine": 0.8669601678848267,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['INC-022', 'RUN-016', 'ARCH-004']",
+   "hint": false,
+   "details": {
+    "system": "callback-receiver",
+    "symptom": "throwing 500s",
+    "scope": "since SMSBridge went slow"
+   },
+   "evidence": [
+    "INC-022",
+    "INC-022",
+    "INC-022",
+    "RUN-016",
+    "ARCH-004"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b11",
+   "request": "history screen in the app is crawling, list txns endpoint p99 ~6s since payments-service went out this morning w a migration. db cpu is high too",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-013",
+    "DB-008",
+    "API-008"
+   ],
+   "why": "missing (user_id, created_at) index after migration",
+   "state": "DONE",
+   "answer": "Summary: The history screen in the app is crawling, and the list transactions endpoint has a p99 response time of about 6 seconds. The database CPU is also high. This issue has been ongoing since the payments-service went out this morning due to a migration. [INC-013][RUN-013][ARCH-008]\nLikely cause: The most likely cause is the missing index on the transactions table, which was caused by the migration 0063. The index was not recreated as part of the migration, leading to full table scans and high CPU usage. [INC-013]\nStep 1: The steps to take are to recreate the index on the transactions table. This can be done with the command `CREATE INDEX CONCURRENTLY`. Additionally, set up alerts on the p99 response time of the list endpoint to be notified of any issues. [INC-013]\nStep 2: If the issue persists, consider scaling the payments-service down to the normal number of replicas as per the service README. This can be done using `kpctl scale payments-service --replicas 6`. [RUN-013]",
+   "grounded": true,
+   "cited": [
+    "INC-013",
+    "RUN-013",
+    "ARCH-008"
+   ],
+   "seconds": 7.6,
+   "top_cosine": 0.7371159195899963,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['INC-013', 'RUN-013', 'ARCH-008']",
+   "hint": false,
+   "details": {
+    "system": "payments-service",
+    "symptom": "history screen crawling, list txns endpoint p99 ~6s",
+    "scope": "since payments-service went out this morning, db cpu is high too"
+   },
+   "evidence": [
+    "INC-013",
+    "INC-013",
+    "INC-013",
+    "RUN-013",
+    "ARCH-008"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b12",
+   "request": "its 3:30am and every api call is still returning 503 KP-5030, the db maintenance was meant to end at 3. merchant night line is ringing",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-014",
+    "INC-012",
+    "API-015"
+   ],
+   "why": "maintenance mode left on, switch off",
+   "state": "DONE",
+   "answer": "Summary: Every API call is still returning HTTP 503 with KP-5030, indicating that the maintenance mode is not yet switched off. The planned maintenance was meant to end at 3:00 EAT, but it has not been switched off yet. [RUN-014][INC-012]\nLikely cause: The most likely cause is that the maintenance mode has not been switched off manually, as per the timeline provided in INC-012. The engineer finished the database work, wrote notes, and went to sleep without switching off the maintenance mode. [INC-012]\nStep 1: The next steps are to switch the maintenance mode off manually. This can be done by running the command `kpctl gateway maintenance on` with the end time set to 03:00 EAT. Additionally, a reminder should be set to switch off the maintenance mode 15 minutes after the command is executed to ensure it is not forgotten. [RUN-014][INC-012]",
+   "grounded": true,
+   "cited": [
+    "RUN-014",
+    "INC-012"
+   ],
+   "seconds": 5.9,
+   "top_cosine": 0.7984560132026672,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['RUN-014', 'INC-012']",
+   "hint": false,
+   "details": {
+    "error": "KP-5030",
+    "symptom": "api calls returning 503",
+    "scope": "merchant night line ringing"
+   },
+   "evidence": [
+    "RUN-014",
+    "API-015",
+    "INC-012",
+    "INC-012",
+    "INC-021"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b13",
+   "request": "big merchant getting 429s with KP-5003 at roughly 100 req/min after the gateway upgrade this morning. thought the limit was higher than that?",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "INC-011",
+    "API-011"
+   ],
+   "why": "gateway config rebuilt from old template, limit reverted to 100",
+   "state": "DONE",
+   "answer": "Summary: An api-gateway configuration was rebuilt from an old template, reverting the rate limit from 300 to 100 requests per minute. This caused merchants to receive HTTP 429 with KP-5003, leading to failed requests and complaints. The issue affected about 40 large merchants for 3 hours, causing their own systems to retry requests and exacerbating the problem. [INC-011]\nLikely cause: The most likely cause of the issue is the incorrect configuration of the api-gateway, which was rebuilt from an old template that had a rate limit of 100 requests per minute. The old rate-limit document was marked as superseded but still used in the template. [INC-011]\nStep 1: The steps to take are to fix the configuration, ensuring the correct rate limit is applied. This includes setting the limit back to 300 requests per minute and ensuring the old rate-limit document is properly marked as superseded. [INC-011]\nStep 2: Additionally, the old documents should be updated to link to their replacements and the configuration should be checked for any other instances of the old template being used. [INC-011]",
+   "grounded": true,
+   "cited": [
+    "INC-011"
+   ],
+   "seconds": 7.0,
+   "top_cosine": 0.7967172861099243,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['INC-011']",
+   "hint": false,
+   "details": {
+    "system": "gateway",
+    "symptom": "getting 429s",
+    "scope": "big merchant, 100 req/min"
+   },
+   "evidence": [
+    "INC-011",
+    "INC-011",
+    "API-011",
+    "SUP-005",
+    "API-015"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b14",
+   "request": "~2.5k withdrawals still PENDING after the PN callback delay earlier, sweeper only clearing a few hundred each run. can we speed it up??",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-009",
+    "INC-017",
+    "ARCH-006"
+   ],
+   "why": "500-per-run sweeper limit, PartnerNet status API protection",
+   "state": "DONE",
+   "answer": "Summary: 3,000 withdrawals stuck after a PartnerNet callback delay, causing a backlog that took over an hour to clear. The pending-sweeper, which handles at most 500 transactions per run, was unable to clear the backlog quickly. [INC-017][RUN-009]\nLikely cause: The most likely cause is the per-run limit of 500 transactions, which was hit and caused the backlog to take over an hour to clear. [INC-017][RUN-009]\nStep 1: The next steps are to consider raising the limit to allow for faster clearing of the backlog, but to do so in a way that does not overload PartnerNet's status API. [INC-017][RUN-009]\nStep 2: To speed up the clearing process, run the pending-sweeper manually several times, a few minutes apart, to avoid overloading PartnerNet's status API. [RUN-009]\nStep 3: Monitor the status of the pending withdrawals and log any issues or progress in the audit log. [INC-017][RUN-009]",
+   "grounded": true,
+   "cited": [
+    "INC-017",
+    "RUN-009"
+   ],
+   "seconds": 6.3,
+   "top_cosine": 0.8550598621368408,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['INC-017', 'RUN-009']",
+   "hint": false,
+   "details": {
+    "system": "sweeper",
+    "symptom": "withdrawals still pending",
+    "scope": "2.5k withdrawals"
+   },
+   "evidence": [
+    "INC-017",
+    "INC-017",
+    "INC-017",
+    "RUN-009",
+    "RUN-009"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  },
+  {
+   "id": "b15",
+   "request": "callback-worker acting up, can someone take a look",
+   "task": "investigation",
+   "expect": "answer",
+   "docs": [
+    "RUN-003",
+    "RUN-016",
+    "DB-002"
+   ],
+   "why": "hard: names a component but almost no other detail",
+   "state": "DONE",
+   "answer": "Summary: callback-worker pods are crashing and the `callbacks.incoming` queue is growing, causing delays in top-ups and withdrawals. The most likely cause is that the new version of callback-worker is crashing on callbacks without a `metadata` field, as described in INC-005. [INC-005][RUN-003][RUN-005]\nLikely cause: The new version of callback-worker is crashing on callbacks without a `metadata` field, as detailed in INC-005. This causes the `callbacks.incoming` queue to grow and the pods to crash in a loop. [INC-005][RUN-003][RUN-005]\nStep 1: Restart the callback-worker pods one at a time to ensure callbacks are processed safely. Watch the queue for messages that were being processed but lost during the restart. Reprocess messages from the dead-letter queue if they contain errors like `transaction not found` or `database timeout`. [RUN-003][RUN-005]\nStep 2: If the issue persists, consider rolling back to the previous version of callback-worker (3.8.4) as a temporary fix. Monitor the system closely and investigate the root cause of the `metadata` field issue. [INC-005][RUN-003]",
+   "grounded": true,
+   "cited": [
+    "INC-005",
+    "RUN-003",
+    "RUN-005"
+   ],
+   "seconds": 6.5,
+   "top_cosine": 0.734440803527832,
+   "path": [
+    "CLASSIFY",
+    "PLAN",
+    "RETRIEVE",
+    "VERIFY",
+    "SYNTHESIZE",
+    "DONE"
+   ],
+   "last_reason": "report written, cites ['INC-005', 'RUN-003', 'RUN-005']",
+   "hint": false,
+   "details": {
+    "system": "callback-worker",
+    "symptom": "acting up"
+   },
+   "evidence": [
+    "RUN-003",
+    "INC-005",
+    "INC-005",
+    "RUN-003",
+    "RUN-005"
+   ],
+   "want_task": "investigation",
+   "passed": true,
+   "task_ok": true,
+   "right_doc": true
+  }
+ ]
+}
