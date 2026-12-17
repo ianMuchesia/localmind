@@ -60,7 +60,8 @@
 - **Later (user's decision):** `user_id` on runs + owner check (IDOR) when there is a login; a connection pool (now one connection per save); deleting old runs.
 - User crashed a run by hand and resumed it from Postgres; the command check caught 3 commands not in the sources on a request outside the 15.
 - **4.5c human in the loop (76 agent tests pass):** `NEEDS_INPUT -> CLASSIFY` via `Engine.reply(run_id, text)`, CLI `--resume ID --reply "..."`. The reply is added under the first message, at most 2 replies (MAX_VISITS). Checked with real qwen: "payments are failing" -> asked -> "KP-4012 on callback-receiver since 10:05" -> same run DONE. **Phase 4.5 is complete.** Later: close runs that waited too long.
-- **Next step:** Phase 4 interview notes, then the LangGraph version of the same agent + comparison.
+- Phase 4 notes written: [phase4-agent-notes.md](docs/interview-notes/phase4-agent-notes.md).
+- **Next step:** the LangGraph version of the same agent + comparison.
 - **Old plan line:** pgvector — separate container `localmind-pg` (pgvector/pgvector:pg17, port 5433, volume localmind-pgdata) + `psycopg[binary]==3.3.9`; table chunks(vector(768)) + status filter + compare with brute force + hnsw index. Then FAISS (short: Flat vs IVF nprobe), then Chroma run, then 3.6 gold set.
 - **Pace (user, Thu 3 Dec):** move faster — goal is to know, run and explain each piece; system design revision later.
 - **Learned today (interview):** batching / throughput vs latency / continuous batching; scale techniques (paged KV, prefix caching, prefill/decode disaggregation, speculative decoding, TP/PP/EP, FP8, routing — public techniques only, not company internals); speculative decoding (draft + verify in one pass); prefill = compute-bound, decode = memory-bound (user mixed them up once — re-check); KV cache saves recompute, NOT weight reads; Q not cached.
