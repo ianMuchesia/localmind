@@ -180,4 +180,24 @@ The documents are all synthetic. The ChatGPT requests are test data only; the ag
 
 > "My first vague check scored 31 out of 31. I didn't trust it, because the exam and the word list came from the same place. On new requests it got 14 out of 30. So I changed the idea: the model only copies details, and code decides. That got 24 out of 30. I learned to be careful with a perfect score."
 
+## 9. My engine vs LangGraph
+
+Full results: [Experiment 007](../experiments/007-own-engine-vs-langgraph.md).
+
+**In one breath:**
+
+> "I built the agent twice, with the same steps: once on my own engine, once on LangGraph. LangGraph gave me saving, resume and waiting for free. But its defaults are loose: it followed a forbidden move, and let a loop run ten thousand steps. So the rules stay my job in both."
+
+**Why not just use LangGraph from the start?**
+I wanted to know what it does for me. Now I can name it: the loop, the checkpointer, `interrupt()`. And I know what it doesn't do: allowed moves, low limits, retries for my errors.
+
+**When would you choose LangGraph?**
+Steps that run at the same time, many agents, streaming to a chat interface, or going back to an old state. For a small fixed flow, a small engine is easier to understand and check.
+
+**What surprised you?**
+(1) A jump to a step that doesn't exist ends the run with no error. (2) After `interrupt()`, the step runs again from its first line, so an LLM call before it is paid twice. (3) If a run is continued twice, the last one wins silently.
+
+**Was one faster?**
+In memory mine was faster (about 3 ms against 6 ms). With Postgres mine was slower (about 400 ms against 100 ms), because I open a new connection for every save. Neither matters next to 20 to 100 seconds of LLM time on my laptop.
+
 Code: `agent-runtime/state_machine/` (states, engine, handlers, store, postgres_store). Reviews: `agent-runtime/evaluation/results/review-*.md`.

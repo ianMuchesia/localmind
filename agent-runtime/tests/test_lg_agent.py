@@ -71,3 +71,28 @@ def test_a_failed_step_is_retried_once_like_ours():
     with pytest.raises(RuntimeError):
         tries.clear()
         build_graph(steps(CLASSIFY=flaky), retry=None).invoke(first_state("x"))
+
+
+def test_a_step_that_names_an_unknown_step():
+    """LangGraph alone: does it complain when a node points to a step that does not exist?"""
+    from langgraph.graph import END, START, StateGraph
+    from langgraph.types import Command
+    from lg_agent.graph import AgentState
+    g = StateGraph(AgentState)
+    g.add_node("CLASSIFY", lambda s: Command(update={"trace": ["to FLY"]}, goto="FLY"))
+    g.add_edge(START, "CLASSIFY")
+    out = g.compile().invoke(first_state("x"))
+    assert out["trace"][-1] == "to FLY"      # no error: the run just ends, as if it was finished
+
+
+def test_a_forbidden_tool_fails_in_both():
+    """SEARCH without permission: our handler refuses, so both engines stop with an error."""
+    from lg_agent.graph import build_graph
+    from state_machine.states import State
+    def search(run):
+        raise PermissionError("SEARCH is not allowed for this task")
+    flow = steps(CLASSIFY=lambda r: (State.PLAN, "x"), PLAN=lambda r: (State.SEARCH, "x"), SEARCH=search)
+    ours = Engine(flow).run("x")
+    assert ours.state == State.FAILED and "PermissionError" in ours.trace[-1].reason
+    with pytest.raises(PermissionError):
+        build_graph(flow).invoke(first_state("x"))
