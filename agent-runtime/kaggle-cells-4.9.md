@@ -55,6 +55,7 @@ open("/kaggle/working/Modelfile", "w").write("FROM qwen3:4b-instruct\nPARAMETER 
 %cd /kaggle/working/localmind
 !git log --oneline -1
 %cd /kaggle/working/localmind/rag-engine
+!python -m rag.chunk_stats | head -4
 !python -m rag.embed_corpus --strategy recursive
 !pip install -q langgraph==1.2.18 langgraph-checkpoint==4.3.2 langgraph-prebuilt==1.1.3 langgraph-sdk==0.4.14 langchain-core==1.7.1
 os.environ["LANGSMITH_TRACING"] = os.environ["LANGCHAIN_TRACING_V2"] = "false"
