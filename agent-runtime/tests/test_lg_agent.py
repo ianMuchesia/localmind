@@ -96,3 +96,11 @@ def test_a_forbidden_tool_fails_in_both():
     assert ours.state == State.FAILED and "PermissionError" in ours.trace[-1].reason
     with pytest.raises(PermissionError):
         build_graph(flow).invoke(first_state("x"))
+
+
+def test_the_comparison_sees_the_same_from_both_engines(monkeypatch):
+    from evaluation import compare_eval as ce
+    from state_machine import cli
+    for task, text in (("question", "Restart Redis?"), ("investigation", "payments are failing")):
+        monkeypatch.setattr(cli, "real_tools", lambda t=task: tools(t, 0.8))
+        assert ce.ours()(text) == ce.langgraph()(text)
