@@ -54,7 +54,9 @@ shows `cached n_tokens = 2887` of 2902.
 
 **Hermes: 0 tool calls in 60 requests.** It answered "I don't know" (48) or "NEED DETAILS" (12) without opening a
 single document. Its 15 passes are only the requests where not reading was the right answer. Checks on Kaggle:
-1. The `file` toolset was enabled and everything else disabled (`hermes tools list`). So it was not a setup error.
+1. The `file` toolset was enabled and everything else disabled (`hermes tools list`).
+   We did not see the exact tool list inside a request (the saved session stores only a fingerprint of it), so a
+   setup problem is unlikely but not ruled out. Check 3 shows that the model alone also skips the tools.
 2. The model alone, with a short question and one tool, **did** call `search_files`.
 3. The model alone with **our instructions** (with or without Hermes' 11,102-character system prompt): "I don't know"
    and no tool call.
@@ -67,6 +69,8 @@ Hermes forces it to. Our engine cannot have this failure: the code always search
 
 ## 5. Limitations
 
+- This is a weak test of Hermes itself: one small model and instructions we wrote. It says "Hermes with this model",
+  not "Hermes is bad".
 - One model (4B). A larger model would probably use the tools; that was not tested (one Kaggle session was the limit).
 - We did not try instructions without the exact "I don't know" sentence, or many other wordings.
 - `must` is a plain text search: a short alternative (e.g. "300") can match by accident; a correct answer in other
