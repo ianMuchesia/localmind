@@ -66,7 +66,14 @@ from commits and tickets. Anyone with access to the project can ask "where are w
 - When sources disagree: show both, with dates. Newest is a hint, not proof.
 - Try a simple scheduled script first. Use Hermes only if the script is not enough.
 
-## 8. Interview answers
+## 8. My finding: we do not need Hermes
+- In LOCALMIND, our own engine does the job, with fixed steps and better results in our test.
+- For a team that already has a coding assistant, the only job left for Hermes was "update the progress note".
+  That is the same steps every time, so a small scheduled script is enough.
+- It would add one more big system to update, watch and secure, for one small job.
+- I would look at it again for one person who wants an always-on assistant on their own model.
+
+## 9. Interview answers
 **Why did you not use Hermes as the centre?** It is a personal agent with one owner. A company needs permissions per
 person and the same safe steps every time. Our engine also did better in our test with a small local model.
 
