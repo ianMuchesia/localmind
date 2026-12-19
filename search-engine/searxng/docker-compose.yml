@@ -1,0 +1,13 @@
+# Phase 5.1 - our own SearXNG. Start (from this folder):  docker compose up -d
+name: localmind-search
+services:
+  searxng:
+    image: docker.io/searxng/searxng:2026.12.18-f1f69fe65@sha256:992e08bf38881bbde050de6520b4f0c3bb766264e455b2629e2c202cd2fa3e44
+    container_name: localmind-searxng
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8890:8080"     # only this machine can reach it; not 8080 (taken on Windows)
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?put SEARXNG_SECRET in search-engine/searxng/.env}
+    volumes:
+      - ./settings.yml:/etc/searxng/settings.yml:ro

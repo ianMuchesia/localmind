@@ -1,0 +1,11 @@
+use_default_settings: true        # start from SearXNG's own defaults, change only what is below
+general:
+  instance_name: "localmind-search"
+search:
+  safe_search: 1
+  formats: [html, json]           # json = what our Python adapter reads
+server:
+  secret_key: "replaced-by-SEARXNG_SECRET"
+  limiter: false                  # the limiter protects PUBLIC servers from bots; ours is private
+  public_instance: false
+  image_proxy: false
