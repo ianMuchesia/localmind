@@ -1,0 +1,267 @@
+[
+ {
+  "kind": "good",
+  "question": "redis memory usage too high eviction policy",
+  "score": 0.797,
+  "title": "Eviction policy | Docs - Redis",
+  "url": "https://redis.io/docs/latest/operate/rs/databases/memory-performance/eviction-policy/",
+  "scores": [
+   0.797,
+   0.792,
+   0.747,
+   0.761,
+   0.776
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "ssh permission denied publickey",
+  "score": 0.863,
+  "title": "SSH Permission Denied (publickey): Causes and Fixes - Linuxize",
+  "url": "https://linuxize.com/post/fix-ssh-permission-denied-publickey/",
+  "scores": [
+   0.863,
+   0.751,
+   0.827,
+   0.646
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "how to rollback a helm release",
+  "score": 0.846,
+  "title": "kubernetes - Helm rollback to previous release - Stack Overflow",
+  "url": "https://stackoverflow.com/questions/51894307/helm-rollback-to-previous-release",
+  "scores": [
+   0.817,
+   0.846,
+   0.816,
+   0.723
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "postgres deadlock detected what to do",
+  "score": 0.848,
+  "title": "PostgreSQL deadlock detected: how to diagnose and prevent deadlocks",
+  "url": "https://www.netdata.cloud/guides/postgres/postgres-deadlock-detected/",
+  "scores": [
+   0.848,
+   0.836,
+   0.748,
+   0.842,
+   0.667
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "how to schedule a cron job every 5 minutes",
+  "score": 0.866,
+  "title": "Cron Every 5 Minutes: 5, 10, and 15-Minute Crontab Examples",
+  "url": "https://linuxize.com/post/cron-jobs-every-5-10-15-minutes/",
+  "scores": [
+   0.866,
+   0.73,
+   0.805
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "elasticsearch cluster status yellow",
+  "score": 0.883,
+  "title": "Elasticsearch Yellow Cluster: Unassigned Shards Fix - Netdata",
+  "url": "https://www.netdata.cloud/academy/elasticsearch-yellow-cluster-access/",
+  "scores": [
+   0.8,
+   0.874,
+   0.883,
+   0.747,
+   0.783
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "systemd service fails to start how to read logs",
+  "score": 0.771,
+  "title": "How to Fix 'Failed to Start Service' systemd Errors - OneUptime",
+  "url": "https://oneuptime.com/blog/post/2026-01-24-systemd-failed-to-start-service/view",
+  "scores": [
+   0.761,
+   0.771,
+   0.755,
+   0.706
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "python requests connection timeout retry",
+  "score": 0.826,
+  "title": "Python Requests Retry: Backoff, Timeouts and 429s - DataImpulse",
+  "url": "https://dataimpulse.com/blog/python-requests-retry/",
+  "scores": [
+   0.82,
+   0.821,
+   0.826,
+   0.82
+  ]
+ },
+ {
+  "kind": "long report",
+  "question": "Since this morning our payment service is slow, the database CPU is at 95 percent and many connections are idle in transaction. What can cause this?",
+  "score": 0.722,
+  "title": "Postgres Connection Pooling: Stop the Timeouts - DEV Community",
+  "url": "https://dev.to/speed_engineer/postgres-connection-pooling-stop-the-timeouts-obg",
+  "scores": [
+   0.722,
+   0.716
+  ]
+ },
+ {
+  "kind": "long report",
+  "question": "After we deployed the new version the pods keep restarting and show CrashLoopBackOff. How do we find the reason?",
+  "score": 0.842,
+  "title": "What is Kubernetes CrashLoopBackOff? And how to fix it - Sysdig",
+  "url": "https://www.sysdig.com/blog/debug-kubernetes-crashloopbackoff",
+  "scores": [
+   0.815,
+   0.842,
+   0.806
+  ]
+ },
+ {
+  "kind": "long report",
+  "question": "Users get logged out every few minutes since we added a second web server behind the load balancer.",
+  "score": 0.751,
+  "title": "Troubleshoot issues with internal Application Load Balancers",
+  "url": "https://docs.cloud.google.com/load-balancing/docs/l7-internal/troubleshooting-l7-ilb",
+  "scores": [
+   0.714,
+   0.751
+  ]
+ },
+ {
+  "kind": "long report",
+  "question": "The nightly backup job did not finish and the disk of the server is full of old WAL files.",
+  "score": 0.79,
+  "title": "A nightly backup filled my Proxmox node and froze the cluster ...",
+  "url": "https://w453y.me/writing/proxmox-backup-filled-the-pool/",
+  "scores": [
+   0.79,
+   0.782,
+   0.741,
+   0.745
+  ]
+ },
+ {
+  "kind": "nonsense",
+  "question": "trindle moofer quaxit bellorn",
+  "score": 0.569,
+  "title": "Trindle",
+  "url": "https://trindle.org/",
+  "scores": [
+   0.342,
+   0.569,
+   0.371,
+   0.525,
+   0.464
+  ]
+ },
+ {
+  "kind": "nonsense",
+  "question": "green thursday ladder sings under cheese",
+  "score": 0.582,
+  "title": "Green Thursday | Spotify",
+  "url": "https://open.spotify.com/artist/2DL2y5PekQJuHqaXwkt96x",
+  "scores": [
+   0.489,
+   0.415,
+   0.582,
+   0.434,
+   0.417
+  ]
+ },
+ {
+  "kind": "nonsense",
+  "question": "zxcvq plmokn rtyfgh",
+  "score": 0.49,
+  "title": "The ABC Song | CoComelon Nursery Rhymes & Kids Songs",
+  "url": "https://www.youtube.com/watch?v=xY3Z8acE8ew",
+  "scores": [
+   0.442,
+   0.478,
+   0.421,
+   0.459,
+   0.49
+  ]
+ },
+ {
+  "kind": "nonsense",
+  "question": "how many shoes does the wifi dream",
+  "score": 0.64,
+  "title": "Dream Pairs Women's Shoes Collection - Walmart.com",
+  "url": "https://www.walmart.com/browse/clothing/dream-pairs-shop-all/5438_3317124_4211707_9846405",
+  "scores": [
+   0.575,
+   0.415,
+   0.64,
+   0.539,
+   0.528
+  ]
+ },
+ {
+  "kind": "nonsense",
+  "question": "please snorgle my frimbus before the wazzle",
+  "score": 0.584,
+  "title": "Swiss Family Phineas/Transcript - Phineas and Ferb Wiki",
+  "url": "https://phineasandferb.fandom.com/wiki/Swiss_Family_Phineas/Transcript",
+  "scores": [
+   0.468,
+   0.522,
+   0.584,
+   0.469,
+   0.539
+  ]
+ },
+ {
+  "kind": "nonsense",
+  "question": "seventeen carpets whisper to the engine of soup",
+  "score": 0.641,
+  "title": "HARONIZED SYSTEM (HS) HANDBOOK FOR CUSTOMS ... - KRA",
+  "url": "https://www.kra.go.ke/images/publications/1_HS-Handbook-Final-Nov-2012.cleaned.pdf",
+  "scores": [
+   0.641,
+   0.544,
+   0.601,
+   0.586,
+   0.553
+  ]
+ },
+ {
+  "kind": "nonsense",
+  "question": "can a spoon marry the number four",
+  "score": 0.718,
+  "title": "Lovespoon - Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Lovespoon",
+  "scores": [
+   0.718,
+   0.703,
+   0.689,
+   0.606,
+   0.649
+  ]
+ },
+ {
+  "kind": "nonsense",
+  "question": "oop bax tilly gronk server",
+  "score": 0.619,
+  "title": "Looking ahead to 2026 - Agency Mania Solutions",
+  "url": "https://agencymania.com/wp-content/uploads/AMS_MIU_SummaryBook_2025_Final_Digital.pdf",
+  "scores": [
+   0.576,
+   0.619,
+   0.605,
+   0.563,
+   0.493
+  ]
+ }
+]

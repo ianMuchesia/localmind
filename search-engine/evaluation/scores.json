@@ -1,0 +1,311 @@
+[
+ {
+  "kind": "good",
+  "question": "how to restart redis on ubuntu",
+  "score": 0.893,
+  "title": "[Answered] How to restart Redis? - DragonflyDB",
+  "url": "https://www.dragonflydb.io/faq/how-to-restart-redis",
+  "scores": [
+   0.893,
+   0.785,
+   0.764,
+   0.719
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "how to check postgresql replication lag query",
+  "score": 0.859,
+  "title": "How to check the replication delay in PostgreSQL? - Stack Overflow",
+  "url": "https://stackoverflow.com/questions/28323355/how-to-check-the-replication-delay-in-postgresql",
+  "scores": [
+   0.859,
+   0.832,
+   0.856,
+   0.814,
+   0.74
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "docker container exits immediately after start",
+  "score": 0.835,
+  "title": "Docker Container Exits Immediately? Here's How to Fix ENTRYPOINT & CMD ...",
+  "url": "https://blog.devops.dev/docker-container-exits-immediately-heres-how-to-fix-entrypoint-cmd-issues-fast-24903c44530a",
+  "scores": [
+   0.809,
+   0.815,
+   0.809,
+   0.835
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "how to find which process uses a port on linux",
+  "score": 0.849,
+  "title": "How to Find Which Process Is Using a Port in Linux",
+  "url": "https://linuxize.com/post/how-to-find-which-process-is-using-a-port/",
+  "scores": [
+   0.849,
+   0.811,
+   0.764
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "nginx 502 bad gateway causes",
+  "score": 0.895,
+  "title": "Nginx 502 Bad Gateway: How to Find and Fix the Cause - rakibulinux",
+  "url": "https://www.rakibulinux.com/blogs/nginx-502-bad-gateway-fix",
+  "scores": [
+   0.858,
+   0.836,
+   0.888,
+   0.676,
+   0.895
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "how to see kubernetes pod logs",
+  "score": 0.87,
+  "title": "How to View Logs of a Pod in Kubernetes? - Baeldung on Ops",
+  "url": "https://www.baeldung.com/ops/kubernetes-pod-logs",
+  "scores": [
+   0.768,
+   0.87,
+   0.752
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "git undo last commit but keep changes",
+  "score": 0.88,
+  "title": "Git undo last commit - Graphite",
+  "url": "https://graphite.com/guides/git-undo-last-commit",
+  "scores": [
+   0.849,
+   0.867,
+   0.88,
+   0.793
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "how to increase postgres max connections",
+  "score": 0.798,
+  "title": "PostgreSQL: Documentation: 19: 19.3. Connections and Authentication",
+  "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html",
+  "scores": [
+   0.764,
+   0.798,
+   0.784
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "rabbitmq queue keeps growing",
+  "score": 0.775,
+  "title": "RabbitMQ Unacked Messages Keep Growing? Your Consumers ...",
+  "url": "https://medium.com/engineering-playbook/rabbitmq-unacked-messages-keep-growing-your-consumers-may-be-stuck-on-one-delivery-6c5e2b9472e4",
+  "scores": [
+   0.766,
+   0.764,
+   0.775
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "how to renew a lets encrypt certificate",
+  "score": 0.864,
+  "title": "How to Renew Let's Encrypt Certificates - Kamatera",
+  "url": "https://www.kamatera.com/knowledgebase/how-to-renew-lets-encrypt-certificates/",
+  "scores": [
+   0.853,
+   0.864,
+   0.665,
+   0.727,
+   0.782
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "kafka consumer lag how to check",
+  "score": 0.834,
+  "title": "Monitor the Consumer Lag in Apache Kafka - Baeldung",
+  "url": "https://www.baeldung.com/java-kafka-consumer-lag",
+  "scores": [
+   0.834,
+   0.798,
+   0.786,
+   0.803
+  ]
+ },
+ {
+  "kind": "good",
+  "question": "linux disk full how to find large files",
+  "score": 0.846,
+  "title": "Find Large Files in Linux: Using find and du | Linuxize",
+  "url": "https://linuxize.com/post/find-large-files-in-linux/",
+  "scores": [
+   0.846,
+   0.684,
+   0.773,
+   0.701
+  ]
+ },
+ {
+  "kind": "nonsense",
+  "question": "blorf zanquil wibbertop frandle",
+  "score": 0.566,
+  "title": "O Brave New World - Guild Wars Wiki (GWW)",
+  "url": "https://wiki.guildwars.com/wiki/O_Brave_New_World",
+  "scores": [
+   0.389,
+   0.566,
+   0.506,
+   0.56
+  ]
+ },
+ {
+  "kind": "nonsense",
+  "question": "purple seven yesterday spoon quickly under",
+  "score": 0.658,
+  "title": "Yogurtland Free Giant Cappuccino Spoon Giveaway October 7th",
+  "url": "https://www.facebook.com/yogurtland/posts/tiny-spoons-hate-to-see-us-coming-tomorrow-only-get-a-free-giant-cappuccino-spoo/1514940750666725/",
+  "scores": [
+   0.384,
+   0.622,
+   0.281,
+   0.658,
+   0.612
+  ]
+ },
+ {
+  "kind": "nonsense",
+  "question": "asdkjh qwoieu zmxncb lkjasd",
+  "score": 0.571,
+  "title": "Keysmash - Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Keysmash",
+  "scores": [
+   0.468,
+   0.454,
+   0.571,
+   0.562,
+   0.535
+  ]
+ },
+ {
+  "kind": "nonsense",
+  "question": "why does the moon server eat tuesday",
+  "score": 0.628,
+  "title": "Why do we sometimes see the Moon during the day? - DW News",
+  "url": "https://www.dw.com/en/why-do-we-sometimes-see-the-moon-during-the-day/video-74486782",
+  "scores": [
+   0.62,
+   0.579,
+   0.628,
+   0.623,
+   0.516
+  ]
+ },
+ {
+  "kind": "nonsense",
+  "question": "flimber the grotchet into a snarvel",
+  "score": 0.615,
+  "title": "Snarmel | Doodle World Wiki | Fandom",
+  "url": "https://doodle-world.fandom.com/wiki/Snarmel",
+  "scores": [
+   0.568,
+   0.526,
+   0.555,
+   0.615,
+   0.522
+  ]
+ },
+ {
+  "kind": "nonsense",
+  "question": "banana nine helicopter sadness of the table",
+  "score": 0.517,
+  "title": "News - 2000 News items - WTO",
+  "url": "https://www.wto.org/english/news_e/news00_e/news00_e.htm",
+  "scores": [
+   0.516,
+   0.517
+  ]
+ },
+ {
+  "kind": "fake",
+  "question": "how to restart the flurbnak database",
+  "score": 0.674,
+  "title": "Restart a Database or Elastic Pool - Azure SQL Database",
+  "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/restart-database?view=azuresql",
+  "scores": [
+   0.674,
+   0.673,
+   0.585
+  ]
+ },
+ {
+  "kind": "fake",
+  "question": "zentrovia queue error 7719 fix",
+  "score": 0.664,
+  "title": "DIRECTV Error Codes: Fix 771, 775, 721, 920, Gemini and More",
+  "url": "https://www.cloudspress.com/directv-error-codes-what-they-mean-and-how-to-fix-them/",
+  "scores": [
+   0.664,
+   0.621
+  ]
+ },
+ {
+  "kind": "fake",
+  "question": "how to check replication lag in quombadb",
+  "score": 0.778,
+  "title": "MongoDB Replication Lag: A 7-Step Troubleshooting Guide",
+  "url": "https://www.mydbops.com/blog/troubleshoot-mongodb-replication-lag",
+  "scores": [
+   0.76,
+   0.76,
+   0.742,
+   0.735,
+   0.778
+  ]
+ },
+ {
+  "kind": "fake",
+  "question": "grimplex load balancer 502 error",
+  "score": 0.741,
+  "title": "Troubleshoot 502 errors in Application Load Balancer",
+  "url": "https://www.repost.aws/knowledge-center/elb-alb-troubleshoot-502-errors",
+  "scores": [
+   0.678,
+   0.741,
+   0.653
+  ]
+ },
+ {
+  "kind": "fake",
+  "question": "how to renew a certificate in vostrapanel",
+  "score": 0.771,
+  "title": "Renew VMCA Certificates with New VMCA-Signed Certificates from the ...",
+  "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-authentication-7-0/vsphere-security-certificates-authentication/managing-certificates-with-the-web-interface-authentication/renew-all-certificates-from-the-psc-web-interface-authentication.html",
+  "scores": [
+   0.734,
+   0.771,
+   0.676
+  ]
+ },
+ {
+  "kind": "fake",
+  "question": "increase max connections in druvosql",
+  "score": 0.758,
+  "title": "How to increase the max connections in postgres?",
+  "url": "https://stackoverflow.com/questions/30778015/how-to-increase-the-max-connections-in-postgres",
+  "scores": [
+   0.758,
+   0.417,
+   0.758,
+   0.703
+  ]
+ }
+]

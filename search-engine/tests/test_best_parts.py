@@ -49,3 +49,10 @@ def test_chosen_pieces_go_back_in_page_order(monkeypatch):
     monkeypatch.setattr(b, "ROOM", 20)
     kept = b.best_parts("lag?", [{"url": "a", "text": "lag first.\nadvert bbb\nlag lag 2."}])
     assert kept[0]["text"] == "lag first.\n...\nlag lag 2."
+
+
+def test_nothing_useful_below_the_minimum(monkeypatch):
+    monkeypatch.setattr(b, "embed", lambda texts, kind: np.array([[1.0]] if kind == "query" else [[0.71]] * len(texts)))
+    results = [{"url": "a", "text": "some page"}]
+    assert b.best_parts("nonsense", results) == []
+    assert len(b.best_parts("nonsense", results, minimum=0.71)) == 1        # exactly the minimum is enough

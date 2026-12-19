@@ -1,0 +1,28 @@
+{
+  "good": [
+    "redis memory usage too high eviction policy",
+    "ssh permission denied publickey",
+    "how to rollback a helm release",
+    "postgres deadlock detected what to do",
+    "how to schedule a cron job every 5 minutes",
+    "elasticsearch cluster status yellow",
+    "systemd service fails to start how to read logs",
+    "python requests connection timeout retry"
+  ],
+  "long report": [
+    "Since this morning our payment service is slow, the database CPU is at 95 percent and many connections are idle in transaction. What can cause this?",
+    "After we deployed the new version the pods keep restarting and show CrashLoopBackOff. How do we find the reason?",
+    "Users get logged out every few minutes since we added a second web server behind the load balancer.",
+    "The nightly backup job did not finish and the disk of the server is full of old WAL files."
+  ],
+  "nonsense": [
+    "trindle moofer quaxit bellorn",
+    "green thursday ladder sings under cheese",
+    "zxcvq plmokn rtyfgh",
+    "how many shoes does the wifi dream",
+    "please snorgle my frimbus before the wazzle",
+    "seventeen carpets whisper to the engine of soup",
+    "can a spoon marry the number four",
+    "oop bax tilly gronk server"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "good": [
+    "how to restart redis on ubuntu",
+    "how to check postgresql replication lag query",
+    "docker container exits immediately after start",
+    "how to find which process uses a port on linux",
+    "nginx 502 bad gateway causes",
+    "how to see kubernetes pod logs",
+    "git undo last commit but keep changes",
+    "how to increase postgres max connections",
+    "rabbitmq queue keeps growing",
+    "how to renew a lets encrypt certificate",
+    "kafka consumer lag how to check",
+    "linux disk full how to find large files"
+  ],
+  "nonsense": [
+    "blorf zanquil wibbertop frandle",
+    "purple seven yesterday spoon quickly under",
+    "asdkjh qwoieu zmxncb lkjasd",
+    "why does the moon server eat tuesday",
+    "flimber the grotchet into a snarvel",
+    "banana nine helicopter sadness of the table"
+  ],
+  "fake": [
+    "how to restart the flurbnak database",
+    "zentrovia queue error 7719 fix",
+    "how to check replication lag in quombadb",
+    "grimplex load balancer 502 error",
+    "how to renew a certificate in vostrapanel",
+    "increase max connections in druvosql"
+  ]
+}
