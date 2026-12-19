@@ -33,7 +33,7 @@ ALLOWED: dict[State, set[State]] = {
     State.RETRIEVE: {State.SEARCH, State.VERIFY},
     State.SEARCH: {State.VERIFY},
     State.VERIFY: {State.RETRIEVE, State.SEARCH, State.SYNTHESIZE},   # going back = "not enough evidence"
-    State.SYNTHESIZE: {State.DONE},
+    State.SYNTHESIZE: {State.DONE, State.SEARCH},                      # SEARCH = our documents did not answer it
     State.NEEDS_INPUT: {State.CLASSIFY},                               # only when the user replies (Engine.reply)
     State.DONE: set(),
     State.FAILED: set(),

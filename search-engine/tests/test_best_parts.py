@@ -31,10 +31,9 @@ def test_cut_loses_nothing():
 def test_the_best_pieces_fill_the_room(monkeypatch):
     monkeypatch.setattr(b, "embed", fake_embed)
     monkeypatch.setattr(b, "PIECE", 10)
-    monkeypatch.setattr(b, "ROOM", 30)
     results = [{"url": "a", "text": "lag 1 aaaa\nadvert bbb\nlag lag cc"}, {"url": "b", "text": "nothing dd"},
                {"url": "c", "text": "lag lag lag"}]
-    kept = b.best_parts("lag?", results)          # 11 + 10 characters fit; the next 10 would not
+    kept = b.best_parts("lag?", results, room=30, neighbours="none")          # 11 + 10 characters fit; the next 10 would not
     assert [(r["url"], r["text"], r["score"]) for r in kept] == [("a", "lag lag cc", 2.0), ("c", "lag lag lag", 3.0)]
 
 
@@ -46,8 +45,7 @@ def test_no_results(monkeypatch):
 def test_chosen_pieces_go_back_in_page_order(monkeypatch):
     monkeypatch.setattr(b, "embed", fake_embed)
     monkeypatch.setattr(b, "PIECE", 10)
-    monkeypatch.setattr(b, "ROOM", 20)
-    kept = b.best_parts("lag?", [{"url": "a", "text": "lag first.\nadvert bbb\nlag lag 2."}])
+    kept = b.best_parts("lag?", [{"url": "a", "text": "lag first.\nadvert bbb\nlag lag 2."}], room=20, neighbours="none")
     assert kept[0]["text"] == "lag first.\n...\nlag lag 2."
 
 
@@ -56,3 +54,14 @@ def test_nothing_useful_below_the_minimum(monkeypatch):
     results = [{"url": "a", "text": "some page"}]
     assert b.best_parts("nonsense", results) == []
     assert len(b.best_parts("nonsense", results, minimum=0.71)) == 1        # exactly the minimum is enough
+
+
+def test_the_command_next_to_the_best_piece_is_taken_first(monkeypatch):
+    """The code scores lowest, but it stands before the best piece: it gets its place before better scores."""
+    monkeypatch.setattr(b, "embed", fake_embed)
+    monkeypatch.setattr(b, "PIECE", 10)
+    results = [{"url": "a", "text": "Run:\n```\nSELECT 1;\n```\nlag lag lag"}, {"url": "b", "text": "lag lag and more text"}]
+    with_code = b.best_parts("lag?", results, room=35, neighbours="code")
+    without = b.best_parts("lag?", results, room=35, neighbours="none")
+    assert [r["text"] for r in with_code] == ["Run:\n```\nSELECT 1;\n```\nlag lag lag"]
+    assert [r["url"] for r in without] == ["a", "b"] and "SELECT" not in without[0]["text"]

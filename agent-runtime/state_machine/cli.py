@@ -23,7 +23,7 @@ from rag.embed_corpus import load_embeddings  # noqa: E402
 from rag.parent import whole_documents  # noqa: E402
 
 from .engine import Engine  # noqa: E402
-from .handlers import Tools, make_handlers  # noqa: E402
+from .handlers import Found, Tools, WebSearchDown, make_handlers  # noqa: E402
 from .states import MAX_VISITS, Run, State, TransitionError  # noqa: E402
 from .store import FileStore, Store  # noqa: E402
 
@@ -33,7 +33,21 @@ STEP_TIMEOUT_S = 300.0   # CPU: a report can take 1-2 min; the Ollama call itsel
 
 
 
-def real_tools(vague_check: str = "extract") -> Tools:
+def web_search(request: str) -> tuple[Found, dict[str, str]]:
+    """Our Phase 5 web search (SearXNG). Loaded only when a run really needs the web."""
+    folder = str(Path(__file__).resolve().parents[2] / "search-engine")
+    if folder not in sys.path:
+        sys.path.append(folder)
+    from search_adapter.search import SearchError
+    from web_tool import web_search as search_the_web
+    try:
+        return search_the_web(request)
+    except SearchError as exc:
+        raise WebSearchDown(str(exc)) from exc
+
+
+def real_tools(vague_check: str = "extract", web: bool = False) -> Tools:
+    """web=False by default: the evaluations must give the same result every time, and the web changes every day."""
     rag = RAG()                                       # loads chunks + vectors once
     chunks = load_embeddings("recursive")[1]          # every piece, to complete a runbook
 
@@ -47,7 +61,8 @@ def real_tools(vague_check: str = "extract") -> Tools:
 
     return Tools(llm=lambda system, user: chat(system, user)[0], retrieve=retrieve,
                  llm_json=llm_json if vague_check == "extract" else None,
-                 whole_docs=lambda found: whole_documents(found, chunks))
+                 whole_docs=lambda found: whole_documents(found, chunks),
+                 search=web_search if web else None)
 
 
 
@@ -99,6 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("requests", nargs="*", help="one or more requests, each in quotes")
     p.add_argument("--resume", metavar="RUN_ID", help="continue a saved run after a crash")
     p.add_argument("--reply", metavar="TEXT", help="answer the agent's question (with --resume)")
+    p.add_argument("--no-web", action="store_true", help="use only our own documents")
     p.add_argument("--store", choices=["postgres", "file"], default="postgres", help="where runs are saved")
     args = p.parse_args(argv)
     if bool(args.requests) == bool(args.resume):
@@ -112,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
     except psycopg.OperationalError:
         print("cannot reach Postgres. Start it: docker start localmind-pg   (or use --store file)", file=sys.stderr)
         return 1
-    engine = Engine(make_handlers(real_tools()), timeout_s=STEP_TIMEOUT_S, store=LiveStore(store))
+    engine = Engine(make_handlers(real_tools(web=not args.no_web)), timeout_s=STEP_TIMEOUT_S, store=LiveStore(store))
     if args.resume:
         t = time.perf_counter()
         try:

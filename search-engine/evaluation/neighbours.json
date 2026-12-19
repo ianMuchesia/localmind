@@ -1,0 +1,256 @@
+[
+ {
+  "room": 5000,
+  "neighbours": "none",
+  "commands": 48,
+  "of": 83,
+  "sites": 32,
+  "most_characters": 5450,
+  "each": {
+   "how to check postgresql replication lag query": [
+    0,
+    10
+   ],
+   "how to find which process uses a port on linux": [
+    5,
+    13
+   ],
+   "how to see kubernetes pod logs of a crashed container": [
+    5,
+    11
+   ],
+   "git undo last commit but keep changes": [
+    4,
+    5
+   ],
+   "kafka consumer lag how to check": [
+    2,
+    5
+   ],
+   "linux disk full how to find large files": [
+    11,
+    14
+   ],
+   "how to rollback a helm release": [
+    9,
+    13
+   ],
+   "postgres find long running queries and stop them": [
+    12,
+    12
+   ]
+  }
+ },
+ {
+  "room": 5000,
+  "neighbours": "all",
+  "commands": 68,
+  "of": 83,
+  "sites": 24,
+  "most_characters": 5276,
+  "each": {
+   "how to check postgresql replication lag query": [
+    10,
+    10
+   ],
+   "how to find which process uses a port on linux": [
+    10,
+    13
+   ],
+   "how to see kubernetes pod logs of a crashed container": [
+    8,
+    11
+   ],
+   "git undo last commit but keep changes": [
+    5,
+    5
+   ],
+   "kafka consumer lag how to check": [
+    5,
+    5
+   ],
+   "linux disk full how to find large files": [
+    12,
+    14
+   ],
+   "how to rollback a helm release": [
+    6,
+    13
+   ],
+   "postgres find long running queries and stop them": [
+    12,
+    12
+   ]
+  }
+ },
+ {
+  "room": 5000,
+  "neighbours": "code",
+  "commands": 69,
+  "of": 83,
+  "sites": 32,
+  "most_characters": 5415,
+  "each": {
+   "how to check postgresql replication lag query": [
+    10,
+    10
+   ],
+   "how to find which process uses a port on linux": [
+    9,
+    13
+   ],
+   "how to see kubernetes pod logs of a crashed container": [
+    8,
+    11
+   ],
+   "git undo last commit but keep changes": [
+    5,
+    5
+   ],
+   "kafka consumer lag how to check": [
+    5,
+    5
+   ],
+   "linux disk full how to find large files": [
+    14,
+    14
+   ],
+   "how to rollback a helm release": [
+    6,
+    13
+   ],
+   "postgres find long running queries and stop them": [
+    12,
+    12
+   ]
+  },
+  "tokens_of_longest": 1306
+ },
+ {
+  "room": 7000,
+  "neighbours": "none",
+  "commands": 52,
+  "of": 83,
+  "sites": 38,
+  "most_characters": 7435,
+  "each": {
+   "how to check postgresql replication lag query": [
+    0,
+    10
+   ],
+   "how to find which process uses a port on linux": [
+    7,
+    13
+   ],
+   "how to see kubernetes pod logs of a crashed container": [
+    5,
+    11
+   ],
+   "git undo last commit but keep changes": [
+    5,
+    5
+   ],
+   "kafka consumer lag how to check": [
+    2,
+    5
+   ],
+   "linux disk full how to find large files": [
+    11,
+    14
+   ],
+   "how to rollback a helm release": [
+    10,
+    13
+   ],
+   "postgres find long running queries and stop them": [
+    12,
+    12
+   ]
+  }
+ },
+ {
+  "room": 7000,
+  "neighbours": "all",
+  "commands": 83,
+  "of": 83,
+  "sites": 32,
+  "most_characters": 7341,
+  "each": {
+   "how to check postgresql replication lag query": [
+    10,
+    10
+   ],
+   "how to find which process uses a port on linux": [
+    13,
+    13
+   ],
+   "how to see kubernetes pod logs of a crashed container": [
+    11,
+    11
+   ],
+   "git undo last commit but keep changes": [
+    5,
+    5
+   ],
+   "kafka consumer lag how to check": [
+    5,
+    5
+   ],
+   "linux disk full how to find large files": [
+    14,
+    14
+   ],
+   "how to rollback a helm release": [
+    13,
+    13
+   ],
+   "postgres find long running queries and stop them": [
+    12,
+    12
+   ]
+  }
+ },
+ {
+  "room": 7000,
+  "neighbours": "code",
+  "commands": 83,
+  "of": 83,
+  "sites": 33,
+  "most_characters": 7427,
+  "each": {
+   "how to check postgresql replication lag query": [
+    10,
+    10
+   ],
+   "how to find which process uses a port on linux": [
+    13,
+    13
+   ],
+   "how to see kubernetes pod logs of a crashed container": [
+    11,
+    11
+   ],
+   "git undo last commit but keep changes": [
+    5,
+    5
+   ],
+   "kafka consumer lag how to check": [
+    5,
+    5
+   ],
+   "linux disk full how to find large files": [
+    14,
+    14
+   ],
+   "how to rollback a helm release": [
+    13,
+    13
+   ],
+   "postgres find long running queries and stop them": [
+    12,
+    12
+   ]
+  },
+  "tokens_of_longest": 1752
+ }
+]

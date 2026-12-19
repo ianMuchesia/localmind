@@ -36,3 +36,4 @@ rag-engine/data/
 
 # Saved agent runs (hold user requests)
 agent-runtime/runs/
+search-engine/evaluation/pages.json

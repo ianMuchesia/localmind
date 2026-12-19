@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from urllib.parse import urlparse
 
 from rag.generate import DONT_KNOW, MIN_COSINE, SYSTEM, check_citations
 
@@ -75,11 +76,19 @@ REPORT = """For this request ignore the sentence limit and write a short report 
 Summary, Likely cause, Next steps. Every fact still needs its [ID]."""
 
 
+class WebSearchDown(RuntimeError):
+    """The web search did not work. Different from: it worked, but found nothing useful."""
+
+
+WEB_WARNING = "NOTE: our own documents do not cover this. This answer comes from the web: check each command before you run it."
+WEB_DOWN = "NOTE: the web search did not work, so I could only look in our own documents."
+
+
 @dataclass
 class Tools:
     llm: Callable[[str, str], str]                    # (system, user) -> reply text
     retrieve: Callable[[str], tuple[float, Found]]    # request -> (best cosine, top chunks)
-    search: Callable[[str], Found] | None = None      # web search - Phase 5 (SearXNG); None = not built yet
+    search: Callable[[str], tuple[Found, dict[str, str]]] | None = None   # web: (found, id -> link); None = switched off
     llm_json: Callable[[str, str, dict], dict] | None = None   # (system, user, schema) -> parsed JSON; None = use catalogue
     whole_docs: Callable[[Found], Found] | None = None   # found pieces -> the same, but runbooks complete
     
@@ -158,8 +167,12 @@ def retrieve(run: Run, tools: Tools) -> tuple[State, str]:
 def search(run: Run, tools: Tools) -> tuple[State, str]:
     if "search" not in run.data["allowed_tools"] or tools.search is None:
         raise PermissionError("SEARCH is not allowed for this task")
-    run.data["web"] = tools.search(run.request)
-    return State.VERIFY, f"{len(run.data['web'])} web results"
+    try:
+        run.data["web"], run.data["web_links"] = tools.search(run.request)
+    except WebSearchDown as exc:                       # no web is not a reason to lose the run
+        run.data.update(web=[], web_links={}, web_down=str(exc))
+        return State.VERIFY, f"web search did not work: {exc}"
+    return State.VERIFY, f"{len(run.data['web'])} useful web results"
 
 
 
@@ -167,7 +180,7 @@ def search(run: Run, tools: Tools) -> tuple[State, str]:
 def verify(run: Run, tools: Tools) -> tuple[State, str]:
     d = run.data
     top = d["top_cosine"]
-    docs_ok = top >= MIN_COSINE                        # the Phase 3 gate: below it the docs are off-topic
+    docs_ok = top >= MIN_COSINE and not d.get("docs_did_not_help")   # the Phase 3 gate: below it = off-topic
     d["evidence"] = (d["found"] if docs_ok else []) + d.get("web", [])
     if d["evidence"]:
         return State.SYNTHESIZE, f"{len(d['evidence'])} pieces of evidence (best cosine {top:.3f})"
@@ -180,6 +193,26 @@ def verify(run: Run, tools: Tools) -> tuple[State, str]:
 
 
 def synthesize(run: Run, tools: Tools) -> tuple[State, str]:
+    """Write the answer, then let CODE add the web warning and the links (the model never sees a link)."""
+    result = _write_answer(run, tools)
+    d = run.data
+    if d["evidence"] and not d["cited"] and "web" not in d and "search" in d["allowed_tools"]:
+        d["docs_did_not_help"] = True                  # on the topic (cosine), but the answer is not in them
+        for key in ("hint", "invented_commands", "unsupported", "dropped_dont_know"):
+            d.pop(key, None)
+        return State.SEARCH, "our documents gave no answer: try web search"
+    if d.get("web_down"):
+        d["answer"] += "\n\n" + WEB_DOWN
+    cited = [i for i in d["cited"] if i in d.get("web_links", {})]
+    if cited:
+        d["one_site_commands"] = one_site_commands(d["answer"], d["web"], d["web_links"])
+        d["answer"] += "".join(f"\nCAREFUL: only {site} says `{c}`." for c, site in d["one_site_commands"])
+        d["answer"] = f"{WEB_WARNING}\n\n{d['answer']}\n\nWeb sources:\n" + \
+                      "\n".join(f"[{i}] {d['web_links'][i]}" for i in cited)
+    return result
+
+
+def _write_answer(run: Run, tools: Tools) -> tuple[State, str]:
     d = run.data
     if not d["evidence"]:
         d["answer"], d["cited"], d["fake_citations"] = DONT_KNOW, [], []
@@ -216,6 +249,17 @@ def not_in_sources(answer: str, given_text: str) -> list[str]:
     return [q for q in quoted if q not in known]
 
 
+def one_site_commands(answer: str, web: Found, links: dict[str, str]) -> list[tuple[str, str]]:
+    """(command, site) for every `text in backticks` that only ONE website gives.
+    A bad page can make the model repeat a dangerous command; a second site saying the same is a small proof."""
+    alone = []
+    for command in dict.fromkeys(" ".join(q.split()) for q in _QUOTED.findall(answer)):
+        sites = {urlparse(links[i]).netloc for i, _, text in web if command in " ".join(text.split())}
+        if len(sites) == 1:
+            alone.append((command, sites.pop()))
+    return alone
+
+
 def _json_report(run: Run, tools: Tools, user: str, given: list[str]) -> tuple[State, str]:
     """The model fills a forced JSON shape (every part MUST have 'sources'); code checks ids and writes the report."""
     d = run.data
@@ -240,7 +284,7 @@ def _json_report(run: Run, tools: Tools, user: str, given: list[str]) -> tuple[S
         refs = "".join(f"[{i}]" for i in good) or "(no source)"
         lines.append(f"{name}: {str(part.get('text', '')).strip()} {refs}")
     d["invented_commands"] = not_in_sources("\n".join(lines), user)
-    lines += [f"WARNING: `{c}` is not in our documents. Do not run it." for c in d["invented_commands"]]
+    lines += [f"WARNING: `{c}` is not in the sources. Do not run it." for c in d["invented_commands"]]
     d["answer"] = "\n".join(lines)
     d["cited"], d["fake_citations"] = list(dict.fromkeys(cited)), list(dict.fromkeys(fake))
     d["unsupported"] = unsupported
