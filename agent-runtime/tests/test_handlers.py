@@ -390,14 +390,34 @@ def test_documents_on_the_topic_but_without_the_answer_lead_to_the_web():
             reply = super().__call__(system, user)
             return reply if system == CLASSIFY_PROMPT else ("Restart it [WEB-1]" if "[WEB-1]" in user else DONT_KNOW)
     llm = LLM(task="investigation")
-    run = go(Tools(llm, lambda q: (0.70, REDIS), search=lambda q: ([("WEB-1", 0.9, "Restart it")], {"WEB-1": "https://a.example"})),
+    run = go(Tools(llm, lambda q: (0.82, REDIS), search=lambda q: ([("WEB-1", 0.9, "Restart it")], {"WEB-1": "https://a.example"})),
              "Investigate PartnerNet")
     assert states(run)[4:] == ["SYNTHESIZE", "SEARCH", "VERIFY", "SYNTHESIZE", "DONE"]
     assert [i for i, *_ in run.data["evidence"]] == ["WEB-1"] and "hint" not in run.data
 
 
 def test_the_web_is_tried_only_once():
-    run = go(Tools(FakeLLM(task="investigation", answer=DONT_KNOW), lambda q: (0.70, REDIS),
+    run = go(Tools(FakeLLM(task="investigation", answer=DONT_KNOW), lambda q: (0.82, REDIS),
                    search=lambda q: ([("WEB-1", 0.9, "Something")], {"WEB-1": "https://a.example"})), "Investigate PartnerNet")
     assert run.state == State.DONE and states(run).count("SEARCH") == 1
     assert run.data["answer"] == DONT_KNOW
+
+
+def test_grey_zone_picks_web_when_web_scores_higher():
+    web = [("WEB-1", 0.84, "Nginx 502 Bad Gateway fix.")]
+    llm = FakeLLM(task="investigation", answer="Check upstream service [WEB-1].")
+    run = go(Tools(llm, lambda q: (0.70, REDIS), search=lambda q: (web, {"WEB-1": "https://nginx.example"})),
+             "Investigate HTTP 502 on PartnerNet")
+    assert states(run) == ["CLASSIFY", "PLAN", "RETRIEVE", "VERIFY", "SEARCH", "VERIFY", "SYNTHESIZE", "DONE"]
+    assert run.data["evidence"] == web
+    assert run.data["answer"].startswith(WEB_WARNING)
+    assert "[WEB-1] https://nginx.example" in run.data["answer"]
+
+
+def test_grey_zone_keeps_internal_docs_when_web_scores_lower_or_empty():
+    llm = FakeLLM(task="investigation", answer="Restart Redis one node at a time [RUN-017].")
+    for web_reply in (([], {}), ([("WEB-1", 0.72, "Weak web page")], {"WEB-1": "https://weak.example"})):
+        run = go(Tools(llm, lambda q: (0.75, REDIS), search=lambda q, r=web_reply: r), "Investigate Redis")
+        assert states(run) == ["CLASSIFY", "PLAN", "RETRIEVE", "VERIFY", "SEARCH", "VERIFY", "SYNTHESIZE", "DONE"]
+        assert run.data["evidence"] == REDIS
+        assert WEB_WARNING not in run.data["answer"]

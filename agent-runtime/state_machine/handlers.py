@@ -82,6 +82,7 @@ class WebSearchDown(RuntimeError):
 
 WEB_WARNING = "NOTE: our own documents do not cover this. This answer comes from the web: check each command before you run it."
 WEB_DOWN = "NOTE: the web search did not work, so I could only look in our own documents."
+GREY_ZONE_TOP = 0.78   # between MIN_COSINE (0.66) and this: check web too, then keep the higher vector score (measured: evaluation/grey-zone*.json)
 
 
 @dataclass
@@ -181,10 +182,21 @@ def verify(run: Run, tools: Tools) -> tuple[State, str]:
     d = run.data
     top = d["top_cosine"]
     docs_ok = top >= MIN_COSINE and not d.get("docs_did_not_help")   # the Phase 3 gate: below it = off-topic
-    d["evidence"] = (d["found"] if docs_ok else []) + d.get("web", [])
+    can_search = "search" in d["allowed_tools"] and "web" not in d
+    if docs_ok and top <= GREY_ZONE_TOP and can_search:
+        return State.SEARCH, f"grey zone ({top:.3f} <= {GREY_ZONE_TOP}): check web to compare"
+    web = d.get("web", [])
+    best_web = max((s for _, s, _ in web), default=0.0)
+    if docs_ok and "web" in d:
+        if best_web > top:
+            d["evidence"] = web
+            return State.SYNTHESIZE, f"grey zone ({top:.3f}): web won ({best_web:.3f} > {top:.3f})"
+        d["evidence"] = d["found"]
+        return State.SYNTHESIZE, f"grey zone ({top:.3f}): our documents won (web {best_web:.3f})"
+    d["evidence"] = (d["found"] if docs_ok else []) + web
     if d["evidence"]:
         return State.SYNTHESIZE, f"{len(d['evidence'])} pieces of evidence (best cosine {top:.3f})"
-    if "search" in d["allowed_tools"] and "web" not in d:
+    if can_search:
         return State.SEARCH, f"best cosine {top:.3f} < {MIN_COSINE}: try web search"
     return State.SYNTHESIZE, f"best cosine {top:.3f} < {MIN_COSINE}, nothing else to try: say I don't know"
 

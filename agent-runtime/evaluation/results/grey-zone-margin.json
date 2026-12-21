@@ -1,0 +1,74 @@
+[
+ {
+  "id": "b03",
+  "kind": "internal",
+  "internal_score": 0.753,
+  "request": "around 50 shops calling since 11am saying their dashboard shows orders pending but the customers phones say success. customers are annoyed bc shops wont release goods",
+  "web_score": 0.0,
+  "diff": -0.753
+ },
+ {
+  "id": "b05",
+  "kind": "internal",
+  "internal_score": 0.777,
+  "request": "we've had 40+ lockouts (KP-1002) today, nearly all on the android build that went out yesterday. L1 is drowning in unlock tickets",
+  "web_score": 0.0,
+  "diff": -0.777
+ },
+ {
+  "id": "b11",
+  "kind": "internal",
+  "internal_score": 0.737,
+  "request": "history screen in the app is crawling, list txns endpoint p99 ~6s since payments-service went out this morning w a migration. db cpu is high too",
+  "web_score": 0.0,
+  "diff": -0.737
+ },
+ {
+  "id": "b15",
+  "kind": "internal",
+  "internal_score": 0.734,
+  "request": "callback-worker acting up, can someone take a look",
+  "web_score": 0.0,
+  "diff": -0.734
+ },
+ {
+  "id": "w03",
+  "kind": "external",
+  "internal_score": 0.708,
+  "request": "Investigate: our nginx server returns 502 Bad Gateway to all users since 10 this morning.",
+  "web_score": 0.793,
+  "diff": 0.085
+ },
+ {
+  "id": "w04",
+  "kind": "external",
+  "internal_score": 0.737,
+  "request": "Investigate: our Linux server disk is at 100 percent and the app cannot write logs since 07:00.",
+  "web_score": 0.0,
+  "diff": -0.737
+ },
+ {
+  "id": "w05",
+  "kind": "external",
+  "internal_score": 0.68,
+  "request": "Investigate: our Docker container exits with code 137 OOMKilled right after deploy since 11:00.",
+  "web_score": 0.824,
+  "diff": 0.144
+ },
+ {
+  "id": "w06",
+  "kind": "external",
+  "internal_score": 0.767,
+  "request": "Investigate: RabbitMQ does not start after a server reboot this morning.",
+  "web_score": 0.799,
+  "diff": 0.032
+ },
+ {
+  "id": "w07",
+  "kind": "external",
+  "internal_score": 0.731,
+  "request": "Investigate: our PostgreSQL server is printing FATAL: remaining connection slots are reserved for superuser since 09:00.",
+  "web_score": 0.843,
+  "diff": 0.112
+ }
+]

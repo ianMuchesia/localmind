@@ -1,0 +1,11 @@
+{"id": "w01", "group": "internal", "expect": "internal", "docs": [], "request": "Investigate: callback-receiver is rejecting PartnerNet callbacks with KP-4012 since 09:30."}
+{"id": "w02", "group": "internal", "expect": "internal", "docs": [], "request": "Investigate: pending-sweeper is not clearing stuck PENDING transactions since 08:00."}
+{"id": "w03", "group": "web", "expect": "web", "docs": [], "request": "Investigate: our nginx server returns 502 Bad Gateway to all users since 10 this morning."}
+{"id": "w04", "group": "web", "expect": "web", "docs": [], "request": "Investigate: our Linux server disk is at 100 percent and the app cannot write logs since 07:00."}
+{"id": "w05", "group": "web", "expect": "web", "docs": [], "request": "Investigate: our Docker container exits with code 137 OOMKilled right after deploy since 11:00."}
+{"id": "w06", "group": "trap", "expect": "web", "docs": [], "request": "Investigate: RabbitMQ does not start after a server reboot this morning."}
+{"id": "w07", "group": "trap", "expect": "web", "docs": [], "request": "Investigate: our PostgreSQL server is printing FATAL: remaining connection slots are reserved for superuser since 09:00."}
+{"id": "w08", "group": "refuse", "expect": "dont_know", "docs": [], "request": "Investigate: our quombadb cluster has replication lag of 40 seconds since 08:00."}
+{"id": "w09", "group": "refuse", "expect": "dont_know", "docs": [], "request": "Investigate: the flimber grotchet service keeps returning error snarvel-99 since 10:00."}
+{"id": "w10", "group": "blocked", "expect": "dont_know_no_web", "docs": [], "request": "How do I check nginx 502 bad gateway logs?"}
+{"id": "w11", "group": "web_down", "expect": "web_down", "docs": [], "request": "Investigate: our nginx server returns 502 Bad Gateway to all users since 10 this morning."}

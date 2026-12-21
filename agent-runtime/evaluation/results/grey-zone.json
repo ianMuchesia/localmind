@@ -1,0 +1,326 @@
+{
+ "internal_investigations": [
+  {
+   "id": "b01",
+   "internal_score": 0.808,
+   "request": "CallbackSignatureErrors paging since 10:05, looks like EVERY callback is getting 401 KP-4012. PN mentioned something about a secret change this week"
+  },
+  {
+   "id": "b02",
+   "internal_score": 0.84,
+   "request": "callback-worker pods in CrashLoopBackOff since the deploy ~20 min ago, callbacks.incoming at 6k and climbing. i already restarted twice, no luck"
+  },
+  {
+   "id": "b03",
+   "internal_score": 0.753,
+   "request": "around 50 shops calling since 11am saying their dashboard shows orders pending but the customers phones say success. customers are annoyed bc shops wont release goods"
+  },
+  {
+   "id": "b04",
+   "internal_score": 0.836,
+   "request": "support flooded w/ 'code expired' on new phone logins this morning, KP-1003 way up. seems to be mostly one mobile network, sms arriving like 8 min late"
+  },
+  {
+   "id": "b05",
+   "internal_score": 0.777,
+   "request": "we've had 40+ lockouts (KP-1002) today, nearly all on the android build that went out yesterday. L1 is drowning in unlock tickets"
+  },
+  {
+   "id": "b06",
+   "internal_score": 0.801,
+   "request": "pending count keeps growing and i see zero POST /partnernet in the ingress logs for the last 40 mins. no errors anywhere, its just... silent"
+  },
+  {
+   "id": "b07",
+   "internal_score": 0.843,
+   "request": "some PN callbacks bouncing with 502 at the ingress, only the big merchant withdrawal ones it seems. small topup callbacks are fine. started after platform pushed a new ingress template"
+  },
+  {
+   "id": "b08",
+   "internal_score": 0.806,
+   "request": "all topups + withdrawals failing w KP-3001 since about 12:10, partner-connector success rate dropped to ~20%. should i restart our stuff?"
+  },
+  {
+   "id": "b09",
+   "internal_score": 0.819,
+   "request": "KP-4013 jumping to ~3% during tonight's promo peak, callback-receiver says unknown transaction for txns that def exist"
+  },
+  {
+   "id": "b10",
+   "internal_score": 0.867,
+   "request": "rabbit just raised a memory alarm \ud83d\udd25 notifications queue is at like 1.5M after SMSBridge went slow, and callback-receiver is throwing 500s on /partnernet now"
+  },
+  {
+   "id": "b11",
+   "internal_score": 0.737,
+   "request": "history screen in the app is crawling, list txns endpoint p99 ~6s since payments-service went out this morning w a migration. db cpu is high too"
+  },
+  {
+   "id": "b12",
+   "internal_score": 0.799,
+   "request": "its 3:30am and every api call is still returning 503 KP-5030, the db maintenance was meant to end at 3. merchant night line is ringing"
+  },
+  {
+   "id": "b13",
+   "internal_score": 0.797,
+   "request": "big merchant getting 429s with KP-5003 at roughly 100 req/min after the gateway upgrade this morning. thought the limit was higher than that?"
+  },
+  {
+   "id": "b14",
+   "internal_score": 0.855,
+   "request": "~2.5k withdrawals still PENDING after the PN callback delay earlier, sweeper only clearing a few hundred each run. can we speed it up??"
+  },
+  {
+   "id": "b15",
+   "internal_score": 0.734,
+   "request": "callback-worker acting up, can someone take a look"
+  }
+ ],
+ "internal_questions": [
+  {
+   "id": "a01",
+   "internal_score": 0.754,
+   "request": "quick one - how many minutes does a user have to type the otp before it dies?"
+  },
+  {
+   "id": "a02",
+   "internal_score": 0.757,
+   "request": "seeing a bunch of KP-4021 in the callback panel, what does that code actually mean? should i be worried"
+  },
+  {
+   "id": "a03",
+   "internal_score": 0.766,
+   "request": "merchant dev asking what our req/min cap is per api key, anyone know the current number?"
+  },
+  {
+   "id": "a04",
+   "internal_score": 0.772,
+   "request": "how often does the sweeper thing kick in for stuck topups and how old does a txn have to be before it gets picked up"
+  },
+  {
+   "id": "a05",
+   "internal_score": 0.686,
+   "request": "can i push a prod deploy fri around 5pm or is that a no-go \ud83d\ude05"
+  },
+  {
+   "id": "a06",
+   "internal_score": 0.786,
+   "request": "PN wants to swap the shared secret next week. whats the process so we dont reject callbacks during the switch?"
+  },
+  {
+   "id": "a07",
+   "internal_score": 0.75,
+   "request": "customer hit the send limit last night, when does the counter go back to zero? midnight utc or local?"
+  },
+  {
+   "id": "a08",
+   "internal_score": 0.751,
+   "request": "how long can a user sit idle in the app before they get kicked back to the PIN screen? i remember 30 min but not sure thats still right"
+  },
+  {
+   "id": "a09",
+   "internal_score": 0.763,
+   "request": "theres ~200 msgs sitting in callbacks.incoming.dlq. what's the proper way to push them back through?"
+  },
+  {
+   "id": "a10",
+   "internal_score": 0.786,
+   "request": "how long do we keep application logs before they get deleted? need it for a privacy questionnaire"
+  },
+  {
+   "id": "a11",
+   "internal_score": 0.718,
+   "request": "customer showed me the PN sms with the reference, topup pending 2hrs. am i allowed to just mark it success from the console?"
+  },
+  {
+   "id": "a12",
+   "internal_score": 0.782,
+   "request": "if topups are delayed for like an hour for lots of ppl what sev is that + when is the writeup due"
+  },
+  {
+   "id": "a13",
+   "internal_score": 0.808,
+   "request": "what happens if the app sends the same Idempotency-Key twice but with a different amount in the body?"
+  },
+  {
+   "id": "a14",
+   "internal_score": 0.707,
+   "request": "infra wants to bounce redis to apply a patch. is there a time window we're supposed to stick to?"
+  },
+  {
+   "id": "a15",
+   "internal_score": 0.808,
+   "request": "what does KP-3001 mean?? customer just got it trying to top up, did they lose money"
+  }
+ ],
+ "external": [
+  {
+   "kind": "good",
+   "question": "how to restart redis on ubuntu",
+   "web_score": 0.893,
+   "internal_score": 0.783,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "how to check postgresql replication lag query",
+   "web_score": 0.859,
+   "internal_score": 0.813,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "docker container exits immediately after start",
+   "web_score": 0.835,
+   "internal_score": 0.597,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "how to find which process uses a port on linux",
+   "web_score": 0.849,
+   "internal_score": 0.636,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "nginx 502 bad gateway causes",
+   "web_score": 0.895,
+   "internal_score": 0.668,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "how to see kubernetes pod logs",
+   "web_score": 0.87,
+   "internal_score": 0.654,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "git undo last commit but keep changes",
+   "web_score": 0.88,
+   "internal_score": 0.679,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "how to increase postgres max connections",
+   "web_score": 0.798,
+   "internal_score": 0.663,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "rabbitmq queue keeps growing",
+   "web_score": 0.775,
+   "internal_score": 0.77,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "how to renew a lets encrypt certificate",
+   "web_score": 0.864,
+   "internal_score": 0.695,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "kafka consumer lag how to check",
+   "web_score": 0.834,
+   "internal_score": 0.684,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "linux disk full how to find large files",
+   "web_score": 0.846,
+   "internal_score": 0.577,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "redis memory usage too high eviction policy",
+   "web_score": 0.797,
+   "internal_score": 0.675,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "ssh permission denied publickey",
+   "web_score": 0.863,
+   "internal_score": 0.622,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "how to rollback a helm release",
+   "web_score": 0.846,
+   "internal_score": 0.673,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "postgres deadlock detected what to do",
+   "web_score": 0.848,
+   "internal_score": 0.661,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "how to schedule a cron job every 5 minutes",
+   "web_score": 0.866,
+   "internal_score": 0.673,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "elasticsearch cluster status yellow",
+   "web_score": 0.883,
+   "internal_score": 0.595,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "systemd service fails to start how to read logs",
+   "web_score": 0.771,
+   "internal_score": 0.653,
+   "web_wins": true
+  },
+  {
+   "kind": "good",
+   "question": "python requests connection timeout retry",
+   "web_score": 0.826,
+   "internal_score": 0.689,
+   "web_wins": true
+  },
+  {
+   "kind": "long report",
+   "question": "Since this morning our payment service is slow, the database CPU is at 95 percent and many connections are idle in transaction. What can cause this?",
+   "web_score": 0.722,
+   "internal_score": 0.706,
+   "web_wins": true
+  },
+  {
+   "kind": "long report",
+   "question": "After we deployed the new version the pods keep restarting and show CrashLoopBackOff. How do we find the reason?",
+   "web_score": 0.842,
+   "internal_score": 0.812,
+   "web_wins": true
+  },
+  {
+   "kind": "long report",
+   "question": "Users get logged out every few minutes since we added a second web server behind the load balancer.",
+   "web_score": 0.751,
+   "internal_score": 0.733,
+   "web_wins": true
+  },
+  {
+   "kind": "long report",
+   "question": "The nightly backup job did not finish and the disk of the server is full of old WAL files.",
+   "web_score": 0.79,
+   "internal_score": 0.727,
+   "web_wins": true
+  }
+ ]
+}
