@@ -2,4 +2,4 @@
 
 Phase 6 — LiteLLM gateway, LibreChat UI, Traefik
 
-**Status:** not started. See [ROADMAP.md](../ROADMAP.md) and [PROGRESS.md](../PROGRESS.md).
+**Status:** 6.1 LiteLLM works on Windows (`litellm/start.cmd`, then `litellm/ask.py "question"`). It needs `litellm/.env` with `LITELLM_MASTER_KEY=`, and `litellm[proxy]` 1.115.0 in `platform-gateway/.venv`. LibreChat and Traefik: not started. See [PROGRESS.md](../PROGRESS.md).

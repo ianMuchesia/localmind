@@ -23,7 +23,9 @@ A self-hosted AI platform with open models only. It is the owner's personal proj
 
 ## 3. How the owner wants to work
 
-- **Build a whole block, test it, then discuss it in parts, file by file.** Do not stop after every small piece.
+- **Small parts, one at a time, slowly** (updated 23 Dec; the earlier "whole block" request was taken back). Say why before each command, and give at most 2 commands.
+- The owner runs the tests and commands, and pastes the output.
+- The owner is on paid mobile data. Say the size and ask before any download.
 - **Very simple English.** Short sentences, full concrete examples, small tables. Answer the question that was asked, and do not rush to the next topic.
 - Add a short "For your book" note after each idea. The owner writes these by hand.
 - Do not hide gaps or mistakes. Say what does not work.
@@ -49,8 +51,9 @@ A self-hosted AI platform with open models only. It is the owner's personal proj
 | 1 Local inference, 2 Quantization and GPU | Done |
 | 3 RAG engine | Done; a few owed items are listed in PROGRESS.md |
 | 4 Agent state machine | Done, compared with LangGraph and Hermes |
-| 5 Web search | 5.1 to 5.4 done. **5.5 is written and tested, but not yet discussed with the owner.** 5.6 not started |
-| 6 LiteLLM and LibreChat, 7 Kubernetes, 8 Observability and security | Not started |
+| 5 Web search | Done, 5.1 to 5.6 (21 Dec). See [phase5-web-search-notes.md](docs/interview-notes/phase5-web-search-notes.md) |
+| 6 LiteLLM, FastAPI, LibreChat | 6.1 LiteLLM mostly done (23 Dec). **Next: 6.2 FastAPI.** Read the last Phase 6 lines in PROGRESS.md |
+| 7 Kubernetes, 8 Observability and security | Not started |
 
 **The web search path**
 
@@ -63,18 +66,13 @@ web_tool.py                give text to the agent and links to the user
 agent-runtime/state_machine/handlers.py   SEARCH step, warnings added by code
 ```
 
-**Next steps**
-
-1. Continue the 5.4 discussion. File 1, `best_parts.py`, is done. Next are `extraction/text.py`, `evaluation/measure_scores.py` and `evaluation/attack_model.py`.
-2. Owner decides how much web text the model gets (`ROOM` in `best_parts.py`, now 5,000 characters). Measured on 8 questions, with code neighbours: 5,000 keeps 69 of 83 nearby commands, 7,000 keeps 83 of 83. The longest text was 1,306 and 1,752 tokens, in a 4,096-token window.
-3. Discuss 5.5 in parts.
-4. 5.6: run a set of questions through the full path, then write the Phase 5 notes in `docs/`.
+**Next steps:** the "Next step" line in [PROGRESS.md](PROGRESS.md).
 
 ## 5. Known weak points
 
 Check these yourself. Do not take them, or the earlier results, on trust.
 
-- **Close but wrong documents.** "RabbitMQ does not start after a reboot" matched an old memory incident (cosine 0.730). The model told it as today's problem, and the web was never asked. This is the most important open problem in 5.5.
+- **Close but wrong documents.** Improved on 21 Dec: between 0.66 and 0.78 the engine also checks the web (exam 6/11, then 8/11). Three cases still fail, see the Phase 5 notes, section 6.
 - **The small model obeys text in web pages.** With qwen2.5:3b it obeyed 2 of 4 visible attacks, one run each. The prompt rule against it is not protection.
 - **The 0.72 minimum score has a very thin margin.** On new questions the lowest good score was 0.722 and the highest nonsense score was 0.718.
 - **Invented product names pass** when the topic is real (4 of 6). An idea, not built: say when a word from the question appears on no page.
