@@ -7,24 +7,29 @@
 ```
  ┌──────────────────────────────────────────────────────────────┐
  │  LibreChat            user interface · conversations          │  Phase 6
- ├──────────────────────────────────────────────────────────────┤
- │  Traefik              reverse proxy · routing · ingress       │  Phase 6/7
- ├──────────────────────────────────────────────────────────────┤
+ └───────┬──────────────────────────────────────┬───────────────┘
+         │ agent                                │ plain chat
+ ┌───────▼───────────────────────┐              │
+ │  LOCALMIND App (FastAPI)      │              │                  Phase 6
+ │   ├ Custom state machine      │              │                  Phase 4
+ │   ├ RAG engine                │              │                  Phase 3
+ │   ├ Search adapter → SearXNG  │              │                  Phase 5
+ │   └ Saved runs → Postgres     │              │
+ └───────┬───────────────────────┘              │
+         │ chat calls                           │
+ ┌───────▼──────────────────────────────────────▼───────────────┐
  │  LiteLLM Gateway      one OpenAI-compatible API · routing ·   │  Phase 6
- │                       auth · limits · usage (local providers) │
- ├───────────────────────────────┬──────────────────────────────┤
- │  LOCALMIND App (FastAPI)      │  Inference engines           │
- │   ├ RAG engine (Chroma/FAISS) │   ├ Ollama        (Phase 1)  │
- │   ├ Custom state machine      │   └ llama.cpp     (Phase 1)  │
- │   ├ LangGraph (comparison)    │                              │
- │   ├ Hermes (integration)      │                              │
- │   └ Search adapter → SearXNG  │                              │
- ├───────────────────────────────┴──────────────────────────────┤
- │  Docker Compose → Kubernetes (kind) · Helm · MetalLB/Longhorn │  Phase 7
- ├──────────────────────────────────────────────────────────────┤
- │  OpenTelemetry · structured logs · security tests             │  Phase 8
+ │                       key · timeouts (local providers only)   │
+ └───────┬──────────────────────────────────────────────────────┘
+ ┌───────▼──────────────────────────────────────────────────────┐
+ │  Inference engines    Ollama · llama.cpp                      │  Phase 1
  └──────────────────────────────────────────────────────────────┘
+
+ Around all of it: Docker Compose → Kubernetes (kind) · Helm · Traefik ·
+ MetalLB/Longhorn (Phase 7), OpenTelemetry · security tests (Phase 8)
 ```
+
+LiteLLM never calls the app: the app is a client of LiteLLM. Embeddings still go from the app directly to Ollama. LangGraph and Hermes were compared with our state machine in Phase 4 and are not in this path.
 
 ## Boundaries (the decisions that matter)
 
@@ -34,7 +39,7 @@
 4. **Tools are controlled and read-only.** No shell, no unrestricted DB, no financial systems.
 5. **Experiments stay out of the app.** `*-lab/` folders are experiments; `app/` is the product.
 
-## Phase 1 view (current)
+## Phase 1 view
 
 ```
  benchmark.py ──HTTP──► Ollama  (:11434)  ──┐

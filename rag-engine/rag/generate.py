@@ -24,6 +24,9 @@ from .embeddings import OLLAMA, EmbedError, embed
 from .evaluate import brute_retriever
 
 LLM = os.environ.get("LLM_MODEL", "qwen2.5:3b")
+GATEWAY = os.environ.get("LLM_GATEWAY_URL", "")           # LiteLLM; empty = call Ollama directly
+GATEWAY_KEY = os.environ.get("LLM_GATEWAY_KEY", "")
+GATEWAY_MODEL = os.environ.get("LLM_GATEWAY_MODEL", "localmind-chat")
 MIN_COSINE = 0.66   # measured in 3.8c: refuses 8/12 no-answer questions, 0/38 real ones
 DONT_KNOW = "I don't know based on the documents."
 _BRACKET = re.compile(r"\[([^\]]*)\]")       # [ ... ]
@@ -65,12 +68,29 @@ def check_citations(text: str, given: list[str]) -> tuple[list[str], list[str]]:
     """(ids the answer cites, ids it cites that we never gave it)."""
     cited = list(dict.fromkeys(i for inside in _BRACKET.findall(text) for i in _DOC_ID.findall(inside)))
     return cited, [c for c in cited if c not in given]
-
+def chat_gateway(system: str, user: str, timeout: float, fmt: dict | None) -> str:
+    """One chat call through LiteLLM (OpenAI format). It decides which server runs the model."""
+    payload = {"model": GATEWAY_MODEL, "temperature": 0,
+               "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+    if fmt is not None:
+        payload["response_format"] = {"type": "json_schema",
+                                      "json_schema": {"name": "reply", "schema": fmt, "strict": True}}
+    req = urllib.request.Request(f"{GATEWAY}/v1/chat/completions", data=json.dumps(payload).encode(),
+                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {GATEWAY_KEY}"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            out = json.loads(resp.read())
+    except (urllib.error.URLError, TimeoutError) as exc:
+        raise LLMError(f"LiteLLM chat failed at {GATEWAY}: {exc}") from exc
+    return out["choices"][0]["message"]["content"].strip()
 
 def chat(system: str, user: str, model: str = LLM, base_url: str = OLLAMA,
          timeout: float = 300, fmt: dict | None = None) -> tuple[str, float]:
     """One chat call to Ollama. temperature 0 = same question, same answer. Returns (text, tokens/s).
     fmt = a JSON schema: Ollama then forces the reply to be JSON of exactly that shape."""
+    
+    if GATEWAY:
+        return chat_gateway(system, user, timeout, fmt), 0.0      # LiteLLM does not report tokens/s
     payload = {"model": model, "stream": False, "options": {"temperature": 0, "num_ctx": 4096},
                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     if fmt is not None:

@@ -3,6 +3,7 @@ model_list:
     litellm_params:
       model: ollama_chat/qwen2.5:3b           # the real model, in Ollama
       api_base: http://127.0.0.1:11434
+      num_ctx: 4096                           # how much text the model can read at once
 
   - model_name: localmind-chat-backup         # the same model file, in llama.cpp
     litellm_params:

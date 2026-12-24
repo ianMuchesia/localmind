@@ -14,10 +14,10 @@ This is an engineering project built incrementally, with evidence. Each module s
 |---|---|---|
 | 1 | [inference-lab/](inference-lab/) — Ollama, llama.cpp, GGUF benchmarks | ✅ measured — [Experiment 001](docs/experiments/001-ollama-vs-llamacpp-q4-vs-q8.md) |
 | 2 | [gpu-and-quantization-lab/](gpu-and-quantization-lab/) — CUDA, GPTQ/AWQ, batching | ✅ done — Experiments [002](docs/experiments/002-cpu-vs-gpu-ollama-t4.md) (CPU vs T4), [003](docs/experiments/003-partial-gpu-offload-ngl.md) (partial offload), [004](docs/experiments/004-batching-t4.md) (batching), [005](docs/experiments/005-gptq-awq-fp16-vllm-t4.md) (GPTQ/AWQ on vLLM), [006](docs/experiments/006-tensor-parallelism-2x-t4.md) (tensor parallelism) |
-| 3 | [rag-engine/](rag-engine/) — embeddings, ChromaDB/FAISS, evaluation | ⚪ not started |
-| 4 | [agent-runtime/](agent-runtime/) — custom state machine, LangGraph, Hermes | ⚪ not started |
-| 5 | [search-engine/](search-engine/) — SearXNG | ⚪ not started |
-| 6 | [platform-gateway/](platform-gateway/) — LiteLLM, LibreChat, Traefik | ⚪ not started |
+| 3 | [rag-engine/](rag-engine/) — embeddings, ChromaDB/FAISS, evaluation | ✅ works, a few owed items in [PROGRESS.md](PROGRESS.md) |
+| 4 | [agent-runtime/](agent-runtime/) — custom state machine, LangGraph, Hermes | ✅ done, three engines compared — [Experiment 008](docs/experiments/008-three-engines-60-new-requests.md) |
+| 5 | [search-engine/](search-engine/) — SearXNG | ✅ done — [notes](docs/interview-notes/phase5-web-search-notes.md) |
+| 6 | [platform-gateway/](platform-gateway/) — LiteLLM, LibreChat, Traefik | 🟡 in progress: LiteLLM and the [app/](app/) API work, LibreChat is next |
 | 7 | [infrastructure/](infrastructure/) — Docker, Kubernetes, Helm | ⚪ not started |
 | 8 | [observability-security/](observability-security/) — OpenTelemetry, failure engineering | ⚪ not started |
 

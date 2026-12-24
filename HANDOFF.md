@@ -52,7 +52,7 @@ A self-hosted AI platform with open models only. It is the owner's personal proj
 | 3 RAG engine | Done; a few owed items are listed in PROGRESS.md |
 | 4 Agent state machine | Done, compared with LangGraph and Hermes |
 | 5 Web search | Done, 5.1 to 5.6 (21 Dec). See [phase5-web-search-notes.md](docs/interview-notes/phase5-web-search-notes.md) |
-| 6 LiteLLM, FastAPI, LibreChat | 6.1 LiteLLM mostly done (23 Dec). **Next: 6.2 FastAPI.** Read the last Phase 6 lines in PROGRESS.md |
+| 6 LiteLLM, FastAPI, LibreChat | 6.1 LiteLLM and 6.2 FastAPI done (24 Dec). **Next: 6.3 LibreChat.** See [app/README.md](app/README.md) and the last Phase 6 lines in PROGRESS.md |
 | 7 Kubernetes, 8 Observability and security | Not started |
 
 **The web search path**
